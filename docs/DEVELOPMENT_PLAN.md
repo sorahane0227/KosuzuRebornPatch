@@ -1,7 +1,7 @@
 # KosuzuRebornPatch 完整开发计划
 
-- 状态：规划完成，尚未进入实现阶段
-- 版本：0.2（2026-12-27）
+- 状态：Stage 1 技术 Spike 已在 Android 14 arm64 模拟器完成（见 `docs/SPIKE_REPORT.md`）；Stage 2 尚未开始，待用户确认
+- 版本：0.3（2026-12-27）
 - 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏，v1）
 - 远期扩展：iOS IPA 后端（不属于 v1，见 §12）
 
@@ -415,7 +415,7 @@ inspect 原版 APK
 
 阶段可以并行推进翻译，但实现按依赖顺序推进。工期为单人粗略估算，含真机验证，不含大规模翻译审校耗时。
 
-### Stage 0：研究与规划（当前）
+### Stage 0：研究与规划
 
 **产出：** 本计划、技术基线、仓库初始化、开发约定。
 **Exit criteria：** 目标/非目标/架构/仓库决策确定；项目仓库推送完成。
@@ -439,6 +439,8 @@ inspect 原版 APK
 8. 产出 `docs/SPIKE_REPORT.md` 和明确的继续/放弃/改道结论。
 
 **Exit criteria：** 真机可启动、可看到中文替换文本与中文字体；网络登录与 master 下载不受影响；字体方案有可落地路线；签名 APK 可安装。否则暂停正式开发，不带风险进入后续阶段。
+
+**状态：** 核心 Spike 已在 Android 14 arm64 模拟器通过（TOS WebView 联网、访客注册、185 MB master 下载、重启留存）；详见 `docs/SPIKE_REPORT.md`。物理真机、符号化定位验证、W^X 加固与 16 KB 页设备验证列为 Stage 2 前置项。
 
 ### Stage 2：补丁运行时 MVP（约 2–4 周）
 

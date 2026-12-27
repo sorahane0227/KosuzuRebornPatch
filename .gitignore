@@ -48,5 +48,7 @@ master*.tar.gz
 
 # Logs and local reports
 *.log
+__pycache__/
+*.pyc
 /captures/
 /screenshots-private/

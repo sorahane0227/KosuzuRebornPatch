@@ -74,3 +74,14 @@
 
 - 尚未分析任何 iOS IPA：无样本、无二进制/元数据/签名基线，不能假定其 IL2CPP 布局、TMP 字体资产或网络行为与 Android 相同。
 - 未来 iOS 后端的前置条件、复用边界与 Stage 7 决策门见 `docs/DEVELOPMENT_PLAN.md` §12；v1 不实现。
+
+## Stage 1 Spike 实测补充（2026-12-27）
+
+- 指纹与完整验证记录见 `docs/SPIKE_REPORT.md`；原版 APK SHA-256：`ef1a3a171c95e503398151d4c4e6ff8e45920a1a65b49b14f4290e54a2653fad`。
+- 加载链实测：替换 `lib/arm64-v8a/libmain.so` 为 wrapper，原库改名 `liborig.so`（同名，原位 SONAME 等长替换），wrapper 转发原 `JNI_OnLoad` 后加载 `libkosuzu_patch.so`；无需改动 `libunity.so`/`libil2cpp.so` 文件。
+- Hook 实测：4 个目标均按 RVA + 前 4 条指令 prologue 精确校验 + `il2cpp_string_new_utf16` 导出地址核对后安装；Android 14 SELinux 下修改文件页代码需一次性 `mprotect(RWX)` 并保持 RWX（写后恢复 RX 报 `EACCES/execmod`）。
+- `GetMessageByLabel` 为实例方法：`this=x0, IMessageMapContext=x1, label=x2`；label 为 System.String（长度 `+0x10`，UTF-16 数据 `+0x14`）。
+- `TMP_Text` backing 字段：`m_TextBackingArray` `+0x6A8`，count `+0x6B0`，IL2CPP 数组 data `+0x20`；3 个 `PopulateTextBackingArray` 重载均需 hook。
+- 字体：离线改 `common.xab` 已实测可行——主 TMP 字体 `FOT-RodinNTLGPro-M SDF`（path_id `-7746764781936930980`）切 Dynamic、`m_SourceFontFile` 指向替换了 Noto Sans CJK SC OTF 的 legacy Font `8532019825240129219`、主 atlas Texture2D `-4547251761660863194` 必须 `m_IsReadable=True` 且将 `.resS`（offset 65536, size 16777216）像素内联进 `image data`、清空 `m_StreamData`；仅可读但保留流式会启动崩溃，仅 Dynamic 但不可读只会显示方框。
+- 动态 Noto 字体下所有样例界面正常渲染；4096x4096 alpha8 单图集容量与多图集策略、长时/生僻字/1600 万像素外溢仍待 Stage 2/4 压测。
+- 网络回归在 Android 14 模拟器通过（WebView TOS、访客注册、185 MB master 下载、重启留存）；未实测物理真机与 16 KB 页设备；期间一次 `Curl error 60` 经同刻原版 APK 复现，为环境/服务端证书链抖动，非补丁导致。
