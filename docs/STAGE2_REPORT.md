@@ -151,7 +151,7 @@ logcat tag `KosuzuPatch`。`log_init()` 读取系统属性 `debug.kosuzu_patch.l
 
 ## 6. 已知限制与后续
 
-1. **内容覆盖**：仅 10 条验证条目；菜单、公告、错误、主界面等需要在 Stage 4 采集/翻译并通过同一 KZTP 包验证。protected 列表目前未包含实际受保护原文（构建器支持），需 Stage 4 从本地 master 字段生成并做碰撞审计；版本库中只提交必要的哈希/受保护元数据，不提交原始日文缓存。
+1. **内容覆盖与远程文本数量未验证**：仅 10 条验证条目；菜单、公告、错误、主界面等需要在 Stage 4 采集/翻译并通过同一 KZTP 包验证。登录后热更新下载的 master tar（Master/Menu MessageMap 与 master 各表）所承载的可翻译文本**尚未做解密/枚举普查**，具体条目数与占比未知；Stage 4 的首要交付是本地脱敏普查报告，采集原文仅写 gitignored `_local/`。不包含在 APK 内的字符串由运行时最终显示 hook + 远程 MessageMap label 模板层覆盖（策略见开发计划 §5.1.1）；翻译包未收录的新服务器文本保持原文，未知动态公告在更新补丁载荷前不会被翻译。protected 列表目前未包含实际受保护原文（构建器支持），需 Stage 4 从本地 master 字段生成并做碰撞审计；版本库中只提交必要的哈希/受保护元数据，不提交原始日文缓存。
 2. **符号化定位**：适配器已保存 `assembly/namespace/type/method/params` 元数据，但 Stage 2 运行时仍以“build-id + RVA + 锚点导出校验 + prologue 校验”为准；尚未实现通过 IL2CPP 反射/元数据自动解析 MethodInfo 入口。未知版本会严格拒绝，不会猜偏移。
 3. **W^X / SELinux**：Android 14 上 `PROT_READ|PROT_EXEC` 恢复失败（`execmod`），当前 `hook.cpp` 一次性 `mprotect(RWX)` 后保持 RWX；物理 Android 16 4 KB 页运行正常，但生产发布前需评估/实现更安全的匿名副本或代码页策略，并在 16 KB 页设备上验证。
 4. **字体**：动态主字体 4096×4096 Alpha8 图集容量、多图集、生僻字/长时运行与首次缺字生成卡顿尚未压测；原日文字体仍作为 fallback 保留。实际中文字形为 Noto Sans CJK SC（OFL），发行需带许可证声明。
