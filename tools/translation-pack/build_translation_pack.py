@@ -103,6 +103,14 @@ def _collect_tags(units: tuple[int, ...]) -> list[tuple[int, ...]]:
     return out
 
 
+def _is_name_start(u: int) -> bool:
+    return (0x41 <= u <= 0x5A) or (0x61 <= u <= 0x7A) or u == 0x5F
+
+
+def _is_name_char(u: int) -> bool:
+    return _is_name_start(u) or _is_digit(u)
+
+
 def _collect_composite(units: tuple[int, ...]) -> list[tuple[int, ...]]:
     out: list[tuple[int, ...]] = []
     n = len(units)
@@ -114,26 +122,35 @@ def _collect_composite(units: tuple[int, ...]) -> list[tuple[int, ...]]:
                 i += 2
                 continue
             j = i + 1
-            if j >= n or not _is_digit(units[j]):
+            if j >= n:
                 raise PackBuildError("malformed composite placeholder")
-            while j < n and _is_digit(units[j]):
-                j += 1
-            if j < n and units[j] == 0x2C:  # ','
-                j += 1
-                if j < n and units[j] == 0x2D:  # '-'
-                    j += 1
-                if j >= n or not _is_digit(units[j]):
-                    raise PackBuildError("malformed composite alignment")
+            if _is_digit(units[j]):
                 while j < n and _is_digit(units[j]):
                     j += 1
-            if j < n and units[j] == 0x3A:  # ':'
-                j += 1
-                while j < n and units[j] not in (0x7D, 0x7B):
+                if j < n and units[j] == 0x2C:  # ','
                     j += 1
-                if j < n and units[j] == 0x7B:
-                    raise PackBuildError("nested composite brace")
-            if j >= n or units[j] != 0x7D:  # '}'
-                raise PackBuildError("unterminated composite placeholder")
+                    if j < n and units[j] == 0x2D:  # '-'
+                        j += 1
+                    if j >= n or not _is_digit(units[j]):
+                        raise PackBuildError("malformed composite alignment")
+                    while j < n and _is_digit(units[j]):
+                        j += 1
+                if j < n and units[j] == 0x3A:  # ':'
+                    j += 1
+                    while j < n and units[j] not in (0x7D, 0x7B):
+                        j += 1
+                    if j < n and units[j] == 0x7B:
+                        raise PackBuildError("nested composite brace")
+                if j >= n or units[j] != 0x7D:  # '}'
+                    raise PackBuildError("unterminated composite placeholder")
+            elif _is_name_start(units[j]):
+                j += 1
+                while j < n and _is_name_char(units[j]):
+                    j += 1
+                if j >= n or units[j] != 0x7D:
+                    raise PackBuildError("unterminated named placeholder")
+            else:
+                raise PackBuildError("malformed composite placeholder")
             if len(out) >= MAX_TOKENS:
                 raise PackBuildError("too many composite placeholders")
             out.append(units[i:j + 1])

@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""Host tests for translation production workbench tools (stdlib only)."""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+for _path in (ROOT / "tools" / "translation-prod", ROOT / "tools" / "translation-pack",
+              ROOT / "tools" / "census"):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
+import audit_music_parts as mpa  # noqa: E402
+import merge_translations as merge  # noqa: E402
+import prepare_inventory as prep  # noqa: E402
+import rules  # noqa: E402
+import validate_result as vr  # noqa: E402
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-16-le")).hexdigest()
+
+
+def item(source: str, batch: str = "ui_001", labels=None) -> dict:
+    return {"id": f"d:{sha(source)}", "source": source, "origins": ["MessageMap.value"],
+            "template_labels": labels or []}
+
+
+class RulesTests(unittest.TestCase):
+    def test_valid_extra_tokens(self):
+        rules.validate_extra_tokens(
+            "<color=#fff>テスト</color> ?3秒 @0 {0} https://example.com/a\n$FreeSizeImage res,1,2",
+            "<color=#fff>测试</color> ?3秒 @0 {0} https://example.com/a\n$FreeSizeImage res,1,2",
+        )
+
+    def test_named_brace_placeholders(self):
+        rules.validate_extra_tokens("{yyyy}年{mm}月 {Target}", "{yyyy}年{mm}月 {Target}")
+        pack_ = __import__("build_translation_pack")
+        pack_.validate_display_pair("{yyyy}年{mm}月 {Target}", "生年 {yyyy}年{mm}月 目标{Target}", "named")
+        for source, trans in [("{yyyy}", "{mm}"), ("{Target}", "{target}"),
+                              ("{Target}", "{Target"), ("{1a}", "{1a}")]:
+            with self.subTest(source=source):
+                with self.assertRaises(pack_.PackBuildError):
+                    pack_.validate_display_pair(source, trans, "named-bad")
+
+    def test_changed_extra_tokens_raise(self):
+        for source, trans in [
+            ("?3秒", "?4秒"),
+            ("@0さん", "@1先生"),
+            ("https://example.com/a", "https://example.com/b"),
+            ("$FreeSizeImage a,1\n文本", "文本\n$FreeSizeImage b,1"),
+        ]:
+            with self.subTest(source=source):
+                with self.assertRaises(rules.ExtraTokenError):
+                    rules.validate_extra_tokens(source, trans)
+
+
+class ValidateResultTests(unittest.TestCase):
+    def batch(self):
+        return {"schema": "kosuzu.translation_batch.v1", "batch": "ui_001",
+                "bucket": "ui_system_help", "item_count": 2,
+                "items": [item("<b>テスト</b> {0}"), item("こんにちは")]}
+
+    def test_valid_batch(self):
+        b = self.batch()
+        r = {"schema": "kosuzu.translation_batch_result.v1", "batch": "ui_001",
+             "translations": {b["items"][0]["id"]: "<b>测试</b> {0}",
+                              b["items"][1]["id"]: "你好"}}
+        out = vr.validate(b, r, protected=["他の保護語"])
+        self.assertEqual(out["errors"], [])
+        self.assertEqual(out["done"], 2)
+        self.assertEqual(out["total"], 2)
+
+    def test_missing_unknown_and_bad_placeholder(self):
+        b = self.batch()
+        r = {"schema": "kosuzu.translation_batch_result.v1", "batch": "ui_001",
+             "translations": {"d:unknown": "x", b["items"][0]["id"]: "<b>测试</b>"}}
+        as_list = {"schema": "kosuzu.translation_batch_result.v1", "batch": "ui_001",
+                   "translations": [{"id": k, "translation": v} for k, v in r["translations"].items()]}
+        out = vr.validate(b, as_list, allow_partial=False)
+        errs = [e["error"] for e in out["errors"]]
+        self.assertTrue(any("unknown id" in e for e in errs))
+        self.assertTrue(any("missing" in e for e in errs))
+        self.assertTrue(any("placeholder" in e.lower() or "tag" in e.lower() for e in errs))
+        partial = vr.validate(b, as_list, allow_partial=True)
+        self.assertFalse(any("missing" in e["error"] for e in partial["errors"]))
+
+    def test_protected_source_rejected_and_warning(self):
+        b = self.batch()
+        r = {"schema": "kosuzu.translation_batch_result.v1", "batch": "ui_001",
+             "translations": {b["items"][0]["id"]: "<b>测试</b> {0}",
+                              b["items"][1]["id"]: "こんにちは"}}
+        out = vr.validate(b, r, protected=["こんにちは"])
+        self.assertTrue(any(e["error"] == "source is protected and must not be translated"
+                            for e in out["errors"]))
+        # Extra tokens in an extra-token-bearing string are rejected.
+        b2 = {"items": [item("テスト ?3 @0 https://example.com")]}
+        r2 = {"schema": "kosuzu.translation_batch_result.v1", "batch": "ui_001",
+              "translations": {b2["items"][0]["id"]: "测试 ?4 @0 https://example.com"}}
+        out2 = vr.validate(b2, r2)
+        self.assertTrue(out2["errors"])
+
+    def test_empty_and_wrong_schema_rejected(self):
+        b = self.batch()
+        r = {"schema": "kosuzu.translation_batch_result.v1", "batch": "ui_001",
+             "translations": {b["items"][0]["id"]: "", b["items"][1]["id"]: "你好"}}
+        self.assertTrue(vr.validate(b, r)["errors"])
+
+
+class InventoryTests(unittest.TestCase):
+    def snapshot(self):
+        return {
+            "schema": "kosuzu.master_text_snapshot.v1",
+            "maps": {
+                "MessageMap": [
+                    {"label": "Music_Title_1", "value": "テスト曲"},            # protected
+                    {"label": "Card_Name_1", "value": "カード名"},               # content
+                    {"label": "Card_FlavorText_1", "value": "物語だよ"},         # story
+                    {"label": "Tweet_Title_1", "value": "つぶやき"},             # tweets
+                    {"label": "Character_ActorName_1", "value": "声優名"},       # actor
+                    {"label": "BookVoiceCategory_Name_1", "value": "ボイス"},    # ui
+                    {"label": "Greeting_Msg_1", "value": "こんにちは {0}"},       # ui+template
+                ],
+                "MessageMap-Menu": [{"label": "Menu_1", "value": "設定"}],
+                "MessageMap-Refund": [],
+                "MessageMap-Rom": [],
+                "ErrorMessage": [{"title": "エラー", "message": "失敗した {0}"}],
+            },
+            "raw_only_strings": {
+                "EventRaidBot-1.raw": ["ボット名"],
+                "BarrageData-1.raw": ["内部だんまく"],
+                "GpxTemplate-1.raw": ["説明書"],
+                "unused.raw": ["未知ファイル"],
+            },
+        }
+
+    def test_inventory_categories_batches_and_protected(self):
+        inv, cache, protected, labels = prep.build_inventory(self.snapshot())
+        by_src = {it["source"]: it for it in inv["items"]}
+        self.assertEqual(set(protected["terms"]), {"テスト曲"})
+        self.assertEqual(by_src["テスト曲"]["bucket"], "protected")
+        self.assertEqual(by_src["カード名"]["bucket"], "content_metadata")
+        self.assertEqual(by_src["物語だよ"]["bucket"], "story_dialogue")
+        self.assertEqual(by_src["つぶやき"]["bucket"], "tweets_narrative")
+        self.assertEqual(by_src["声優名"]["bucket"], "pending_voice_actor_names")
+        self.assertEqual(by_src["ボット名"]["bucket"], "pending_raid_bot_names")
+        self.assertEqual(by_src["内部だんまく"]["bucket"], "internal_non_display")
+        self.assertEqual(by_src["説明書"]["bucket"], "ui_system_help")
+        self.assertEqual(by_src["未知ファイル"]["bucket"], "unclassified_raw")
+        self.assertEqual(by_src["こんにちは {0}"]["template_labels"], ["Greeting_Msg_1"])
+        self.assertIn("Greeting_Msg_1", labels[sha("こんにちは {0}")])
+        # Non-translatable buckets are absent from batches.
+        b = prep._split_batches(inv)
+        batch_ids = {it["source"] for batch in b for it in batch["items"]}
+        self.assertNotIn("テスト曲", batch_ids)
+        self.assertNotIn("内部だんまく", batch_ids)
+        self.assertIn("こんにちは {0}", batch_ids)
+        for source in batch_ids:
+            self.assertEqual(cache[sha(source)], source)
+
+    def test_existing_display_excluded_and_guard(self):
+        snap = self.snapshot()
+        existing = {"schema": "kosuzu.translations.v1", "language": "zh-Hans",
+                    "source_language": "ja-JP", "entries": [
+                        {"layer": "display", "source_sha256": sha("ボイス"),
+                         "translation": "语音", "status": "approved"}]}
+        inv, _, _, _ = prep.build_inventory(snap, existing)
+        by_src = {it["source"]: it for it in inv["items"]}
+        self.assertTrue(by_src["ボイス"]["existing"])
+        batches = prep._split_batches(inv)
+        self.assertNotIn("ボイス", {it["source"] for b in batches for it in b["items"]})
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            with self.assertRaises(prep.InventoryError):
+                prep.guard_repo_local(root / "outside.json", root)
+            self.assertEqual(prep.guard_repo_local(root / "_local" / "x.json", root),
+                             (root / "_local" / "x.json").resolve())
+
+
+class MergeTests(unittest.TestCase):
+    def setup_work(self, root: Path, source1="こんにちは {0}",
+                   source2="こんにちは"):
+        work = root / "work"
+        (work / "results").mkdir(parents=True)
+        inv, cache, protected, labels = prep.build_inventory(self.snap(source1, source2))
+        (work / "inventory.json").write_text(json.dumps(inv, ensure_ascii=False))
+        (work / "source_cache.json").write_text(json.dumps(cache, ensure_ascii=False))
+        (work / "protected_terms.json").write_text(json.dumps(protected, ensure_ascii=False))
+        base = {"schema": "kosuzu.translations.v1", "language": "zh-Hans",
+                "source_language": "ja-JP", "entries": []}
+        base_path = root / "base.json"
+        base_path.write_text(json.dumps(base, ensure_ascii=False))
+        return work, base_path, inv
+
+    @staticmethod
+    def snap(s1, s2):
+        base = InventoryTests().snapshot()
+        base["maps"]["MessageMap"].append({"label": "Greeting_Msg_1", "value": s1})
+        base["maps"]["MessageMap"].append({"label": "Plain_Msg_1", "value": s2})
+        return base
+
+    def write_result(self, work: Path, name: str, values: dict):
+        path = work / "results" / f"{name}.json"
+        path.write_text(json.dumps({
+            "schema": "kosuzu.translation_batch_result.v1", "batch": name,
+            "translations": values}, ensure_ascii=False))
+
+    def test_merge_display_template_and_report(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work, base, inv = self.setup_work(root)
+            self.write_result(work, "ui_001", {
+                item("こんにちは {0}")["id"]: "你好 {0}",
+                item("こんにちは")["id"]: "你好",
+            })
+            out = root / "out.json"
+            rep = root / "report.json"
+            report = merge.merge(work, work / "results", base, out, rep)
+            self.assertEqual(report["new_display"], 2)
+            self.assertEqual(report["new_template"], 1)
+            doc = json.loads(out.read_text())
+            displays = [e for e in doc["entries"] if e["layer"] == "display"]
+            templates = [e for e in doc["entries"] if e["layer"] == "template"]
+            self.assertEqual(len(displays), 2)
+            self.assertEqual(templates, [{"layer": "template", "label": "Greeting_Msg_1",
+                                          "translation": "你好 {0}", "status": "approved"}])
+            self.assertTrue(all("source" not in e for e in doc["entries"]))
+
+    def test_merge_warning_parity_preserved_protected_kana(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work, base, _ = self.setup_work(root, source2="テスト曲のボイス")
+            self.write_result(work, "ui_001", {
+                item("こんにちは {0}")["id"]: "你好 {0}",
+                item("テスト曲のボイス")["id"]: "テスト曲的语音",
+            })
+            report = merge.merge(work, work / "results", base, root / "out1.json")
+            self.assertEqual(report["warning_count"], 0)
+            self.write_result(work, "ui_001", {
+                item("こんにちは {0}")["id"]: "こんにちは {0}",
+                item("テスト曲のボイス")["id"]: "测试曲的语音",
+            })
+            report = merge.merge(work, work / "results", base, root / "out2.json")
+            by_id = {w["id"]: w["flags"] for w in report["warnings"]}
+            self.assertEqual(by_id, {
+                item("こんにちは {0}")["id"]: ["kana_remaining", "unchanged_jp_source"],
+                item("テスト曲のボイス")["id"]: ["protected_substring_changed:1"],
+            })
+
+    def test_merge_rejects_bad_placeholder_conflict_unknown(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work, base, _ = self.setup_work(root)
+            self.write_result(work, "ui_001", {
+                item("こんにちは {0}")["id"]: "你好",
+                item("こんにちは")["id"]: "你好",
+            })
+            with self.assertRaises(merge.MergeError):
+                merge.merge(work, work / "results", base, root / "out.json")
+            self.write_result(work, "ui_001", {
+                item("こんにちは {0}")["id"]: "你好 {0}",
+                item("こんにちは")["id"]: "你好",
+                item("unknown")["id"]: "未知",
+            })
+            with self.assertRaises(merge.MergeError):
+                merge.merge(work, work / "results", base, root / "out.json")
+
+
+class MusicPartAuditTests(unittest.TestCase):
+    def test_rules_and_prefix_only_translation(self):
+        rules_cpp = mpa.load_cpp_rules()
+        self.assertGreaterEqual(len(rules_cpp), 30)
+        cases = [
+            ("編曲者：作曲者名", "编曲：作曲者名"),
+            ("原曲作曲者:作曲者名", "原曲作曲:作曲者名"),
+            ("ギター・ミックス:担当者", "吉他混音:担当者"),
+            ("Guitar：担当者", "吉他：担当者"),
+            ("A.Guitar:B", "原声吉他:B"),
+            ("All Instruments & Programming :X", "全部乐器与编程:X"),
+        ]
+        for source, expected in cases:
+            with self.subTest(source=source):
+                self.assertEqual(mpa.translate_music_part(source, rules_cpp), (expected, "matched"))
+        for source, reason in [
+            ("謎の担当者：名前", "unrecognized_prefix"),
+            ("原曲 名前", "no_delimiter"),
+            ("編曲者：", "unrecognized_prefix"),
+            ("", "no_delimiter"),
+        ]:
+            with self.subTest(source=source):
+                self.assertEqual(mpa.translate_music_part(source, rules_cpp), (None, reason))
+
+    def test_duplicate_rule_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "rules.cpp"
+            path.write_text('{u"X", u"甲"},\n{u"X", u"乙"},\n', encoding="utf-8")
+            with self.assertRaises(mpa.MusicPartAuditError):
+                mpa.load_cpp_rules(path)
+
+    def test_audit_counts_and_local_guard(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            local = root / "_local"
+            local.mkdir()
+            inv = {
+                "schema": "kosuzu.translation_inventory.v1",
+                "items": [
+                    {"id": "a", "source": "作詞者：名前", "source_sha256": "x",
+                     "shapes": ["Music_PartN_N"], "rows": 2},
+                    {"id": "b", "source": "謎：名前", "source_sha256": "y",
+                     "shapes": ["Music_PartN_N"], "rows": 1},
+                    {"id": "c", "source": "作詞者：名前", "source_sha256": "x",
+                     "shapes": ["Music_Title_N"], "rows": 9},
+                ],
+            }
+            inv_path = local / "inventory.json"
+            inv_path.write_text(json.dumps(inv, ensure_ascii=False), encoding="utf-8")
+            original_root = mpa.REPO_ROOT
+            mpa.REPO_ROOT = root
+            try:
+                with self.assertRaises(mpa.MusicPartAuditError):
+                    mpa.audit(inv_path, root / "outside.json")
+                report = mpa.audit(inv_path, local / "drift.json", local / "summary.json")
+            finally:
+                mpa.REPO_ROOT = original_root
+            self.assertEqual(report["unique_values"], 2)
+            self.assertEqual(report["rows"], 3)
+            self.assertEqual(report["matched_values"], 1)
+            self.assertEqual(report["unmatched_values"], 1)
+            self.assertEqual(report["unmatched_reasons"], {"unrecognized_prefix": 1})
+            drift = json.loads((local / "drift.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(drift["items"]), 1)
+            self.assertEqual(drift["items"][0]["source"], "謎：名前")
+            # The summary never contains original strings.
+            summary = (local / "summary.json").read_text(encoding="utf-8")
+            self.assertNotIn("名前", summary)
+
+    def test_bad_inventory_schema_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "inventory.json"
+            path.write_text(json.dumps({"schema": "wrong", "items": []}), encoding="utf-8")
+            with self.assertRaises(mpa.MusicPartAuditError):
+                mpa.audit(path)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

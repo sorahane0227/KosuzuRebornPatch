@@ -57,6 +57,12 @@ fn collect_tags(s: &[u16]) -> std::result::Result<Vec<(usize, usize)>, ()> {
 }
 
 fn is_digit(c: u16) -> bool { (b'0' as u16..=b'9' as u16).contains(&c) }
+fn is_name_start(c: u16) -> bool {
+    (b'A' as u16..=b'Z' as u16).contains(&c)
+        || (b'a' as u16..=b'z' as u16).contains(&c)
+        || c == b'_' as u16
+}
+fn is_name_char(c: u16) -> bool { is_name_start(c) || is_digit(c) }
 
 fn collect_composite(s: &[u16]) -> std::result::Result<Vec<(usize, usize)>, ()> {
     let mut out = Vec::new();
@@ -68,20 +74,28 @@ fn collect_composite(s: &[u16]) -> std::result::Result<Vec<(usize, usize)>, ()> 
             if i + 1 < n && s[i + 1] == b'{' as u16 { i += 2; continue; }
             let start = i;
             let mut j = i + 1;
-            if j >= n || !is_digit(s[j]) { return Err(()); }
-            while j < n && is_digit(s[j]) { j += 1; }
-            if j < n && s[j] == b',' as u16 {
-                j += 1;
-                if j < n && s[j] == b'-' as u16 { j += 1; }
-                if j >= n || !is_digit(s[j]) { return Err(()); }
+            if j >= n { return Err(()); }
+            if is_digit(s[j]) {
                 while j < n && is_digit(s[j]) { j += 1; }
-            }
-            if j < n && s[j] == b':' as u16 {
+                if j < n && s[j] == b',' as u16 {
+                    j += 1;
+                    if j < n && s[j] == b'-' as u16 { j += 1; }
+                    if j >= n || !is_digit(s[j]) { return Err(()); }
+                    while j < n && is_digit(s[j]) { j += 1; }
+                }
+                if j < n && s[j] == b':' as u16 {
+                    j += 1;
+                    while j < n && s[j] != b'}' as u16 && s[j] != b'{' as u16 { j += 1; }
+                    if j < n && s[j] == b'{' as u16 { return Err(()); }
+                }
+                if j >= n || s[j] != b'}' as u16 { return Err(()); }
+            } else if is_name_start(s[j]) {
                 j += 1;
-                while j < n && s[j] != b'}' as u16 && s[j] != b'{' as u16 { j += 1; }
-                if j < n && s[j] == b'{' as u16 { return Err(()); }
+                while j < n && is_name_char(s[j]) { j += 1; }
+                if j >= n || s[j] != b'}' as u16 { return Err(()); }
+            } else {
+                return Err(());
             }
-            if j >= n || s[j] != b'}' as u16 { return Err(()); }
             out.push((start, j - start + 1));
             i = j + 1;
         } else if c == b'}' as u16 {
@@ -95,13 +109,17 @@ fn collect_composite(s: &[u16]) -> std::result::Result<Vec<(usize, usize)>, ()> 
 }
 
 fn is_printf_flag(c: u16) -> bool {
-    matches!(c as u8, b'-' | b'+' | b' ' | b'#' | b'0')
+    matches!(c, 0x2D | 0x2B | 0x20 | 0x23 | 0x30) // -+ #0
 }
 fn is_printf_length(c: u16) -> bool {
-    matches!(c as u8, b'h' | b'l' | b'j' | b'z' | b't' | b'L')
+    matches!(c, 0x68 | 0x6C | 0x6A | 0x7A | 0x74 | 0x4C) // hljztL
 }
 fn is_printf_conv(c: u16) -> bool {
-    matches!(c as u8, b'd' | b'i' | b'o' | b'u' | b'x' | b'X' | b'f' | b'F' | b'e' | b'E' | b'g' | b'G' | b'c' | b's' | b'p')
+    matches!(
+        c,
+        0x64 | 0x69 | 0x6F | 0x75 | 0x78 | 0x58 | 0x66 | 0x46 | 0x65 | 0x45 | 0x67 | 0x47
+            | 0x63 | 0x73 | 0x70
+    ) // diouxXfFeEgGcsp
 }
 
 fn collect_printf(s: &[u16]) -> Vec<(usize, usize)> {
@@ -314,4 +332,28 @@ pub fn validate_pack(bytes: &[u8]) -> Result<PackSummary> {
         source_set_id,
         crc32: actual_crc,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn u(text: &str) -> Vec<u16> {
+        text.encode_utf16().collect()
+    }
+
+    #[test]
+    fn composite_placeholders_include_named_braces() {
+        assert!(validate_display_pair(
+            &u("{yyyy}年{mm}月 {0} {1:N2}"),
+            &u("{0} {yyyy}年{mm}月 {1:N2}")
+        ));
+        assert!(validate_template_syntax(&u("版本 {target} #{0}")));
+        assert!(!validate_display_pair(&u("{yyyy}年"), &u("{year}年")));
+        assert!(!validate_template_syntax(&u("{bad-name}")));
+        assert!(!validate_template_syntax(&u("{1abc}")));
+        assert!(!validate_template_syntax(&u("{name")));
+        assert!(!validate_display_pair(&u("{a}と{b}"), &u("{a}と{a}")));
+        assert!(validate_display_pair(&u("「{0}」の奉納度{1}%で解放"), &u("“{0}”的奉纳度达到{1}%时解锁")));
+    }
 }

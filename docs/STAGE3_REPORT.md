@@ -6,6 +6,8 @@
 - 相关文档：[开发计划](DEVELOPMENT_PLAN.md)、[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[KZTP 格式](TRANSLATION_PACK.md)、[技术基线](TECHNICAL_BASELINE.md)
 
 > 本报告不记录原版 APK、原版资源、原始日文缓存、解密 tar 或密钥材料。实际 APK、keystore、日志和备份只保存在 gitignored 的 `_local/`。
+>
+> 历史说明：本报告中的 10 条译文/1106 B KZTP 为 Stage 3 CLI 验证用试点包；Stage 4 已在主机侧完成全量正式翻译生产并重建最终包（16,666 条译文），见 `docs/STAGE4_PRODUCTION_REPORT.md`。
 
 ## 1. 结论
 

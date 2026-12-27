@@ -11,6 +11,7 @@ if(NOT DEFINED KOSUZU_GENERATED_DIR)
 endif()
 
 set(KOSUZU_CORE_SOURCES
+  core/music_part.cpp
   core/text_validator.cpp
   core/translation_pack.cpp
   core/utf16.cpp

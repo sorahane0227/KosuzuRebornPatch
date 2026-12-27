@@ -1,0 +1,126 @@
+# Stage 4 本地翻译生产工作流
+
+本工作流把本地 master 文本快照变成可发布的简体中文翻译表与 KZTP v1 翻译包。**完整日文原文、本地 master 快照、工作台和密钥只存在于 gitignored 的 `_local/`；仓库只接收译文、原文哈希、模板 label 和脱敏报告。**
+
+> 当前状态（2026-12-27）：83 个批次 / 15,823 条已全部完成并合并，`payload/translations/zh_Hans.json` 共 16,666 条（15,831 display + 835 template），KZTP v1 与本地补丁 APK 已生成并完成主机校验；设备回归待模拟器下载结束。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md`。
+
+前置：
+
+- 已按 `docs/DEV_WORKFLOW.md` 配置 `python3 -I` 可用的标准库环境；字体字形审计需要普通 `python3`（fontTools）。
+- 本地已有经 `tools/census/master_census.py` 产生的快照，例如 `_local/stage4/census/snapshot_20261227.json`（schema `kosuzu.master_text_snapshot.v1`）。
+- 范围口径见 `docs/STAGE4_CENSUS_REPORT.md` §8 与 `docs/DEVELOPMENT_PLAN.md` §5.2；风格与术语见 `docs/TRANSLATION_STYLE_GUIDE.md`。
+- 大规模生产时不要同时操作模拟器下载/安装；本工作流全部在主机完成。
+
+## 1. 生成工作台与批次
+
+```bash
+python3 -I tools/translation-prod/prepare_inventory.py \
+  --snapshot _local/stage4/census/snapshot_20261227.json \
+  --work-dir _local/stage4/prod \
+  --existing-translations payload/translations/zh_Hans.json
+```
+
+输出（全部在 `_local/stage4/prod/`）：
+
+- `inventory.json`：全部 17,484 个唯一日文源串的分类（`protected`、`aux_reading`、`internal_non_display` 不进入批次；`ui_system_help`/`content_metadata`/`pending_voice_actor_names`/`pending_raid_bot_names`/`tweets_narrative`/`story_dialogue`/`ruby_name` 进入可译范围）。已存在的 display 源串不进批次。
+- `source_cache.json`：`sha256(UTF-16LE 原文)` → 原文。KZTP 构建需要它复原源串哈希，但文件只在 `_local/`。
+- `protected_terms.json`：来自受保护 master 字段的 1,040 个唯一原值（`kosuzu.protected_terms.v1`）。
+- `template_labels.json`：带占位符/动态值的日文源串对应的 `GetMessageByLabel` label 列表。
+- `batches/<bucket>_<NNN>.json`：待译批次，每批最多 200 条；批次只包含原文和 label，不包含既有译文。
+- `stats.json`：脱敏统计。
+
+## 2. 翻译与单批校验
+
+译者或批处理代理只写 `_local/stage4/prod/results/<batch>.json`：
+
+```json
+{"schema":"kosuzu.translation_batch_result.v1","batch":"ui_001","translations":{"d:<source_sha256>":"译文"}}
+```
+
+每批完成后运行（`ui_001` 替换为实际批次名）：
+
+```bash
+python3 -I tools/translation-prod/validate_result.py \
+  --batch _local/stage4/prod/batches/ui_001.json \
+  --result _local/stage4/prod/results/ui_001.json \
+  --protected _local/stage4/prod/protected_terms.json
+```
+
+校验项：批次/ID 一致、无空译文、TMP `<...>` 标签序列一致、花括号/printf 占位符多重集一致、`@N`/`?N` 顺序一致、以 `$` 开头的指令行与 URL 一致、整条受保护原文不得翻译。警告（`kana_remaining`、`unchanged_jp_source`、`protected_substring_changed`）应人工复核；残留假名和受保护子串警告多数来自专有名词/共享汉字/短词巧合，需确认不是实际漏译或误改受保护内容。合并脚本与单批校验器使用同一套警告抑制规则（保留在译文中的受保护词内的假名不再报 kana）；若两者计数不一致，应先统一再合并。
+
+专项规则：
+
+- `Music_PartN_N` 不进入普通批次；运行时仅翻译经审核的角色前缀（`native/kosuzu_patch/core/music_part.cpp` 的 39 条规则），分隔符与姓名后缀原样保留。用 `audit_music_parts.py` 审计前缀覆盖与无分隔符漂移（输出仅保存于 `_local/`）。
+- `Character_NameDispText_N` 的 Ruby 批次保留 `<style=pN>...</style>` 标签结构，只替换标注文本。
+- 受保护专有名词整条原样；出现在句子中时原样嵌入中文句子。
+
+## 3. 进度与质量审计
+
+```bash
+# 生产过程中可加 --allow-incomplete 查看进度；最终审计去掉该参数要求 83/83 全部完成
+python3 -I tools/translation-prod/audit_results.py \
+  --work-dir _local/stage4/prod \
+  --report _local/stage4/prod/audit_report.json
+
+python3 -I tools/translation-prod/audit_music_parts.py \
+  --inventory _local/stage4/prod/inventory.json \
+  --drift-out _local/stage4/prod/music_part_drift.json \
+  --summary-out _local/stage4/prod/music_part_audit.json
+```
+
+- `audit_results.py` 输出脱敏统计（完成批次数、错误/警告计数与 ID 列表，不含原文）。
+- `audit_music_parts.py` 从 C++ 规则源解析前缀表，保证离线审计与原生模块行为一致；无法识别或无分隔符的 `Music_Part` 值保持原文并写入本地漂移报告。
+
+## 4. 合并成仓库翻译表
+
+全部批次完成后（`--base` 保留已有试点译文；当前基线为 8 display + 2 template）：
+
+```bash
+python3 -I tools/translation-prod/merge_translations.py \
+  --work-dir _local/stage4/prod \
+  --base payload/translations/zh_Hans.json \
+  --out payload/translations/zh_Hans.json \
+  --report _local/stage4/prod/merge_report.json
+```
+
+- 每条新 display 译文生成 `{layer:"display",source_sha256,translation,status:"approved"}`；每个带占位符/动态值的模板 label 额外生成 `{layer:"template",label,translation,status:"approved"}`，同一 label 在多个源变体时只取首个，运行时 `validate_template_binding` 会拒绝不兼容标签/占位符。
+- 合并时再次执行 display 校验与额外替换符校验；与既有译文冲突会拒绝。
+- 报告只列 ID 与警告类型（kana 残留、未改原文、受保护子串变化等），不含原文。
+
+## 5. 字形审计与 KZTP 构建
+
+先用普通 `python3`（非 `-I`，需要 fontTools）检查全部译文用字是否被 Noto Sans CJK SC 字体覆盖：
+
+```bash
+python3 tools/translation-prod/audit_glyphs.py \
+  --translations payload/translations/zh_Hans.json \
+  --font _local/stage1/NotoSansCJKsc-Regular.otf \
+  --report _local/stage4/prod/glyph_audit.json
+```
+
+缺字会以退出码 2 失败并列出码点；改译文改用字体已有字符（例如 `≒` 不在当前 Noto Regular 中时改用 `≈`），重新校验后再次审计。
+
+构建正式 KZTP（必须传入全部受保护词表）：
+
+```bash
+python3 -I tools/translation-pack/build_translation_pack.py \
+  --translations payload/translations/zh_Hans.json \
+  --source-cache _local/stage4/prod/source_cache.json \
+  --protected _local/stage4/prod/protected_terms.json \
+  --out _local/stage4/prod/payload/kosuzu_zh_hans.bin
+```
+
+产物与统计记录到本地；正式发布时由 `kosuzu-reborn-patch bundle create` 把该 `.bin` 与字体、适配器、原生模块打包成载荷包。
+
+> 校验器同步：KZTP 的占位符/标签校验在 Python 构建器（`tools/translation-pack/build_translation_pack.py`）、C++ 运行时/测试（`native/kosuzu_patch/core/text_validator.cpp`）和 Rust 补丁器（`crates/patch-core/src/kztp.rs`）三端实现，修改任一端后必须同步并运行三端测试。当前三端都支持数字 `{0}`/命名 `{Name}` 花括号、printf 与额外替换符；Rust 端曾修复非 ASCII 字符被 `as u8` 截断误判为 printf 格式符、以及缺少命名花括号的问题（见 `docs/STAGE4_PRODUCTION_REPORT.md` §6）。`bundle create` 必须实际跑通，不能只依赖 Python/C++ 校验。
+
+本次生产最终产物：`payload/translations/zh_Hans.json` 16,666 条（15,831 display + 835 template）；字形审计 16,666 条 / 358,641 去重码点 / 缺字 0；KZTP `kosuzu_zh_hans.bin` 2,126,602 B，display 15,831 / template 835 / protected 1,040。
+
+## 6. 热更新增量
+
+下次热更新后：
+
+1. 在主机本地重新提取 master 并用 `tools/census/master_census.py` 生成新快照（保持 raw 只在 `_local/`）。
+2. 将新快照交给 `prepare_inventory.py`，以当前 `payload/translations/zh_Hans.json` 为 existing：已有 display 源哈希自动复用，不再出现在批次中；新增/变更的源串与模板 label 进入新批次；受保护字段和碰撞重新生成 `protected_terms.json`。
+3. 按相同流程翻译增量批次、校验、合并、字形审计、重建 KZTP。
+4. 若新版本同时更新了 APK/库指纹，另用 `tools/adapter-gen/adapter_gen.py bootstrap` 生成新适配器并重跑 Stage 3 验证。

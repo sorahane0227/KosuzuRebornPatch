@@ -2,7 +2,7 @@
 
 面向《Dankagu Reborn》的**本地化补丁工具链**：在用户自己的电脑上读取用户合法持有的原版 APK，生成经过重新签名、带简体中文补丁的 Android APK。
 
-> 当前状态：**Stage 3 正式补丁器 CLI 完成**（真实原版 APK 离线重签、`verify`、`apksigner` 交叉验证及 Android 14 模拟器安装/数据迁移/启动联网验证），见 `docs/STAGE3_REPORT.md`；Stage 2 运行时 MVP 见 `docs/STAGE2_REPORT.md`；Stage 4 远程文本普查与范围确认完成，见 `docs/STAGE4_CENSUS_REPORT.md`。当前翻译包仅 10 条验证译文，Stage 4 正式翻译生产尚未开始；Stage 5 GUI、跨平台构建与 Stage 6 加固未开始。Stage 1 Spike 记录在 `docs/SPIKE_REPORT.md`。
+> 当前状态：**Stage 1–4 主机侧均已完成**。Stage 3 正式补丁器 CLI、Stage 2 运行时 MVP、Stage 4 远程文本普查与确认范围已经落地；**Stage 4 正式简体中文翻译生产**已完成 83 批 / 15,823 条新增翻译的校验、合并（共 16,666 条译文：15,831 display + 835 template）、字形审计 0 缺字、KZTP v1 翻译包构建及真实原版 APK 本地重签验证（PC 端离线，模拟器下载期间未触碰设备）。设备安装/启动/联网回归将在确认模拟器下载完成后执行。详见 `docs/STAGE4_PRODUCTION_REPORT.md`、`docs/STAGE3_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`、`docs/SPIKE_REPORT.md`。Stage 5 GUI、跨平台构建与 Stage 6 加固未开始。
 > 当前仓库为私有仓库。
 
 ## 核心目标
@@ -43,6 +43,9 @@
 - [Stage 3 补丁器 CLI 报告](docs/STAGE3_REPORT.md)
 - [Stage 2 运行时 MVP 报告](docs/STAGE2_REPORT.md)
 - [Stage 4 远程文本普查报告](docs/STAGE4_CENSUS_REPORT.md)
+- [Stage 4 正式翻译生产报告](docs/STAGE4_PRODUCTION_REPORT.md)
+- [翻译生产工作流](docs/TRANSLATION_WORKFLOW.md)
+- [翻译风格指南](docs/TRANSLATION_STYLE_GUIDE.md)
 - [KZTP 翻译包格式](docs/TRANSLATION_PACK.md)
 - [Stage 1 Spike 报告](docs/SPIKE_REPORT.md)
 - [研究基线（已确认的游戏结构）](docs/TECHNICAL_BASELINE.md)

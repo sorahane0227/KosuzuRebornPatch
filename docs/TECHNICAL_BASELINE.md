@@ -112,3 +112,12 @@
 - 真实原版 APK 自检：4 hook 全为 `rva_exact`，除临时 adapter_id 外输出与原适配器字段一致；真实构建输出本地 `_local/stage3/patched_stage3_real.apk`（111,619,444 B，SHA-256 `c00d7d554016ccd75e5431be198b6f92fc425f1a767d19e38e8f21f3b2a7fc3e`），`verify` 通过（v1/v2/v3、5 files、package/version 2092/2.1.0、entries=10 display=8 template=2、source_set_id `1372143664784787508`）；密钥和 APK 仅本地不入库。
 - Android 14 模拟器验证：新签名 APK 安装（新 UID）+ `scripts/dev/game_data.sh restore` 迁移旧数据与 2 个 keystore key 后启动成功，日志 `ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=4 translation=enabled`，中文模板/显示译文应用；启动后从服务器获取内容并显示下载确认（695.61 MB），返回标题，无新 Curl/FATAL/SIGSEGV；完整 695.61 MB 下载与全业务回归未执行。物理 Android 16、16 KB 页、Windows/Linux 尚未用 Stage 3 补丁器复测。
 - 自动化：Stage 3 集成测试 11 项 + adapter-gen 7 项（同一 runner）、census 9 项、host C++ 74 项通过；Rust 侧暂无独立单测。详见 `docs/STAGE3_REPORT.md`。
+
+## Stage 4 正式翻译生产补充（2026-12-27）
+
+- 主机侧正式生产（未操作模拟器/设备，下载期间零打断）：83 批 / 15,823 条新增待译项（UI 2,424、内容 4,859、声优/演员 89、活动 bot 125、推文 1,960、剧情 6,271、Ruby 95；与既有 8 条试点 display 合计 15,831 条范围）；全部校验 0 errors，警告 339（kana 13、受保护子串变化 160、未改原文 166），逐项复核为受保护原文/切词巧合。合并 `payload/translations/zh_Hans.json` 共 16,666 条（display 15,831 / template 835），3,924,048 B，SHA-256 `2ac38e13a62214842f7927dd0b5b645534613cb1bd38c91c0ef98620df37e772`，仅含译文/哈希/label。
+- 字形审计（fontTools；Noto Sans CJK SC Regular）：16,666 条 / 358,641 去重码点 / 缺失 0；推文译文中 1 个字体缺失符号（U+2252）已替换为字体已有的 `≈`（U+2248）。
+- `Music_PartN_N`：仅运行时按 label 匹配（`Music_Part<digits>_<digits>`），39 条审核角色前缀（`native/kosuzu_patch/core/music_part.{h,cpp}`），最长前缀 + 必填 `:`/`：` + 非空后缀原样保留；无分隔符/未知前缀保持原文。离线审计 425 唯一值 / 969 行：409 匹配、16 无分隔符保持原文并输出本地漂移报告；完整原值仍留在受保护集，不生成整串译文条目。
+- 三端 KZTP 校验器同步：Python 构建器、C++ 运行时、Rust 补丁器均支持命名 `{Name}` 花括号 + 数字花括号 + printf + `@N`/`?N`/`$`/URL 校验。修复 Rust `as u8` 截断误把非 ASCII 字节判为 printf 格式符的问题（曾导致 `bundle create` 校验失败），并补齐 Rust 命名花括号；Rust 单测 `composite_placeholders_include_named_braces` 通过。
+- 最终 KZTP `kosuzu_zh_hans.bin`：2,126,602 B，SHA-256 `25f98dcf8bb4ae18c76ef78a9e9ba8df9649b6ca42ce40c85bdd753b449d7674`，display 15,831 / template 835 / protected 1,040，source_set_id `8630750948355409537`，CRC32 `1869099418`；C++ 主机加载校验通过。Stage 4 bundle v0.2.0（`dankagu-zh-hans-2092`）与本地重签 APK（112,566,648 B，SHA-256 `4dfd5694c6aeb8327c2040af324ee00e0bac0b08faad8d372adbe1ed767ce8c0`）验证通过，均仅存 `_local/`。
+- 测试：host 82 checks + Music_Part 113 checks；translation-prod 16；census 9；Stage 3 11 + adapter-gen 7；Rust 1；`apksigner` 与 CLI `verify` 通过。**尚未进行 Stage 4 译文量的设备安装/联网回归、长时动态 atlas 压测、物理 Android 16 与 16 KB 页复测；译文为程序化校验 + 抽检的首轮正式稿，未做逐条母语人工审校。**

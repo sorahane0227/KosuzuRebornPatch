@@ -22,6 +22,7 @@ python3 -I "$ROOT/tools/translation-pack/build_translation_pack.py" \
 
 "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror \
     -I "$ROOT/native/kosuzu_patch/core" \
+    "$ROOT/native/kosuzu_patch/core/music_part.cpp" \
     "$ROOT/native/kosuzu_patch/core/text_validator.cpp" \
     "$ROOT/native/kosuzu_patch/core/translation_pack.cpp" \
     "$ROOT/native/kosuzu_patch/core/utf16.cpp" \
@@ -29,3 +30,11 @@ python3 -I "$ROOT/tools/translation-pack/build_translation_pack.py" \
     -o "$OUT/test_core"
 
 "$OUT/test_core" "$OUT/good.bin" "$OUT/protected.bin"
+
+"$CXX" -std=c++17 -O2 -Wall -Wextra -Werror \
+    -I "$ROOT/native/kosuzu_patch/core" \
+    "$ROOT/native/kosuzu_patch/core/music_part.cpp" \
+    "$ROOT/tests/host/test_music_part.cpp" \
+    -o "$OUT/test_music_part"
+
+"$OUT/test_music_part"

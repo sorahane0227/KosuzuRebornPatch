@@ -117,6 +117,18 @@ static void test_validator() {
     // Escaped braces are literal, not placeholders.
     CHECK(validate_pair(u"{{literal}}", u"{{字面}}"));
     CHECK(!validate_pair(u"{0}", u"{{0}}"));
+    // Named brace placeholders (e.g. game date/format tokens) are preserved.
+    uint32_t l = 0;
+    CHECK(validate_pair(u"{yyyy}年{mm}月", u"{yyyy}年{mm}月"));
+    CHECK(validate_pair(u"{Target}個", u"{Target}个"));
+    CHECK(!validate_pair(u"{yyyy}", u"{mm}"));
+    CHECK(!validate_pair(u"{Target}", u"{target}"));
+    CHECK(validate_pair(u"{Target}{0}", u"{0}：{Target}"));
+    CHECK(!bind_ok(u"{Target}", u"{target}"));
+    const uint16_t* bad_named = U(u"{Target", &l);
+    CHECK(!kosuzu::validate_template_syntax(bad_named, l));
+    const uint16_t* bad_mixed = U(u"{1a}", &l);
+    CHECK(!kosuzu::validate_template_syntax(bad_mixed, l));
     // printf tokens must match in order.
     CHECK(validate_pair(u"%d of %s", u"第 %d 个，共 %s 个"));
     CHECK(!validate_pair(u"%d of %s", u"%s 的 %d"));
@@ -128,7 +140,6 @@ static void test_validator() {
     CHECK(!validate_pair(u"%-05.2f", u"%5.2f"));
     // Syntax rules.
     CHECK(!kosuzu::validate_template_syntax(nullptr, 0));
-    uint32_t l = 0;
     const uint16_t* ws = U(u"   ", &l);
     CHECK(!kosuzu::validate_template_syntax(ws, l));
     const uint16_t* bad_brace = U(u"你好 {", &l);

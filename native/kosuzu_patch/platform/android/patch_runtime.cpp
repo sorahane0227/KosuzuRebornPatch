@@ -18,6 +18,7 @@
 #include "hook.h"
 #include "kosuzu_patch.h"
 #include "log.h"
+#include "music_part.h"
 #include "text_validator.h"
 #include "translation_pack.h"
 #include "translation_pack_format.h"
@@ -209,30 +210,56 @@ extern "C" void* kosuzu_hook_getmessage_by_label(void* self, void* ctx, void* la
     if (!read_managed_string_u16(label, key, kMaxLabelUnits, &key_len)) return result;
     const uint16_t* tmpl = nullptr;
     uint32_t tmpl_len = 0;
-    if (!engine->lookup(true, key, key_len, &tmpl, &tmpl_len)) return result;
+    if (engine->lookup(true, key, key_len, &tmpl, &tmpl_len)) {
+        // Bind template placeholders/tags against the original message returned by
+        // the game. A mismatch falls back to the original (fail-safe).
+        uint16_t original[kMaxOriginalUnits];
+        uint32_t original_len = 0;
+        if (!result || !read_managed_string_u16(result, original, kMaxOriginalUnits, &original_len)) {
+            return result;
+        }
+        if (!kosuzu::validate_template_binding(original, original_len, tmpl, tmpl_len)) {
+            if (kosuzu::platform::log_enabled(ANDROID_LOG_WARN)) {
+                kosuzu::platform::log_utf16(ANDROID_LOG_WARN, "template binding mismatch, keep original: ", key, key_len);
+            }
+            return result;
+        }
+        if (!g_string_new_utf16) return result;
+        void* managed = g_string_new_utf16(tmpl, static_cast<int32_t>(tmpl_len));
+        if (!managed) return result;
+        if (kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
+            if (g_apply_log_seen.first(text_hash(0x82, key, key_len))) {
+                kosuzu::platform::log_utf16(ANDROID_LOG_INFO, "apply template: ", tmpl, tmpl_len);
+            }
+        }
+        return managed;
+    }
 
-    // Bind template placeholders/tags against the original message returned by
-    // the game. A mismatch falls back to the original (fail-safe).
-    uint16_t original[kMaxOriginalUnits];
-    uint32_t original_len = 0;
-    if (!result || !read_managed_string_u16(result, original, kMaxOriginalUnits, &original_len)) {
-        return result;
-    }
-    if (!kosuzu::validate_template_binding(original, original_len, tmpl, tmpl_len)) {
-        if (kosuzu::platform::log_enabled(ANDROID_LOG_WARN)) {
-            kosuzu::platform::log_utf16(ANDROID_LOG_WARN, "template binding mismatch, keep original: ", key, key_len);
+    // Music_Part master rows carry role+delimiter+name credits.  Only reviewed
+    // role prefixes are translated, scoped to the Music_Part label and copied
+    // behind an unchanged delimiter/suffix.  Unknown or unsplit values pass
+    // through untouched for the drift report.
+    if (result && kosuzu::is_music_part_label(key, key_len)) {
+        uint16_t original[kMaxOriginalUnits];
+        uint32_t original_len = 0;
+        if (!read_managed_string_u16(result, original, kMaxOriginalUnits, &original_len)) return result;
+        uint16_t translated[kMaxOriginalUnits];
+        uint32_t translated_len = 0;
+        if (!kosuzu::translate_music_part(original, original_len, translated,
+                                          kMaxOriginalUnits, &translated_len)) {
+            return result;
         }
-        return result;
-    }
-    if (!g_string_new_utf16) return result;
-    void* managed = g_string_new_utf16(tmpl, static_cast<int32_t>(tmpl_len));
-    if (!managed) return result;
-    if (kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
-        if (g_apply_log_seen.first(text_hash(0x82, key, key_len))) {
-            kosuzu::platform::log_utf16(ANDROID_LOG_INFO, "apply template: ", tmpl, tmpl_len);
+        if (!g_string_new_utf16) return result;
+        void* managed = g_string_new_utf16(translated, static_cast<int32_t>(translated_len));
+        if (!managed) return result;
+        if (kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
+            if (g_apply_log_seen.first(text_hash(0x83, translated, translated_len))) {
+                kosuzu::platform::log_utf16(ANDROID_LOG_INFO, "apply music-part: ", translated, translated_len);
+            }
         }
+        return managed;
     }
-    return managed;
+    return result;
 }
 
 namespace {

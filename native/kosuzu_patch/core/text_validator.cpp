@@ -31,6 +31,12 @@ struct TokenList {
 
 bool is_ascii_digit(uint16_t c) { return c >= '0' && c <= '9'; }
 
+bool is_name_start(uint16_t c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
+}
+
+bool is_name_char(uint16_t c) { return is_name_start(c) || is_ascii_digit(c); }
+
 bool equal_token(const uint16_t* a, const Token& ta, const uint16_t* b, const Token& tb) {
     if (ta.len != tb.len) return false;
     for (uint32_t i = 0; i < ta.len; ++i) {
@@ -64,20 +70,28 @@ bool collect_composite(const uint16_t* s, uint32_t n, TokenList* out) {
                 continue;
             }
             uint32_t j = i + 1;
-            if (j >= n || !is_ascii_digit(s[j])) return false;
-            while (j < n && is_ascii_digit(s[j])) ++j;
-            if (j < n && s[j] == ',') {
-                ++j;
-                if (j < n && s[j] == '-') ++j;
-                if (j >= n || !is_ascii_digit(s[j])) return false;
+            if (j >= n) return false;
+            if (is_ascii_digit(s[j])) {
                 while (j < n && is_ascii_digit(s[j])) ++j;
-            }
-            if (j < n && s[j] == ':') {
+                if (j < n && s[j] == ',') {
+                    ++j;
+                    if (j < n && s[j] == '-') ++j;
+                    if (j >= n || !is_ascii_digit(s[j])) return false;
+                    while (j < n && is_ascii_digit(s[j])) ++j;
+                }
+                if (j < n && s[j] == ':') {
+                    ++j;
+                    while (j < n && s[j] != '}' && s[j] != '{') ++j;
+                    if (j < n && s[j] == '{') return false;
+                }
+                if (j >= n || s[j] != '}') return false;
+            } else if (is_name_start(s[j])) {
                 ++j;
-                while (j < n && s[j] != '}' && s[j] != '{') ++j;
-                if (j < n && s[j] == '{') return false;
+                while (j < n && is_name_char(s[j])) ++j;
+                if (j >= n || s[j] != '}') return false;
+            } else {
+                return false;
             }
-            if (j >= n || s[j] != '}') return false;
             if (!out->add(i, j - i + 1)) return false;
             i = j + 1;
         } else if (c == '}') {
