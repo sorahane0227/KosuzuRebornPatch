@@ -4,6 +4,10 @@
 Usage:
   adapter_gen.py validate <adapter.json>
   adapter_gen.py generate-native --adapter <adapter.json> --out-dir <dir>
+  adapter_gen.py bootstrap --apk <new.apk> --previous <old adapter.json> \
+      --out <candidate.json> [--report <drift.json>] [--adapter-id <id>] \
+      [--old-snapshot <old.json> --new-snapshot <new.json>] \
+      [--translations <zh_Hans.json>] [--force]
 
 Generated files (not committed):
   kosuzu_adapter_config.h
@@ -16,6 +20,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import adapter_bootstrap  # noqa: E402
 
 SCHEMA = "kosuzu.adapter.v1"
 KNOWN_HOOKS = {
@@ -252,6 +259,50 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bootstrap(args: argparse.Namespace) -> int:
+    previous = validate_adapter(
+        json.loads(Path(args.previous).read_text(encoding="utf-8"))
+    )
+    out_path = Path(args.out)
+    report_path = Path(args.report) if args.report else out_path.with_name(
+        out_path.stem + ".drift.json"
+    )
+    report_path = adapter_bootstrap.guard_raw_report_path(report_path)
+    if out_path.exists() and not args.force:
+        raise AdapterError(f"output exists (pass --force to overwrite): {out_path}")
+    if report_path.exists() and not args.force:
+        raise AdapterError(f"report exists (pass --force to overwrite): {report_path}")
+    candidate, resolutions, _ = adapter_bootstrap.bootstrap_adapter(
+        Path(args.apk), previous, adapter_id=args.adapter_id
+    )
+    candidate = validate_adapter(candidate)
+    old_snapshot = Path(args.old_snapshot) if args.old_snapshot else None
+    new_snapshot = Path(args.new_snapshot) if args.new_snapshot else None
+    translations = Path(args.translations) if args.translations else None
+    report = adapter_bootstrap.build_drift_report(
+        previous,
+        candidate,
+        resolutions,
+        old_snapshot_path=old_snapshot,
+        new_snapshot_path=new_snapshot,
+        translations_path=translations,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(candidate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"bootstrapped adapter: {candidate['adapter_id']}")
+    for item in resolutions:
+        state = "enabled" if item["enabled"] else "disabled"
+        print(
+            f"  {item['id']}: 0x{int(item['new_rva'], 16):x} "
+            f"({item['resolution']}, {state})"
+        )
+    print(f"generated {out_path}")
+    print(f"generated {report_path}")
+    return 0
+
+
 def cmd_generate(args: argparse.Namespace) -> int:
     data = json.loads(Path(args.adapter).read_text(encoding="utf-8"))
     adapter = validate_adapter(data)
@@ -276,10 +327,21 @@ def main(argv: list[str] | None = None) -> int:
     p_generate.add_argument("--adapter", required=True)
     p_generate.add_argument("--out-dir", required=True)
     p_generate.set_defaults(func=cmd_generate)
+    p_bootstrap = sub.add_parser("bootstrap")
+    p_bootstrap.add_argument("--apk", required=True)
+    p_bootstrap.add_argument("--previous", required=True)
+    p_bootstrap.add_argument("--out", required=True)
+    p_bootstrap.add_argument("--report")
+    p_bootstrap.add_argument("--adapter-id")
+    p_bootstrap.add_argument("--old-snapshot")
+    p_bootstrap.add_argument("--new-snapshot")
+    p_bootstrap.add_argument("--translations")
+    p_bootstrap.add_argument("--force", action="store_true")
+    p_bootstrap.set_defaults(func=cmd_bootstrap)
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (AdapterError, OSError, json.JSONDecodeError) as exc:
+    except (AdapterError, adapter_bootstrap.BootstrapError, OSError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

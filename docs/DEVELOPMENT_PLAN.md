@@ -1,7 +1,7 @@
 # KosuzuRebornPatch 完整开发计划
 
-- 状态：Stage 1 技术 Spike、**Stage 2 运行时 MVP** 与 **Stage 4 远程文本普查（只读统计）** 已完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`）；普查分类与范围已确认（报告 §8）；Stage 3 补丁器与 Stage 4 正式翻译/内容实现尚未开始，下一步顺序待确认
-- 版本：0.7（2026-12-27）
+- 状态：Stage 1 技术 Spike、Stage 2 运行时 MVP、**Stage 3 正式补丁器 CLI/适配工具**与 Stage 4 远程文本普查（只读）均已完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE3_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`）；普查分类与范围已确认（报告 §8）。Stage 4 正式翻译生产、Stage 5 GUI、完整跨平台/加固与发布尚未开始，待用户确认后推进
+- 版本：0.8（2026-12-27）
 - 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏，v1）
 - 远期扩展：iOS IPA 后端（不属于 v1，见 §12）
 
@@ -136,65 +136,57 @@ Android arm64 设备（免 root）
 └──────────────────────────────────────────────┘
 ```
 
-### 3.1 模块划分（单仓库目录）
+### 3.1 模块划分（当前实现，单仓库目录）
 
 ```text
 KosuzuRebornPatch/
-├─ README.md
-├─ CLAUDE.md
-├─ docs/
-│  ├─ DEVELOPMENT_PLAN.md
-│  ├─ TECHNICAL_BASELINE.md
-│  ├─ TEST_PLAN.md（Stage 2 起补全）
-│  └─ RELEASE.md（Stage 6 前补全）
+├─ README.md / CLAUDE.md
+├─ docs/                  # 开发计划、基线、各阶段报告、KZTP 格式、Dev 流程
+├─ Cargo.toml / Cargo.lock
 ├─ crates/
-│  ├─ patch-core/        # 平台无关核心：清单/指纹/载荷/翻译包与 Android 后端边界
-│  ├─ patcher-app/       # egui GUI + CLI 二进制
-│  └─ patch-format/      # 翻译包/载荷二进制格式与编解码（含 platform 字段）
-├─ native/
-│  └─ kosuzu_patch/      # C++ Android NDK 原生模块
-│     ├─ core/           # 可移植核心：UTF-16/哈希查找/模板校验/缓存（不依赖 JNI）
-│     ├─ platform/android/ # AArch64 hook/注入/加载/TMP 桥接
-│     ├─ include/
-│     ├─ third_party/    # 许可证审查后引入
-│     └─ CMakeLists.txt
+│  ├─ patch-core/         # 平台无关核心：清单/指纹/APK/ELF/KZTP/bundle/keystore/签名/补丁重写
+│  └─ patcher-app/        # CLI 二进制（egui GUI 在 Stage 5 接入同一 core）
+├─ native/kosuzu_patch/   # C++17 Android NDK 原生模块（core/ + platform/android/ + wrapper/）
 ├─ payload/
-│  ├─ adapters/          # 按游戏版本组织的适配清单（指纹/符号/prologue/校验和）
-│  ├─ translations/      # 简体中文译文与术语表（不含原版全文）
-│  └─ fonts/             # 字体配置、OFL 声明、生成脚本（大文件走 Release 或 LFS，不提交原字体）
+│  ├─ adapters/           # 按游戏版本组织的适配清单（指纹/build-id/anchor/RVA+prologue）
+│  ├─ translations/       # 简体中文译文（label / 源哈希 -> 译文；不含原版全文）
+│  └─ fonts/font_profile.json  # 字体烘焙配置与源资产哈希；不提交 OTF/common.xab
 ├─ tools/
-│  ├─ extractor/         # 从本地原版数据提取/采集文本与字体信息（本地运行）
-│  ├─ adapter-gen/       # 新版本适配候选生成、静态校验与翻译漂移报告（Stage 3 起）
-│  ├─ font-baker/        # Unity/TMP 字库资产生成与验证（按构建目标参数化）
-│  └─ fixtures/          # 合成 APK/ELF/夹具生成
-├─ tests/
-│  └─ fixtures/          # 仅合成夹具，禁止真实游戏资源
-├─ .github/workflows/    # ci.yml / release.yml（Stage 3/6 启用）
-└─ scripts/
+│  ├─ adapter-gen/        # validate / generate-native / bootstrap / 漂移报告
+│  ├─ census/             # 远程 master 脱敏普查（master_census.py）
+│  ├─ font-baker/         # stock common.xab -> 动态中文 TMP 字体 bundle
+│  └─ translation-pack/   # 译文 JSON -> KZTP v1 二进制包
+├─ tests/                 # host C++、census、stage3 CLI、adapter-gen 合成夹具测试
+├─ scripts/               # spike / stage2 / dev 数据保留与调试脚本
+└─ _local/（gitignored）   # 原版快照/解密缓存/密钥/真实构建产物/证据，不入库
 ```
 
-> 未来 iOS 后端只预留边界（§12），不在 v1 创建空实现目录或代码。
+> `patch-format` 未单独建 crate：KZTP 编解码当前位于 `crates/patch-core/src/kztp.rs` 与 `native/kosuzu_patch/core/translation_pack.*`。未来 iOS 后端只预留边界（§12），不在 v1 创建空实现目录或代码。
 
 ### 3.2 补丁包（Patch Bundle）设计
 
-补丁包是补丁器注入 APK 的来源，版本与补丁器解耦但严格校验：
+补丁包是补丁器注入 APK 的来源，版本与补丁器解耦但严格校验。当前已实现格式 `kosuzu.bundle.v1`（详见 `docs/STAGE3_REPORT.md`）：
 
 ```text
 patch-bundle/
-├─ manifest.json          # bundle 版本、支持的游戏版本、各文件 SHA-256、格式版本
-├─ adapters/<build>.json  # 游戏指纹、目标函数 RVA、ELF 注入规则、字体/翻译绑定
-├─ lib/arm64-v8a/libkosuzu_patch.so
-├─ assets/kosuzu_zh_hans.bin   # 翻译包（zstd + 哈希表；可独立更新）
-└─ assets/kosuzu_font.bundle   # 中文 TMP 字体资产（含授权声明）
+├─ manifest.json                       # schema kosuzu.bundle.v1, format_version, bundle_id/version,
+│                                      # adapter_id, platform, abi, game, apk 指纹与 5 个文件 SHA-256/size/apk_path
+├─ adapters/<adapter_id>.json          # kosuzu.adapter.v1 -> APK assets/kosuzu_adapter.json
+├─ lib/arm64-v8a/libkosuzu_patch.so    # -> 同路径
+├─ lib/arm64-v8a/libmain.so            # wrapper -> 同路径（替换原 libmain.so）
+├─ assets/kosuzu_zh_hans.bin           # KZTP v1 翻译包 -> 同路径
+└─ assets/font/common.xab              # 离线烘焙动态中文字体 -> 同路径（替换原资产）
 ```
+
+补丁时由补丁器将原 `libmain.so` 等长改名生成 `lib/arm64-v8a/liborig.so`，并把 manifest 副本嵌入 `assets/kosuzu_bundle_manifest.json`（均不新增 bundle 角色）。
 
 约束：
 
-- 补丁器校验 `manifest.json` 中所有文件的 SHA-256 才应用；如将来支持外部更新包，再用离线 Ed25519 公钥验签。
-- `adapters/<build>.json` 只允许精确匹配的游戏构建：APK 版本号、原版 APK 中 `libil2cpp.so` / `libmain.so` 的 SHA-256 或 build-id 全部匹配才继续。
-- 适配器顶层包含 `adapter_schema`、`platform: "android"`（未来 iOS 为独立值）、游戏版本、模块/翻译 ABI 与字体 profile；未知平台/协议直接拒绝。
-- hook 目标以“程序集/类/方法名 + 参数签名 + AArch64 prologue 摘要”描述，当前版本 RVA 仅作缓存与交叉校验；具体策略见 §4.6。
-- 未知版本直接判定“不支持”，不使用模糊偏移猜测。
+- 补丁器校验 `manifest.json` 中所有 5 个文件的 SHA-256/size、adapter 与 manifest 一致性、KZTP CRC/内容、字体 profile 后才应用；输出后立即自检，`verify` 可独立复核嵌入 manifest 与签名。
+- `manifest.json` 与 adapter 锁定 APK SHA-256/size、包名/版本/minSdk、arm64 `libil2cpp.so`/`libunity.so` SHA-256/build-id、anchor 地址、各 hook prologue 与（当前缓存的）目标 RVA；任一不匹配拒绝输出。
+- 适配器顶层包含 `schema: kosuzu.adapter.v1`、`platform`、`abi`、`module_abi`、`translation_abi`、`font_profile`、游戏/APK 身份、库指纹、anchors 与 hooks；未知平台/协议/ABI 直接拒绝。
+- hook 目标同时记录元数据 `assembly/namespace/type/method/params` 与 AArch64 prologue/RVA，为将来符号解析保留描述；当前运行时只校验精确构建指纹、anchor 与 prologue（§4.6）。
+- 未知版本直接判定“不支持”；`adapter-gen bootstrap` 只生成待真机验证的候选，不自动视为支持。
 
 ---
 
@@ -362,7 +354,7 @@ inspect 原版 APK
 
 #### 5.1.1 热更新/服务器文本（不在 APK 内）的未验证项与处理
 
-**数量现状（2026-12-27 普查完成，只读统计）：** 已通过 `tools/census/master_census.py` 解析模拟器本地合法缓存的远程 master tar（深层解密与本地快照只保存在 gitignored `_local/`，仓库不存原文/密钥/原始表），完整脱敏报告见 `docs/STAGE4_CENSUS_REPORT.md`。摘要：共 589 个 `.raw` 表；5 张消息/错误表共 30,329 条、23,374 个非空文本字段、13,522 个唯一非空值；全量 589 表扫描得到 17,484 条唯一日文值 / 400,061 全字符 / 316,138 日文字符。按字段/表来源分类后，约 **15,617 条 / 379,827 全字符 / 301,435 日文字符** 进入可翻译候选：UI/系统/帮助 2,432 条、剧情/角色台词 6,271 条、内容元数据 4,954 条、社交推文/叙事 1,960 条；严格受保护专有名词 1,040 条 / 13,560 全字符（歌曲名、原曲名、社团、作词/编曲/歌手 Part、插画作者、谱面作者等）。另有待用户确认项（声优/演员名 89 条、活动 bot 展示名 125 条、可翻译文本 1,960 条社交推文、读音 Yomi 606 条、内部/非展示 7 条、Ruby 注音 95 条、Music_Part 前缀拆分策略、剧情/CV 范围）见报告 §8。碰撞审计发现 21 个受保护值与非受保护字段精确重值、309 条可翻译值包含受保护子串、338 条内容/推文跨分类重值，正式翻译流水线必须按字段上下文与保护规则审计。普查仅为统计，尚不构成进入大规模翻译的自动授权；分类与范围待用户确认。
+**数量现状（2026-12-27 普查完成，只读统计）：** 已通过 `tools/census/master_census.py` 解析模拟器本地合法缓存的远程 master tar（深层解密与本地快照只保存在 gitignored `_local/`，仓库不存原文/密钥/原始表），完整脱敏报告见 `docs/STAGE4_CENSUS_REPORT.md`。摘要：共 589 个 `.raw` 表；5 张消息/错误表共 30,329 条、23,374 个非空文本字段、13,522 个唯一非空值；全量 589 表扫描得到 17,484 条唯一日文值 / 400,061 全字符 / 316,138 日文字符。按字段/表来源分类后，约 **15,617 条 / 379,827 全字符 / 301,435 日文字符** 进入可翻译候选：UI/系统/帮助 2,432 条、剧情/角色台词 6,271 条、内容元数据 4,954 条、社交推文/叙事 1,960 条；严格受保护专有名词 1,040 条 / 13,560 全字符（歌曲名、原曲名、社团、作词/编曲/歌手 Part、插画作者、谱面作者等）。用户已确认范围（报告 §8/§9）：声优/演员名 89 条与活动 bot 展示名 125 条可翻译；社交推文/叙事 1,960 条可翻译但降低优先级；Yomi 读音 606 条保留原文；内部/非展示 7 条排除；`Character_NameDispText_N` Ruby 注音 95 条单独批次（保留 `<style=pN>` 结构）；`Music_PartN_N` 仅允许按分隔符拆出受审核角色前缀并翻译，姓名/分隔符/顺序保持原样，无法识别则保留原文并进入漂移报告；顺序为先 UI/系统/内容元数据，后剧情/配音台词；WebView、服务器动态公告与图片内嵌文字不纳入。调整后正式候选为 15,831 条 / 380,667 全字符 / 302,265 日文字符（Music_Part 前缀结构化处理不计新整串 entry）。碰撞审计发现 21 个受保护值与非受保护字段精确重值、309 条可翻译值包含受保护子串、338 条内容/推文跨分类重值，正式翻译流水线必须按字段上下文与保护规则审计。
 
 **处理方式（不改网络/tar/校验）：**
 
@@ -496,7 +488,7 @@ inspect 原版 APK
 
 **Exit criteria：** 补丁载荷可独立注入测试 APK 并稳定运行；翻译层和字体层功能完整；无崩溃；记录的性能/网络回归通过；适配清单可版本化扩展。
 
-**状态：** 运行时 MVP 完成，详见 `docs/STAGE2_REPORT.md`（KZTP v1 实现于 `docs/TRANSLATION_PACK.md`）。已交付：可版本化适配器 `payload/adapters/dankagu_android_2.1.0_2092_arm64.json`、CMake/NDK 原生模块（build-id/anchor/prologue/包完整性守卫、4 个 inline hook、fail-safe 回滚、可关日志）、KZTP 显示层+模板层翻译引擎与校验器、离线字体烘焙配置与脚本、测试 APK 组装脚本、host 74 项合成夹具检查与查询微基准。实测：Android 14 arm64 模拟器与 Android 16 物理真机（4 KB 页）启动加载成功，标题中文 `版本 2.1.0`、联网加载玩家数据正常；负向 build-id 指纹被拒绝安装 hook。**未完成/遗留：** 翻译包仅 10 条验证译文（全量采集与覆盖属 Stage 4）；全类别界面（菜单/公告/错误/剧情）未在 Stage 2 二进制下逐项回归，全新 185 MB 下载未在 Stage 2 重跑（Stage 1 已通过同一路线）；符号化反射定位尚未实现（当前为精确构建指纹 + RVA + 锚点导出 + prologue 校验）；`mprotect(RWX)` 保持 RWX 的 W^X 加固、16 KB 页设备实测、完整性能对照基线留待 Stage 3/6。Stage 3 尚未开始，待用户确认。
+**状态：** 运行时 MVP 完成，详见 `docs/STAGE2_REPORT.md`（KZTP v1 实现于 `docs/TRANSLATION_PACK.md`）。已交付：可版本化适配器 `payload/adapters/dankagu_android_2.1.0_2092_arm64.json`、CMake/NDK 原生模块（build-id/anchor/prologue/包完整性守卫、4 个 inline hook、fail-safe 回滚、可关日志）、KZTP 显示层+模板层翻译引擎与校验器、离线字体烘焙配置与脚本、测试 APK 组装脚本、host 74 项合成夹具检查与查询微基准。实测：Android 14 arm64 模拟器与 Android 16 物理真机（4 KB 页）启动加载成功，标题中文 `版本 2.1.0`、联网加载玩家数据正常；负向 build-id 指纹被拒绝安装 hook。**未完成/遗留：** 翻译包仅 10 条验证译文（全量采集与覆盖属 Stage 4）；全类别界面（菜单/公告/错误/剧情）未在 Stage 2 二进制下逐项回归，全新 185 MB 下载未在 Stage 2 重跑（Stage 1 已通过同一路线）；符号化反射定位尚未实现（当前为精确构建指纹 + RVA + 锚点导出 + prologue 校验）；`mprotect(RWX)` 保持 RWX 的 W^X 加固、16 KB 页设备实测、完整性能对照基线留待 Stage 3/6。Stage 3 已完成，见 `docs/STAGE3_REPORT.md`。
 
 ### Stage 3：补丁器核心 CLI（约 1–2 周）
 
@@ -513,11 +505,13 @@ inspect 原版 APK
 
 **Exit criteria：** CLI 能从用户原版 APK 一键生成可安装 patched APK；版本不匹配时安全拒绝；输出可被 `verify` 与真机验证；Windows/macOS/Linux 上核心逻辑一致。
 
+**状态：** 核心 CLI、离线重签、bundle 与 `tools/adapter-gen` 初版已完成，见 `docs/STAGE3_REPORT.md`：Stage 3 集成测试 11 项 + adapter-gen 7 项通过；真实原版 APK 产物通过 `verify` 与 `apksigner` v1/v2/v3 交叉验证；Android 14 模拟器以新签名安装、迁移旧数据/Keystore 后正常启动并获取服务器下载确认信息。**遗留：** 运行时反射/元数据符号解析未实现（当前精确 build-id + RVA + anchor + prologue）；W^X 加固、Windows/Linux 构建、物理真机与 16 KB 页实测、完整业务/下载回归留待 Stage 4/6。
+
 ### Stage 4：翻译内容管线与全量内容覆盖（可并行，约 3–6 周，取决于文本量）
 
 任务：
 
-1. **先做远程文本普查（决策门）**：**只读普查已完成（2026-12-27）**——`tools/census/master_census.py` + `docs/STAGE4_CENSUS_REPORT.md` 已产出 589 个 raw 表、17,484 条唯一日文值、15,617 条可翻译候选、受保护字段与碰撞统计；原始文本/快照仅存 gitignored `_local/`。正式 extractor 工具、翻译工作流与全量覆盖待用户确认报告 §8 分类/范围后再实施。
+1. **先做远程文本普查（决策门）**：**只读普查已完成（2026-12-27）**——`tools/census/master_census.py` + `docs/STAGE4_CENSUS_REPORT.md` 已产出 589 个 raw 表、17,484 条唯一日文值、15,617 条可翻译候选、受保护字段与碰撞统计；原始文本/快照仅存 gitignored `_local/`。用户已确认报告 §8/§9 的分类与范围；已有普查工具可作为后续热更新快照/差异基线。正式翻译工作流与全量覆盖尚未开始（待用户确认启动）。
 2. 建立翻译工作流：筛选高频界面文本 → 术语表 → 初审 → 进游戏截图复核。
 3. 覆盖主界面、菜单、抽卡/角色/装备/任务/商店等主要界面、公告、错误提示、账号/引继/退款；统计缺失项。
 4. 处理富文本标签、动态占位符和长度敏感字段；建立禁翻/术语白名单。
@@ -613,9 +607,9 @@ inspect 原版 APK
 
 ## 10. 开放问题与决策门
 
-1. **文本覆盖范围：** 2026-12-27 只读普查已完成（见 `docs/STAGE4_CENSUS_REPORT.md`）：589 个 raw 表、17,484 条唯一日文值、15,617 条可翻译候选 / 379,827 全字符（剧情/台词约 54% 全字符、内容元数据约 22%、UI/系统约 19%、社交推文约 5%）；受保护专有名词 1,040 条。分类/范围待用户确认报告 §8（声优演员名、bot 展示名、推文范围、Yomi 辅助字段、Ruby 注音、Music_Part 前缀、剧情/CV 优先级），确认后先保证 UI/公告/错误完整，再推进剧情/技能等长文本。
-2. **字体方案：** Stage 1 决定运行时 TMP 字体注入还是离线改 `font/common.xab`；以稳定性和视觉一致性为先。
-3. **服务端是否校验签名：** 必须真机回归；静态证据仅说明未发现明显校验。若确认有强制校验，免 root 改包路线不可行，应转向 root 运行时方案。
+1. **文本覆盖范围（范围已确认，生产待启动）：** 2026-12-27 只读普查已完成（见 `docs/STAGE4_CENSUS_REPORT.md`）：589 个 raw 表、17,484 条唯一日文值；用户确认范围后正式候选 **15,831 条 / 380,667 全字符 / 302,265 日文字符**（含声优/演员名 89 与活动 bot 展示名 125；社交推文 1,960 翻译但降优先级）；保留原文 Yomi 606、排除内部/非展示 7；Ruby 注音 95 单独批次；Music_Part 仅翻译审核前缀；WebView/服务器动态公告/图片字不纳入。顺序：先 UI/系统/内容元数据，后剧情/配音台词。
+2. **字体方案（已定）：** 离线烘焙 `common.xab`（主 TMP 字体动态 Noto Sans CJK SC、atlas 清零可读内联）并由补丁器替换；运行时字体注入草稿未采用。
+3. **服务端是否校验签名：** Stage 3 新签名 APK 在模拟器已成功获取服务器内容/下载确认，未见签名拒绝；登录/引继/退款/完整下载流程仍须继续真机回归。若发现强制校验，免 root 改包路线不可行，应转向 root 运行时方案。
 4. **macOS 签名/notarization：** 是否有 Apple Developer ID；没有时提供未签名构建与明确安装说明。
 5. **代码许可证：** 待作者确定；字体/第三方组件单独附许可证。
 6. **仓库公开时机：** 当前私有；发布时再评估是否公开源码/补丁载荷。
@@ -631,8 +625,10 @@ inspect 原版 APK
 1. ~~完成 Stage 1 的 native 加载、hook、字体、重签名四项 spike，并验证符号化 hook 定位（§4.6）~~（已通过模拟器验证；符号化定位仅部分完成，见 `docs/SPIKE_REPORT.md`）；
 2. ~~产出 spike 报告后，再决定是否冻结字体/注入路线~~（已记录：离线 `common.xab` 动态字体路线可用；详见报告）；
 3. ~~若通过，进入 Stage 2 原生模块与翻译引擎实现~~（Stage 2 运行时 MVP 已完成，见 `docs/STAGE2_REPORT.md`）。
+4. ~~完成 Stage 4 远程文本只读普查并确认范围~~（`docs/STAGE4_CENSUS_REPORT.md`，范围已由用户确认）。
+5. ~~实现 Stage 3 正式补丁器 CLI、bundle 与 adapter-gen~~（已完成，见 `docs/STAGE3_REPORT.md`）。
 
-当前下一步（待用户确认）：审阅并确认 `docs/STAGE4_CENSUS_REPORT.md` §8 的分类/范围问题；确认后可选择进入 Stage 3 补丁器核心 CLI（`patch-core`、本机密钥、签名、APK 重写）和/或 Stage 4 翻译生产（先 UI/系统/内容元数据，再剧情/推文，按字段上下文与保护碰撞审计建立 KZTP/更新差异流水线）；Stage 2 已知遗留项（符号化定位、W^X 加固、全类别/网络回归、完整性能基线）按报告纳入 Stage 3/4/6。
+当前下一步（待用户确认启动）：进入 **Stage 4 正式翻译生产**（按已确认范围先 UI/系统/内容元数据，再剧情/推文；先搭建字段上下文/保护碰撞审计/快照差异流水线并建立首批译文，维持现有 10 条验证包到新包通过测试）。Stage 5 GUI、Stage 6 加固/跨平台发布，以及 Stage 3 遗留（反射符号定位、W^X、16 KB 页、完整业务/下载联网回归）随后安排。
 
 ---
 
