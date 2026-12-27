@@ -1,7 +1,7 @@
 # KosuzuRebornPatch 完整开发计划
 
-- 状态：Stage 1 技术 Spike、**Stage 2 运行时 MVP** 与 **Stage 4 远程文本普查（只读统计）** 已完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`）；Stage 3 补丁器与 Stage 4 正式翻译/内容实现尚未开始，待用户确认普查分类与范围
-- 版本：0.6（2026-12-27）
+- 状态：Stage 1 技术 Spike、**Stage 2 运行时 MVP** 与 **Stage 4 远程文本普查（只读统计）** 已完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`）；普查分类与范围已确认（报告 §8）；Stage 3 补丁器与 Stage 4 正式翻译/内容实现尚未开始，下一步顺序待确认
+- 版本：0.7（2026-12-27）
 - 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏，v1）
 - 远期扩展：iOS IPA 后端（不属于 v1，见 §12）
 
@@ -400,10 +400,12 @@ inspect 原版 APK
 
 1. **数据结构上可区分**：歌曲相关元数据位于 master 的独立字段（`D4L.TakashoFes.Master.MusicEntry` / `MusicRawEntry` 的 `Title`、`TitleYomi`、`OriginalName`、`Circle`、`CreaterNo`、`IllustratorName`、`Vocal`、`Part1`..`Part11` 等，`MusicModel` 镜像这些字段），歌曲详情界面（`MusicDetailDisp`）也按独立槽位设置曲名、插画与各 Part，不属于 UI 标签文本。
 2. **尚未定位到字段的项目默认保护**：`MusicScoreModel` 静态字段仅有 `ID`/`MusicLevel`，目前没有找到明确的谱面作者字段；作词者等 credit 对应的具体字段也需在 Stage 4 采集本地 master 时确认。未确认前，无法确定归属的字符串一律按“保留原文”处理，不得猜测翻译。
-3. **模板层只译固定标签**：翻译 `MessageMap` 中的固定 UI 标签/模板；由 `String.Format`/占位符或界面槽位带入的数据字段值永不翻译。若游戏把标签和值预拼成一整串且无法拆分（如 `作詞: ...`），默认整串保留原文并记录，等找到可拆分的模板后再只译标签。
+3. **模板层只译固定标签**：翻译 `MessageMap` 中的固定 UI 标签/模板；由 `String.Format`/占位符或界面槽位带入的数据字段值永不翻译。若游戏把标签和值预拼成一整串且无法拆分（如 `作詞: ...`），默认整串保留原文并记录，等找到可拆分的模板后再只译标签。**已确认例外（2026-12-27）**：`MessageMap` 的 `Music_PartN_N` 允许结构化拆分——只译经审核的角色前缀，姓名后缀与分隔符原样保留；无法识别前缀/无分隔符时整串保持原文并记录漂移。
 4. **显示层仅整串精确替换**：只允许显式白名单中的原文串→译文串整串替换；禁止对受保护名称做子串替换、正则替换或机器翻译。最终字符串命中受保护值列表时直接保持原文。
 5. **构建期碰撞审计**：在用户本机的 master 数据上收集受保护字段值（仅写入 gitignored 的 `_local/`，不入库），与翻译键、译文候选做全等/子串碰撞检查；命中时以原文优先，从翻译表排除并在报告中列出，类似脚本名/角色名等非受保护项需人工确认后才可豁免。
 6. 玩家名、账号 ID、用户输入与系统动态数值继续不翻译（见 §5.1）。翻译数据可通过 `keep_original` / 类别标记参与校验，但受保护原文值本身不提交仓库。
+
+**2026-12-27 用户确认的普查范围（详见 `docs/STAGE4_CENSUS_REPORT.md` §8）：** 声优/演员名 `Character_ActorName_N`（89 条）与活动 bot 展示名 `EventRaidBot-1.raw`（125 条）纳入可翻译；社交推文/叙事（1,960 条）翻译但降低优先级；读音/Yomi 辅助字段（606 条）保留原样不翻译；内部/非展示测试名（7 条）排除；`Character_NameDispText_N`（95 条，含 Ruby 注音标签）单独批次；`Music_PartN_N` 按第 3 条例外只译角色前缀；先 UI/系统/帮助与内容元数据，后剧情/语音字幕；WebView/服务器动态公告/图片字不考虑。口径调整后可翻译候选为 **15,831 条 / 380,667 全字符 / 302,265 日文字符**（普查基线 15,617 条 + 声优/演员与 bot 214 条）。
 
 ### 5.3 字体
 
