@@ -1,8 +1,9 @@
 # KosuzuRebornPatch 完整开发计划
 
 - 状态：规划完成，尚未进入实现阶段
-- 版本：0.1（2026-12-27）
-- 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏）
+- 版本：0.2（2026-12-27）
+- 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏，v1）
+- 远期扩展：iOS IPA 后端（不属于 v1，见 §12）
 
 ---
 
@@ -24,6 +25,7 @@ KosuzuRebornPatch 是一个 PC 端跨平台本地补丁工具，面向**没有 r
 8. 可回退：原版 APK 不被修改；用户保留原版即可重新安装回原版。
 9. 可更新：本机保存签名密钥，后续 patched 版本沿用同一密钥和更高 versionCode，支持覆盖安装保留数据。
 10. 版本不匹配时明确拒绝改动，不猜测偏移、不输出可能损坏的 APK。
+11. 版本更新可维护：以最小 hook 面、元数据符号定位与适配器生成器降低新版本适配成本，详见 §4.6。
 
 ### 1.2 非目标
 
@@ -33,6 +35,7 @@ KosuzuRebornPatch 是一个 PC 端跨平台本地补丁工具，面向**没有 r
 - 翻译图片内烘焙文字、视频字幕、Live2D 内嵌文字（若有，另立需求）。
 - 绕过游戏完整性、反作弊或付费限制。
 - 提供原版 APK 下载、分发或解密工具。
+- v1 不实现 iOS IPA 修改：只保留共享层与平台边界，待 Android v1 稳定后单独立项评估（见 §12）；不提供 FairPlay 解密或 DRM 绕过。
 
 ### 1.3 已知约束
 
@@ -145,28 +148,32 @@ KosuzuRebornPatch/
 │  ├─ TEST_PLAN.md（Stage 2 起补全）
 │  └─ RELEASE.md（Stage 6 前补全）
 ├─ crates/
-│  ├─ patch-core/        # 核心库：APK、ELF、签名、密钥、清单、载荷
+│  ├─ patch-core/        # 平台无关核心：清单/指纹/载荷/翻译包与 Android 后端边界
 │  ├─ patcher-app/       # egui GUI + CLI 二进制
-│  └─ patch-format/      # 翻译包/载荷二进制格式与编解码
+│  └─ patch-format/      # 翻译包/载荷二进制格式与编解码（含 platform 字段）
 ├─ native/
 │  └─ kosuzu_patch/      # C++ Android NDK 原生模块
-│     ├─ src/            # hook、loader、翻译引擎、字体桥接
+│     ├─ core/           # 可移植核心：UTF-16/哈希查找/模板校验/缓存（不依赖 JNI）
+│     ├─ platform/android/ # AArch64 hook/注入/加载/TMP 桥接
 │     ├─ include/
 │     ├─ third_party/    # 许可证审查后引入
 │     └─ CMakeLists.txt
 ├─ payload/
-│  ├─ adapters/          # 按游戏版本组织的适配清单（偏移/指纹/校验和）
+│  ├─ adapters/          # 按游戏版本组织的适配清单（指纹/符号/prologue/校验和）
 │  ├─ translations/      # 简体中文译文与术语表（不含原版全文）
 │  └─ fonts/             # 字体配置、OFL 声明、生成脚本（大文件走 Release 或 LFS，不提交原字体）
 ├─ tools/
 │  ├─ extractor/         # 从本地原版数据提取/采集文本与字体信息（本地运行）
-│  ├─ font-baker/        # Unity/TMP 字库资产生成与验证
-│  └─ fixtures/          # 合成 APK/ELF 夹具生成
+│  ├─ adapter-gen/       # 新版本适配候选生成、静态校验与翻译漂移报告（Stage 3 起）
+│  ├─ font-baker/        # Unity/TMP 字库资产生成与验证（按构建目标参数化）
+│  └─ fixtures/          # 合成 APK/ELF/夹具生成
 ├─ tests/
 │  └─ fixtures/          # 仅合成夹具，禁止真实游戏资源
 ├─ .github/workflows/    # ci.yml / release.yml（Stage 3/6 启用）
 └─ scripts/
 ```
+
+> 未来 iOS 后端只预留边界（§12），不在 v1 创建空实现目录或代码。
 
 ### 3.2 补丁包（Patch Bundle）设计
 
@@ -185,6 +192,8 @@ patch-bundle/
 
 - 补丁器校验 `manifest.json` 中所有文件的 SHA-256 才应用；如将来支持外部更新包，再用离线 Ed25519 公钥验签。
 - `adapters/<build>.json` 只允许精确匹配的游戏构建：APK 版本号、原版 APK 中 `libil2cpp.so` / `libmain.so` 的 SHA-256 或 build-id 全部匹配才继续。
+- 适配器顶层包含 `adapter_schema`、`platform: "android"`（未来 iOS 为独立值）、游戏版本、模块/翻译 ABI 与字体 profile；未知平台/协议直接拒绝。
+- hook 目标以“程序集/类/方法名 + 参数签名 + AArch64 prologue 摘要”描述，当前版本 RVA 仅作缓存与交叉校验；具体策略见 §4.6。
 - 未知版本直接判定“不支持”，不使用模糊偏移猜测。
 
 ---
@@ -229,6 +238,9 @@ inspect 原版 APK
 ### 4.3 Runtime Hook 设计
 
 已确认的文本路径（基线见 `docs/TECHNICAL_BASELINE.md`；实现时必须来自版本适配器）：
+
+- 目标定位优先按适配器中的 IL2CPP 元数据符号（程序集/类/方法名 + 参数签名）解析，并用 AArch64 prologue 摘要校验 native 入口；RVA 仅作当前版本缓存/交叉校验。解析不唯一或校验失败则禁用对应 hook，见 §4.6。
+- 不在 `libil2cpp.so` 文件内做静态代码修改；仅运行时安装 inline hook，所有逻辑仍走原版游戏方法。
 
 #### 第一层：模板层（可选且需回归）
 
@@ -297,6 +309,39 @@ inspect 原版 APK
 - **patched → 官方：** 卸载 patched 后安装官方 APK，签名恢复原版；本地数据同样可能清空。
 - 工具内提供清晰的“三步确认”界面与保存原版备份选项；不可静默执行卸载（PC 工具也不操作手机）。
 - 不提供绕过 Android 签名机制的方案。
+
+### 4.6 版本适配与可维护性设计（应对原版更新）
+
+原版 APK 更新后，维护者应能低成本产出新适配器，同时保持“未知版本绝不乱打”的安全边界。核心原则：**通用引擎与版本数据分离；hook 面尽量小；优先按元数据符号定位，RVA 只作缓存/校验；候选适配器自动化生成并必经真机回归。**
+
+1. **最小 hook 面**
+   - 只 hook 稳定的抽象：TMP `PopulateTextBackingArray` 三重重载与 `MessageMapAccessor.GetMessageByLabel`；不为每个界面写专用补丁。翻译与字体都走数据配置，游戏更新不重写功能逻辑。
+   - 后续新增 hook（如旧 `UnityEngine.UI.Text` 页面）也按独立可选 hook 描述，不扩大基础 hook 面。
+
+2. **符号优先的目标解析**
+   - 当前 `libil2cpp.so` 动态导出 `il2cpp_class_from_name`、`il2cpp_class_get_method_from_name`、`il2cpp_class_get_methods`、`il2cpp_method_get_name` 等反射 API（仅符号名，不依赖固定 RVA）。Stage 1 验证由程序集/命名空间/类名 + 方法名/参数匹配取得 `MethodInfo` 并读出 native 入口的方法；当前导出未见直接取函数指针的 API，需验证 `MethodInfo` 字段/注册表读取，失败则用离线元数据+模式签名回退。
+   - 适配器记录 hook 目标的“符号描述 + 参数签名 + AArch64 prologue 摘要”；运行时优先符号解析并校验 prologue，RVA 仅作快速缓存或交叉校验。
+   - 若未来更新混淆/裁剪名称导致符号解析失败：回退到离线生成的模式签名；仍不能唯一匹配则禁用相关 hook，绝不猜测偏移。
+
+3. **版本守卫保持严格**
+   - 适配器仍要求 APK 版本号与 `libil2cpp.so`、启动链关键库（如 `libmain.so`）的 SHA-256/build-id 精确匹配；旧适配器不认识新 APK 时拒绝，不输出半可用补丁。
+   - 运行时版本守卫再次校验进程内实际映射映像，并核对 hook 位置 prologue；失败则不安装 hook，游戏按原版运行。
+
+4. **适配器生成器与漂移报告**
+   - 实现 `tools/adapter-gen`：
+     - `bootstrap --apk <新版.apk> --previous <旧适配器> --out <候选适配器>`：在本地识别版本与指纹、解析目标符号与 prologue 模式、静态验证 hook 长度/分支安全、对比旧适配器；同时生成 label/模板漂移报告（仅写 gitignored `_local/`，不把原版全文或新版库写入仓库）。
+     - `validate`：校验 schema、指纹、hook 签名、字体 profile 与翻译包 ABI；静态通过不代表可发布，仍需真机回归。
+   - 常规适配流程：用户合法持有的新版 APK → `bootstrap` → 审阅适配器 diff 与漂移报告 → 真机启动/文本/网络/性能回归 → 必要时补译新增/变更文本 → 提交适配器、发布新 patch bundle。
+   - **常规小版本目标**：无 Unity/TMP/ABI/启动链结构大改时，候选适配器与漂移报告在 30 分钟内产出（不含真机回归与翻译审校）。Unity、TMP、ABI 或启动链大改按重大升级另立任务（重新烘焙字体、升级模块/适配器协议），不能直接套旧模板。
+
+5. **翻译与字体资产不被版本绑死**
+   - 翻译以 label 键和规范化模板为主；`src:<hash>` 仅作显示层补充。漂移报告区分新增/变更/移除 label；未变 label 直接复用译文，减少重译。
+   - 翻译包、适配器、native 模块分别记录版本/ABI（`translation_abi`、`adapter_schema`、`module_abi`），补丁器拒绝不兼容组合。
+   - v1 不内置联网更新；新版补丁载荷（新适配器、更新译文/字体）通过用户下载新补丁器/补丁包后**重新打补丁**应用，patched → patched 沿用同一本机签名密钥覆盖安装保留数据。字体大版本重建也走同一流程。
+
+6. **自动化保护**
+   - 合成夹具覆盖：“方法名不变但 RVA 偏移”“符号改名/缺失”“prologue 改变”“旧适配器遇到新版本指纹”“翻译漂移分类”等用例，验证符号解析、候选生成与 fail-safe。
+   - 每个受支持版本保留适配器与基线指纹；CI 校验 manifest/哈希/构建，真机按 §8.2 逐版本回归。
 
 ---
 
@@ -384,13 +429,14 @@ inspect 原版 APK
 
 1. 建立 Android arm64 C++ NDK 最小库，验证在目标 APK 中通过 `DT_NEEDED` 或备用启动链被加载的时序。
 2. 实现 `PopulateTextBackingArray` 三个重载的 inline hook（固定 RVA 原型），验证能替换静态文本和动态文本显示，且不崩溃。
-3. 验证 `MessageMapAccessor.GetMessageByLabel` 模板层 hook 的返回值替换与格式化链路，确认是否影响逻辑。
-4. 验证中文 TMP 字体的两种加载方式：
+3. 验证可维护的 hook 定位：用 IL2CPP 导出反射 API/元数据按程序集/类/方法名+参数定位 3 个 `PopulateTextBackingArray` 与 `GetMessageByLabel`，读取 native 入口并与基线 RVA 对照；验证 AArch64 prologue 摘要校验、失败禁用，以及离线模式签名回退的可行性。
+4. 验证 `MessageMapAccessor.GetMessageByLabel` 模板层 hook 的返回值替换与格式化链路，确认是否影响逻辑。
+5. 验证中文 TMP 字体的两种加载方式：
    - 首选：运行时装载中文 TMP 字体资产并切换主字体 + 原字体 fallback；
    - 备选：离线修改 `font/common.xab` 或等价资源方案。
-5. 验证 APK 重签名工具链路：手动用 Rust 原型或 `apksigner` 重签一份最小测试 APK，在真机上安装、启动；确认原版 → patched 的安装与登录/下载路径。
-6. 评估原版 `libil2cpp.so` 指纹、目标 RVA 与启动时序；记录 Android 10/12/14 或可得设备上的结果。
-7. 产出 `docs/SPIKE_REPORT.md` 和明确的继续/放弃/改道结论。
+6. 验证 APK 重签名工具链路：手动用 Rust 原型或 `apksigner` 重签一份最小测试 APK，在真机上安装、启动；确认原版 → patched 的安装与登录/下载路径。
+7. 评估原版 `libil2cpp.so` 指纹、目标 RVA 与启动时序；记录 Android 10/12/14 或可得设备上的结果。
+8. 产出 `docs/SPIKE_REPORT.md` 和明确的继续/放弃/改道结论。
 
 **Exit criteria：** 真机可启动、可看到中文替换文本与中文字体；网络登录与 master 下载不受影响；字体方案有可落地路线；签名 APK 可安装。否则暂停正式开发，不带风险进入后续阶段。
 
@@ -416,13 +462,14 @@ inspect 原版 APK
 
 任务：
 
-1. 实现 `crates/patch-core`：APK 解析、版本识别、manifest/APK/ELF 指纹校验。
+1. 实现 `crates/patch-core`：平台无关的 manifest/指纹/载荷/翻译包核心与 Android APK/ELF 后端边界；完成 APK 解析、版本识别、指纹校验。
 2. 实现 APK 重写：删除旧签名、注入库/载荷、保持对齐、输出临时文件与失败清理。
 3. 实现 ELF 注入与载荷装载逻辑的自动应用。
 4. 实现 APK 签名：本机密钥生成/保存/导入导出，v2/v3（必要时 v1）；用 apksigner 测试向量交叉校验。
 5. 实现翻译包/字体/适配器打包进 payload。
-6. 实现 CLI：`inspect`、`doctor`、`patch`、`verify`、`key`、`export-logs`；退出码与机器可读输出。
-7. 引入合成夹具测试与端到端测试脚本；在不提交真实 APK 的前提下测试改包流程。
+6. 实现 `tools/adapter-gen` 初版：新版 APK 指纹与符号解析、候选适配器生成、静态 `validate`、label/模板漂移报告（原版内容仅写 `_local/`）。
+7. 实现 CLI：`inspect`、`doctor`、`patch`、`verify`、`key`、`export-logs`；退出码与机器可读输出。
+8. 引入合成夹具测试与端到端测试脚本；在不提交真实 APK 的前提下测试改包流程。
 
 **Exit criteria：** CLI 能从用户原版 APK 一键生成可安装 patched APK；版本不匹配时安全拒绝；输出可被 `verify` 与真机验证；Windows/macOS/Linux 上核心逻辑一致。
 
@@ -466,6 +513,11 @@ inspect 原版 APK
 
 **Exit criteria：** 所有 Stage 1–5 验收项通过；干净机器可构建；发布包不含禁止内容；版本清单能拒绝不匹配原版 APK；发布说明与许可证齐全。
 
+### Stage 7（未来，不属于 v1）：iOS IPA 后端评估
+
+- 在 Android v1 稳定发布后另行立项；先做 Stage 7A 可行性决策门（已解密 IPA、Apple 签名/安装、Mach-O hook、字体替换、网络回归），通过后再决定是否进入 Stage 7B 实现。
+- 范围与前置条件见 §12；v1 不安排工期、不写实现代码。
+
 ---
 
 ## 8. 测试计划
@@ -473,6 +525,7 @@ inspect 原版 APK
 ### 8.1 自动化测试
 
 - `patch-core` 单元测试：ZIP 对齐、APK 签名块、ELF 注入、哈希校验、manifest、路径安全（Zip Slip）。
+- 版本适配测试：合成夹具模拟 RVA 偏移但符号不变、符号改名/缺失、prologue 改变、旧适配器遇新指纹；验证符号解析、适配器生成、漂移分类与 fail-safe。
 - 合成夹具：由脚本生成的无版权小型 APK/ELF 夹具，用于 CI 验证改包与签名逻辑；不提交真实 APK。
 - 翻译校验：标签成对、占位符一致、无空译文、glyph 覆盖。
 - 补丁器 CLI 端到端测试（合成夹具）；真机回归在本地手工/脚本执行并记录结果。
@@ -505,7 +558,8 @@ inspect 原版 APK
 | 运行时注入 TMP 中文字体资产失败/不稳定 | 显示方案受阻 | Stage 1 首先 spike；准备离线重建/替换 `common.xab` 主字体的备选方案；失败则暂停进入 Stage 2 |
 | ELF 启动链注入在某些 Android 版本被 linker 拒绝 | patched APK 无法加载补丁 | 测试多版本 Android；准备备用 preload/stub；把兼容范围写入支持矩阵 |
 | 重新签名导致服务端/第三方检测或网络异常 | 破坏核心目标 | 原版签名不变不可能；真机回归全部网络路径；若发现强制签名校验，项目应改道（仅 root 运行时方案）并在报告中明确说明 |
-| 游戏更新改变 RVA/ELF 布局 | 补丁失效或崩溃 | 版本适配器 + 精确哈希检查 + 运行期版本守卫，匹配失败直接停用补丁；每次游戏更新产出新适配器 |
+| 游戏更新改变 RVA/ELF 布局 | 补丁失效或崩溃 | 最小 hook 面 + 元数据符号/参数解析 + prologue 校验 + 适配器生成器与漂移报告（§4.6）；精确指纹拒绝未知版本，匹配失败直接停用补丁；每次游戏更新产出新适配器 |
+| 游戏更新混淆/裁剪符号或升级 Unity/TMP | 符号定位失败或字体资产不兼容 | 离线模式签名回退；仍不唯一则禁用 hook；Unity/TMP 大版本按重大适配任务重建字体与模块协议，不强行套用 |
 | hook MessageMap 返回值改变逻辑 | 行为异常 | 模板层默认后置/可关闭；优先显示层；逐界面回归 |
 | TMP 富文本/占位符损坏 | 排版错乱/崩溃 | 译文格式校验器，失败不替换；模板与原文占位符比对 |
 | 中文字体体积/显存过大 | 内存与包体增加 | 字符集裁剪到译文+常用字；静态 SDF 多图集；生僻字动态；测量并记录 |
@@ -526,6 +580,7 @@ inspect 原版 APK
 5. **代码许可证：** 待作者确定；字体/第三方组件单独附许可证。
 6. **仓库公开时机：** 当前私有；发布时再评估是否公开源码/补丁载荷。
 7. **更新模型：** v1 采用“用户下载新 Release 手动更新”还是内置检查更新；默认离线优先，不引入遥测。
+8. **未来 iOS 后端：** 是否值得在 Android v1 后立项，取决于能否合法取得已解密 IPA、Apple 开发签名/真机安装条件及服务端验证结果；见 §12，不影响 v1 范围。
 
 ---
 
@@ -533,8 +588,43 @@ inspect 原版 APK
 
 规划完成后，按以下顺序启动：
 
-1. 完成 Stage 1 的 native 加载、hook、字体、重签名四项 spike；
+1. 完成 Stage 1 的 native 加载、hook、字体、重签名四项 spike，并验证符号化 hook 定位（§4.6）；
 2. 产出 spike 报告后，再决定是否冻结字体/注入路线；
 3. 若通过，进入 Stage 2 原生模块与翻译引擎实现。
 
 在此之前不编写正式功能代码。
+
+---
+
+## 12. 未来扩展：iOS IPA 后端（不属于 v1）
+
+结论：**本地化内容与部分架构可以复用，但 iOS 不是把 Android 补丁器换个打包格式：它是独立的 Mach-O/IPA 注入、Apple 签名与真机安装后端，须在 Android v1 稳定后单独立项。** v1 不实现 iOS 功能，只做低成本边界准备。
+
+### 12.1 可复用部分
+
+- 翻译内容与流程：label 键、译文格式、术语表、富文本/占位符校验、模板层+显示层策略、漂移报告与审校流程。
+- `patch-format` 的翻译包与 manifest 结构（含 `platform` 字段）、哈希/完整性校验和载荷清单。
+- 补丁器平台无关部分：版本识别流程、文件完整性检查、GUI/CLI 交互、日志与诊断框架。
+- 可移植 native 核心：UTF-16 处理、哈希查找、模板校验、译文缓存。
+- 字体管线的前半段：字符集统计、glyph 覆盖检查、OFL 字体选择与声明；**TMP 字体资产/AssetBundle 需按 iOS 构建目标的 Unity/TMP 版本重新烘焙**，不能假定 Android 的 `.xab` 可直接复用。
+
+### 12.2 必须重做及主要前置条件
+
+1. **FairPlay DRM：** App Store 分发的 IPA 可执行文件通常受 FairPlay 加密（`cryptid=1`），不能直接修改或重签后可运行。项目不提供 FairPlay 解密或 DRM 绕过；只有用户合法持有的未加密/已解密 IPA（例如自建开发构建，或依当地法律与 Apple 条款取得的样本）才可处理。拿不到可处理的 IPA，iOS 后端无实际意义。
+2. **Mach-O/IL2CPP 运行时：** iOS 没有 `libil2cpp.so`，IL2CPP 代码经 AOT 编入 `Payload/<App>.app/Frameworks/UnityFramework.framework/UnityFramework` 等 Mach-O（以实际 IPA 为准）。需要独立的 Mach-O 解析与修改、动态库加载链（如 `LC_LOAD_DYLIB`）或等价注入、ARM64（按样本处理 PAC/BTI 等）inline hook、IL2CPP 元数据/模式符号定位与运行时指纹守卫。
+3. **Apple 签名与安装：** 不能像 Android 一样由工具生成本机密钥自签名。需要 Apple 开发者签名证书与描述文件（免费 Apple ID 也可签名，但描述文件通常 7 天过期、设备数量/能力受限；付费 Developer Program 另计，规则以 Apple 当前政策为准），并依赖 AltStore/Sideloadly/TrollStore/越狱等相应安装条件。所有改动的 Mach-O、内嵌 framework/dylib 都需重签，且需匹配 bundle ID、entitlements 与描述文件；不存在 Android 式“一次密钥永久覆盖升级”的模型。
+4. **服务端与平台能力：** 重签或侧载可能影响 Sign in with Apple、Game Center、App 内购买收据校验、推送、App Attest/DeviceCheck 等；必须用真实 Apple ID 和设备验证登录、公告/master 下载、商店入口与回退。不能保证与 Android 同等网络可用性，也不能假定游戏有对应 iOS 版本或相同数据布局。
+5. **分发边界：** 仍只分发 PC 补丁器与补丁载荷；不随附或分发原版/修改后的 IPA，不提供 FairPlay 解密工具。
+
+### 12.3 v1 中预留的低成本边界
+
+- manifest/adapter 从第一版就带 `schema` 与 `platform: "android"`；未知平台/协议明确拒绝。
+- 翻译包、校验器、漂移报告与平台解耦；`patch-core` 区分平台无关核心与 Android APK/ELF 后端边界，后续增加 `IosIpaBackend` 不重写 GUI/CLI。
+- native 代码区分 `core/`（可移植 C++17）与 `platform/android/`（JNI/hook/加载/TMP 桥接），未来可新增 `platform/ios/`。
+- 不为 iOS 预写空实现或过度抽象，不改变 Android v1 的存储、签名与更新模型。
+
+### 12.4 未来阶段与决策门
+
+Android v1 稳定发布后启动 **Stage 7A 可行性 spike**：取得可合法处理的已解密 IPA 与 Apple 签名真机安装能力 → 解析 `UnityFramework` 与 IL2CPP 元数据、确认文本/消息 hook 目标可稳定定位 → 验证运行时中文 TMP 字体替换 → 重签 IPA 安装并回归登录/网络/商店入口。任何一项（尤其 FairPlay、entitlements/签名或服务端校验）不成立即停止评估，不进入完整实现。
+
+7A 通过后进入 **Stage 7B**：实现 `IosIpaBackend`（Mach-O 解析/注入/重签）、`native/platform/ios`、iOS 字体资产烘焙与真机测试矩阵。工作量预计与 Android 后端同量级，且受 Apple 签名政策和设备条件制约，不属于 v1 承诺。

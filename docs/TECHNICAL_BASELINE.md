@@ -32,6 +32,12 @@
 
 `SetText` 不一定经过 `set_text`，因此需要覆盖 `PopulateTextBackingArray` 族，而不是只 hook 属性 setter。
 
+### 可维护定位线索（Stage 1 验证）
+
+- 当前 `libil2cpp.so` 通过动态符号表导出 `il2cpp_class_from_name`、`il2cpp_class_get_method_from_name`、`il2cpp_class_get_methods`、`il2cpp_domain_get`、`il2cpp_domain_get_assemblies`、`il2cpp_method_get_name`、`il2cpp_resolve_icall` 等反射 API（以符号名导入，不依赖固定地址）。
+- 导出表中未见 `il2cpp_method_get_pointer`；从 `MethodInfo`/代码注册表取得 native 入口的方法须在 Stage 1 验证，作为符号化定位目标；不可行时以离线元数据+prologue 模式生成版本适配器。
+- 因此上表 RVA 只作为当前版本快速路径与交叉校验，不应成为唯一版本兼容机制；详见开发计划 §4.6。
+
 ## 静态消息与文本解析
 
 - `XeApp.Game.Net.MessageMapAccessor`
@@ -63,3 +69,8 @@
 - 不修改 master tar、本地缓存、`CheckSchemaHash`。
 - 补丁模块只改显示字符缓冲/字体呈现；原始 `m_text` 与网络 payload 尽可能保持不变。
 - 修改后 APK 重签名是 PC 离线改包方案不可避免的差异，须在真机验证后确认无强制签名校验。
+
+## iOS 基线状态
+
+- 尚未分析任何 iOS IPA：无样本、无二进制/元数据/签名基线，不能假定其 IL2CPP 布局、TMP 字体资产或网络行为与 Android 相同。
+- 未来 iOS 后端的前置条件、复用边界与 Stage 7 决策门见 `docs/DEVELOPMENT_PLAN.md` §12；v1 不实现。
