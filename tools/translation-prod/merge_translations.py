@@ -119,7 +119,14 @@ def merge(work_dir: Path, results_dir: Path, base_path: Path,
         raise MergeError(f"results contain {len(unknown)} unknown or non-batch id(s): {sample}")
 
     existing_entries = list(base["entries"])
-    existing_display = {e.get("source_sha256") for e in existing_entries if e.get("layer") == "display"}
+    base_display: dict[str, str] = {}
+    for entry in existing_entries:
+        if entry.get("layer") == "display":
+            sha = entry.get("source_sha256")
+            if sha in base_display:
+                raise MergeError(f"base contains duplicate display entry {sha}")
+            base_display[sha] = entry.get("translation", "")
+    existing_display = set(base_display)
     template_labels = {e.get("label") for e in existing_entries if e.get("layer") == "template"}
     out_entries = list(existing_entries)
 
@@ -132,57 +139,62 @@ def merge(work_dir: Path, results_dir: Path, base_path: Path,
     for item in inventory.get("items", []):
         sha = item["source_sha256"]
         result_id = item["id"]
-        if result_id not in results:
-            continue
-        translation = results[result_id]
-        processed += 1
         source = item["source"]
         cached = source_cache.get(sha)
         if cached != source:
             raise MergeError(f"{sha}: inventory source does not match local source cache")
         if hashlib.sha256(source.encode("utf-16-le")).hexdigest() != sha:
             raise MergeError(f"{sha}: source SHA-256 mismatch")
-        try:
-            pack.validate_display_pair(source, translation, f"d:{sha}")
-            rules.validate_extra_tokens(source, translation, f"d:{sha}")
-        except (pack.PackBuildError, rules.ExtraTokenError) as exc:
-            raise MergeError(f"item {result_id} ({result_origins[result_id]}): {exc}") from exc
-        if sha in existing_display:
-            # Batches normally exclude existing entries; tolerate an exact
-            # duplicate only when it matches the approved base translation.
-            base_value = next(
-                (e.get("translation") for e in existing_entries
-                 if e.get("layer") == "display" and e.get("source_sha256") == sha),
-                None,
-            )
-            if base_value != translation:
-                raise MergeError(f"{result_id}: conflicts with existing display translation")
+
+        if result_id in results:
+            translation = results[result_id]
+            processed += 1
+            try:
+                pack.validate_display_pair(source, translation, f"d:{sha}")
+                rules.validate_extra_tokens(source, translation, f"d:{sha}")
+            except (pack.PackBuildError, rules.ExtraTokenError) as exc:
+                raise MergeError(f"item {result_id} ({result_origins[result_id]}): {exc}") from exc
+            if sha in existing_display:
+                # Batches normally exclude existing entries; tolerate an exact
+                # duplicate only when it matches the approved base translation.
+                if base_display[sha] != translation:
+                    raise MergeError(f"{result_id}: conflicts with existing display translation")
+            else:
+                item_warnings: list[str] = []
+                if KANA_RE.search(translation):
+                    # Keep warning semantics identical to validate_result.py: kana
+                    # inside an exact preserved protected term is expected.
+                    kept = [t for t in protected if t and t in source and t in translation]
+                    if not kept:
+                        item_warnings.append("kana_remaining")
+                if translation == source and JP_RE.search(source):
+                    item_warnings.append("unchanged_jp_source")
+                missing = [t for t in protected_long if t in source and t not in translation]
+                if missing:
+                    item_warnings.append(f"protected_substring_changed:{len(missing)}")
+                if len(translation) > max(len(source) * 2 + 8, 24):
+                    item_warnings.append("expansion_gt_2x")
+                if item_warnings:
+                    warnings.append({"id": result_id, "flags": item_warnings})
+
+                out_entries.append({
+                    "layer": "display",
+                    "source_sha256": sha,
+                    "translation": translation,
+                    "status": "approved",
+                })
+                new_display += 1
+        elif sha in existing_display:
+            # Existing approved display entries also own map labels; expand
+            # their literal (non-placeholder) templates too.
+            translation = base_display[sha]
+            try:
+                pack.validate_display_pair(source, translation, f"d:{sha}")
+                rules.validate_extra_tokens(source, translation, f"d:{sha}")
+            except (pack.PackBuildError, rules.ExtraTokenError) as exc:
+                raise MergeError(f"existing display {sha}: {exc}") from exc
+        else:
             continue
-
-        item_warnings: list[str] = []
-        if KANA_RE.search(translation):
-            # Keep warning semantics identical to validate_result.py: kana
-            # inside an exact preserved protected term is expected.
-            kept = [t for t in protected if t and t in source and t in translation]
-            if not kept:
-                item_warnings.append("kana_remaining")
-        if translation == source and JP_RE.search(source):
-            item_warnings.append("unchanged_jp_source")
-        missing = [t for t in protected_long if t in source and t not in translation]
-        if missing:
-            item_warnings.append(f"protected_substring_changed:{len(missing)}")
-        if len(translation) > max(len(source) * 2 + 8, 24):
-            item_warnings.append("expansion_gt_2x")
-        if item_warnings:
-            warnings.append({"id": result_id, "flags": item_warnings})
-
-        out_entries.append({
-            "layer": "display",
-            "source_sha256": sha,
-            "translation": translation,
-            "status": "approved",
-        })
-        new_display += 1
 
         for label in item.get("template_labels", []):
             if not isinstance(label, str) or not label:

@@ -2,7 +2,7 @@
 
 本工作流把本地 master 文本快照变成可发布的简体中文翻译表与 KZTP v1 翻译包。**完整日文原文、本地 master 快照、工作台和密钥只存在于 gitignored 的 `_local/`；仓库只接收译文、原文哈希、模板 label 和脱敏报告。**
 
-> 当前状态（2026-12-27）：83 个批次 / 15,823 条已全部完成并合并，`payload/translations/zh_Hans.json` 共 16,666 条（15,831 display + 835 template），KZTP v1 与本地补丁 APK 已生成并完成主机校验；设备回归待模拟器下载结束。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md`。
+> 当前状态（2026-12-28）：83 个批次 / 15,823 条已全部完成并合并；v2 修订后 `payload/translations/zh_Hans.json` 共 **33,953 条**（15,831 display + 18,122 template，所有可译 label 均生成模板），v2 KZTP、bundle 与本地补丁 APK 已生成并在 Android 14 模拟器上覆盖安装验证（原 UID/数据保留）。剧情脚本对话是独立下载资源，尚未纳入本流水线。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md`。
 
 前置：
 
@@ -25,7 +25,7 @@ python3 -I tools/translation-prod/prepare_inventory.py \
 - `inventory.json`：全部 17,484 个唯一日文源串的分类（`protected`、`aux_reading`、`internal_non_display` 不进入批次；`ui_system_help`/`content_metadata`/`pending_voice_actor_names`/`pending_raid_bot_names`/`tweets_narrative`/`story_dialogue`/`ruby_name` 进入可译范围）。已存在的 display 源串不进批次。
 - `source_cache.json`：`sha256(UTF-16LE 原文)` → 原文。KZTP 构建需要它复原源串哈希，但文件只在 `_local/`。
 - `protected_terms.json`：来自受保护 master 字段的 1,040 个唯一原值（`kosuzu.protected_terms.v1`）。
-- `template_labels.json`：带占位符/动态值的日文源串对应的 `GetMessageByLabel` label 列表。
+- `template_labels.json`：所有可译且非受保护日文源串对应的 `GetMessageByLabel` label 列表（v2 起包含无占位符的静态 label，用于在参数拼接/格式化前翻译）。
 - `batches/<bucket>_<NNN>.json`：待译批次，每批最多 200 条；批次只包含原文和 label，不包含既有译文。
 - `stats.json`：脱敏统计。
 
@@ -114,7 +114,11 @@ python3 -I tools/translation-pack/build_translation_pack.py \
 
 > 校验器同步：KZTP 的占位符/标签校验在 Python 构建器（`tools/translation-pack/build_translation_pack.py`）、C++ 运行时/测试（`native/kosuzu_patch/core/text_validator.cpp`）和 Rust 补丁器（`crates/patch-core/src/kztp.rs`）三端实现，修改任一端后必须同步并运行三端测试。当前三端都支持数字 `{0}`/命名 `{Name}` 花括号、printf 与额外替换符；Rust 端曾修复非 ASCII 字符被 `as u8` 截断误判为 printf 格式符、以及缺少命名花括号的问题（见 `docs/STAGE4_PRODUCTION_REPORT.md` §6）。`bundle create` 必须实际跑通，不能只依赖 Python/C++ 校验。
 
-本次生产最终产物：`payload/translations/zh_Hans.json` 16,666 条（15,831 display + 835 template）；字形审计 16,666 条 / 358,641 去重码点 / 缺字 0；KZTP `kosuzu_zh_hans.bin` 2,126,602 B，display 15,831 / template 835 / protected 1,040。
+v2 修订最终产物：`payload/translations/zh_Hans.json` 33,953 条（15,831 display + 18,122 template）；字形审计 33,953 条 / 597,870 去重码点 / 缺字 0；KZTP `kosuzu_zh_hans.bin` 3,982,822 B（SHA-256 `5543c39685e36c3f46f64299d004e0c5237abdf075edf9283f9f80ef6771ab2d`，source_set_id `13363674107514495733`），display 15,831 / template 18,122 / protected 1,040。原始 v1 生产（16,666 条）产物哈希保留在 `docs/STAGE4_PRODUCTION_REPORT.md` 历史章节。
+
+### 5.1 术语修订与全局替换
+
+用户反馈术语/连接词问题后，使用 `tools/translation-prod/replace_terms.py` 与规则文件 `payload/translations/term_replacements_zh_Hans.json`（`kosuzu.term_replacement_rules.v1`，按规则顺序 `replace`，可限定层与源串包含/精确匹配）批量修订译文。每次改动都经 `validate_display_pair` + `validate_extra_tokens` 复核，并重新合并、审计字形、重建 KZTP。v2 修订内容：Club（片假名原文）→“俱乐部”、Circle（片假名原文）→“社团”、`女主角培养`→`女主角养成`，以及 6 条道具名统一加“的”。旧工作台结果同步改写后重新合并，`merge_translations.py` 会为既有 display 条目也展开 label 模板。
 
 ## 6. 热更新增量
 

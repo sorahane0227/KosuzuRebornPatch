@@ -1,11 +1,13 @@
 # Stage 4 报告：简体中文正式翻译生产（主机侧完成）
 
 - 日期：2026-12-27
-- 状态：**主机侧正式翻译生产与离线补丁产物完成；设备安装/启动/联网回归待模拟器下载结束后执行**
+- 状态：**v2 修订已完成并安装 Android 14 模拟器验证（原 UID/数据保留，启动/联网正常）；剧情脚本对话待专项（见 §10.6）**
 - 目标版本：`com.dena.a12026801` 2.1.0 / versionCode 2092 / arm64-v8a
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
 > 本报告不记录原版 APK、原始日文/解密 master、工作台原文、密钥、私钥或完整翻译源文。原文与中间产物只保存在 gitignored 的 `_local/`；仓库只接收译文、源文哈希、模板 label 与脱敏统计。
+>
+> §1–§9 为 2026-12-27 v1 首轮生产记录；2026-12-28 v2 修订、全量 label 模板、新哈希与模拟器验证见 §10。
 
 ## 1. 结论
 
@@ -133,3 +135,64 @@
 - 16 个无分隔符 `Music_Part` 值保持原文；如需进一步覆盖，需要用户/审校确认规则后扩展前缀表，不能以整串子串/正则替换处理。
 - 未验证：长时游玩下动态中文字体 atlas 填充/多图集表现；Android 16 物理机与 16 KB 页的新 APK 回归；跨宿主平台构建；完整 695.61 MB 下载后的全量数据备份与快照。
 - 仓库不包含原版 APK、原始日文、解密 tar、字体二进制、密钥或本地工作台；相关文件保持在 gitignored `_local/`，不得提交/发布。
+
+
+## 10. 2026-12-28 v2 修订：全量 label 模板、术语修正与模拟器验证
+
+用户试用 v1 设备 APK 后反馈：女主角相关文案不自然、Club/Circle 术语混淆、道具名连接词不统一（“的/之/省略”）、部分拼接文本中间名词仍为日文、开场剧情仍为日文。v2 完成前四项修订并在模拟器验证；剧情为独立脚本资源，另见 §10.6。
+
+### 10.1 术语与道具名修订
+
+- 女主角培养线：对应日文源词原意为“女主角养成”；将 `女主角培养` 统一替换为 `女主角养成`（26 条 display/template 受影响）。对话框条件句（颜色标签保留）现为“女主角养成在满足以下条件后解锁。
+<color=#ee290c>完成博丽神社的复兴，或玩家Lv9以上</color>”。
+- Club/Circle：按用户确认，片假名 Club 统一译为“俱乐部”（不再用“社团”），Circle 统一译为“社团”（不再用“同好会”）；片假名 Club 源串→`俱乐部` 影响 108 条目 / 138 处，片假名 Circle 精确源串→`社团` 1 条。其他含 circle 的复合词（如“麦田怪圈”）不受影响。
+- 道具名统一用“的”：修正 6 条不一致译文——`强化之紫铃`→`强化的紫铃`；`情感开花宝珠/至宝`→`情感开花的宝珠/至宝`；`浪漫开花宝珠/至宝`→`浪漫开花的宝珠/至宝`；`潇洒开花至宝`→`潇洒开花的至宝`。同族“强化的白/黄/赤/黑铃”“情感/浪漫/潇洒开花的勾玉/石片/结晶”等已一致。
+- 新增 `tools/translation-prod/replace_terms.py`（stdlib）与 `payload/translations/term_replacements_zh_Hans.json`（`kosuzu.term_replacement_rules.v1`；9 条规则，可限定层与源串包含/精确匹配，支持源无日文的既有 pilot 条目且不改动则跳过）。在 v1 payload 上运行：16,666 条扫描、142 条变更（display 133、template 9），每条经 `validate_display_pair` + `validate_extra_tokens` 复核；与重新合并后的 15,831 条 display 译文逐条一致（diff 0）。`docs/TRANSLATION_STYLE_GUIDE.md` 术语表已同步更新并增加道具名规则。
+
+### 10.2 全量 label 模板（修复拼接/格式化中间名词未译）
+
+- 根因：v1 只为“源文含占位符”的 label 生成 template。女主角/御灵列表标题、`确认已持有的{0}吧` 参数、干劲消耗设置标题与“神乐”的冒号拼接串等由无占位符 label 的翻译结果在游戏侧拼接或格式化，产生 display 整串哈希查不到的混合串。
+- 修复：
+  1. `tools/translation-prod/prepare_inventory.py` 改为给**所有可译且非受保护的 `GetMessageByLabel` label** 附加模板映射（不再要求占位符；声优/活动 bot 也包含）。新工作台 `stats.json` 有 18,131 个 pending template label 映射（含跨源变体重复），去重后新增 18,120 条唯一 label 模板。
+  2. `tools/translation-prod/merge_translations.py` 重新合并时，对既有 base display（8 条 pilot）也展开其 label 模板；所有模板走 `validate_template_syntax` + `validate_display_pair` + 额外 token 校验；已有 pilot 模板 `title_version`/`permit` 保留。零占位符字面模板在 Python/C++/Rust 校验器与 `validate_template_binding` 中合法（TMP 标签序列与占位符集合校验通过）。
+  3. 本地 `_local/stage4/prod_v2/results/*.json` 为旧 83 批结果经 `replace_terms` 改写后的副本，重新合并；`_local/stage4/prod/` 旧工作台未改。
+- 结果：合并条目 **33,953** = display **15,831** + template **18,122**（18,120 新增 + 2 pilot）。验证关键 label：`CharacterMenuTitleInfo_List`→`确认已持有的{0}吧`；`CharacterMenuStr_Heroine`→`女主角`；`CharacterMenuStr_SpelCard`→`御灵`；`CharacterMenuButtonStr_List`→`列表`；`title_version`→`版本 {0}`；`permit`→`下一步`。警告数维持 339（与人工复核过的 v1 一致）。
+- 新增测试 `tests/translation-prod/test_translation_prod.py::TermReplaceTests`（上下文/全局替换、报告计数、源不匹配不改、占位符破坏报错）与既有 display 展开模板用例；`InventoryTests` 改为断言静态 label 也附加。当前 **19 tests OK**。
+
+### 10.3 v2 产物与哈希（本地，不入库）
+
+- 仓库 `payload/translations/zh_Hans.json`：6,918,511 B，SHA-256 `bbf66765245c9762165c8354c14821eade4d3b9b2ecbb81bd5641752b06f0509`，33,953 条。
+- 字形审计（Noto Sans CJK SC Regular）：33,953 条 / 597,870 去重码点 / 缺字 0（`_local/stage4/prod_v2/glyph_audit.json`）。
+- KZTP v1 `_local/stage4/prod_v2/payload/kosuzu_zh_hans.bin`：3,982,822 B，SHA-256 `5543c39685e36c3f46f64299d004e0c5237abdf075edf9283f9f80ef6771ab2d`，source_set_id `13363674107514495733`，display 15,831 / template 18,122 / protected 1,040，`skipped_protected` 为空。
+- Bundle `_local/stage4/prod_v2/bundle`：id `dankagu-zh-hans-2092`，version `0.2.1`，adapter `dankagu-android-2.1.0-2092-arm64`，5 个角色文件（adapter 2,768 B；module 195,832 B/`07fc4064…`；wrapper 15,040 B/`7473eab2…`；translation 3,982,822 B/`5543c396…`；font 21,996,998 B/`681263c5…`）；`bundle create` 与 `bundle verify` 通过（Rust 校验 33,953 条：display 15,831 / template 18,122 / protected 1,040 / CRC32 2843307782）。
+- 本地补丁 APK `_local/stage4/prod_v2/patched_stage4_fixes.apk`：113,068,263 B，SHA-256 `88b1ccef4b4e4fac5547ea3234c1d9396cc4b3a2ac768c35694644561751d247`；使用同一本机密钥 `_local/stage3/stage3_real_key.json`（key_id `168b87d6…`）；CLI `verify`：`valid=true`、5 files、v1/v2/v3 签名 true、翻译统计 33,953（15,831/18,122/1,040）。
+
+### 10.4 主机测试（v2 后）
+
+| 测试 | 结果 |
+|---|---|
+| `bash tests/host/run_host_tests.sh` | `ok: 82 checks passed`；`ok: 113 music-part checks passed` |
+| `python3 -I tests/translation-prod/test_translation_prod.py`（及 `run_tests.sh`） | 19 tests OK |
+| `python3 -I tests/census/test_master_census.py` | 9 tests OK（未受本次改动影响） |
+| `./tests/stage3/run_stage3_tests.sh` | Stage 3 11 tests OK；adapter-gen 7 tests OK（本轮未改 Stage 3 代码） |
+| `cargo test -p kosuzu-patch-core --release` | 1 test OK（composite named braces） |
+
+### 10.5 Android 14 模拟器安装与验证（emulator-5554）
+
+- 前置：开发模拟器 695.61 MB 下载已完成；`scripts/dev/game_data.sh backup stage4_full` 已保存全量备份 970,366,976 B（`_local/dev_backups/stage4_full.tar` + `.keystore.sqlite` 86,016 B + `.uid`=10196），并保存 AVD 快照 `stage4_full`（23:16:11）。
+- `adb -s emulator-5554 install -r _local/stage4/prod_v2/patched_stage4_fixes.apk` 成功（lastUpdateTime 2026-12-27 23:59:22，版本 2.1.0/2092）；安装后 `/data/data/com.dena.a12026801` 与 `/data/media/0/Android/data/com.dena.a12026801` 属主仍为 **10196**，原账号/下载数据未清。
+- 启动日志：wrapper JNI_OnLoad begin → original 0x10006 → init returned 1 → module start → libil2cpp/libunity build-id ok → `pack ok: entries=33953 display=15831 template=18122 protected=1040 source_set=13363674107514495733` → 4 hooks installed → `ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=4 translation=enabled`。
+- 运行验证：单次会话记录 10,626 次 `apply template`；关键日志包括 `女主角养成`、`女主角养成在满足以下条件后解锁。`、`女主角`、`俱乐部`、`社团`、`强化的紫铃`、`情感开花的宝珠`、`浪漫开花的至宝`、`潇洒开花的至宝`、`确认已持有的道具吧`、`干劲消耗设置`、`神乐`、`正在确认商店信息` 等；旧 v1 未覆盖的“干劲消耗设置:神乐”冒号拼接标题现实际显示完整中文。
+- 截图回归（本地临时截图，不提交）：标题页右上“版本 2.1.0”；首页“剩余3次”“剩余 00:00”与中文对话；神乐设置弹窗（音符特效、御灵爆发特写、详情/简易等全中文）；干劲消耗设置弹窗全中文；道具列表（铜鼓/银鼓/金鼓、Ura Kagura解锁券、恢复干劲说明）全中文；关卡选择页头“关卡选择/筛选/登场”等中文。角色菜单菱形按钮、首页底部主按钮等**图片内嵌文字仍为日文**（属于范围外图片字）。
+- 错误扫描：该次会话完整 `logcat` 无 `Curl error`/`UNITYTLS`/`FATAL EXCEPTION`/`SIGSEGV`/`10017`；重启后标题与联网加载正常。设备回归为初步 UI/联网验证，未重跑 695.61 MB 全量下载。
+
+### 10.6 未完成：剧情脚本对话仍未翻译
+
+- 开场台词等**不在** master 快照（`MessageMap`/raw 表）中，故不在 15,831 条范围；最早完整旧日志显示剧情确实经过 TMP hook，但 `ComMesDisp` 会逐字送入带 TMP 前缀（`<line-height=1.8em><voffset=.85em><size=100%>　</size></voffset><space=-1em>`）的递增部分串，且原文整串不在 display 哈希表，因此 v1/v2 均未命中。
+- 已定位：`ComMesDisp.InitDispStart` RVA **0x2397B58**（prologue words `0xd100c3ff 0xfd000be8 0xa901fbfd 0xf90017f3`；参数 x0=this、x1=托管字符串、w2=iRuby、s0=speed；调用 `SearchRubyTag` 0x2397BD8；字段 m_TextMessage@0x10、m_TextLengthMax@0x18、m_TextLengthNow@0x1C、m_fDispSpeedFrm@0x24、m_isRuby@0x48）。显示链：`GameUiEventScriptMain.SetMainWindowTextReq`（0x290C8D8/0x290C8F4）→ `ComMesDisp.InitDispStart`；`GetTextMessage` 0x2398604 → `AdvMessageBoxDisp.SetMessage` 0x2D5E5D0 → `UIWrapperTextMeshPro.set_text` 0x263C8C4 → TMP。
+- 计划：新增第 5 个原生 hook 到 `InitDispStart`，在逐字引擎启动前把完整源串用 display 翻译替换（译文长度变化时由类型机按新串运行）；同时建立剧情脚本语料的提取→翻译→KZTP 管线。脚本来源：`GameEventScriptPlay.ContLoadScript` 0x2F0AC2C 构造脚本路径 → `RawFileProvider.LoadRequest` 0x1EEEEB8 → `<Co_LoadFromStorage>d__13.MoveNext` 0x193A660（`AssetPathProvider.GetPlatformAssetPathEntry` 0x292A73C、`GetLocalHashedPath` 0x292E56C、`CriFsUtility.LoadFile`、`EncryptorManager.GetDecryptor` 0x25B6058）；解密密钥按 `DownloadOption` bit 0x10：clear→registry 2002，set→registry 1003；salt=`DownloadOption & 0xfff`。全量备份 tar 直接 grep 未命中明文（加密/压缩），语料提取方案待实现。**v2 不包含剧情译文。**
+
+### 10.7 其他遗留
+
+- 无占位符纯代码拼接的运行时字面量（例如队伍名中的片假名名词加数字 1..4、带点省略号变体等）仍未覆盖；`GetMessageByLabel` 全量模板已覆盖走 label 的动态文本。
+- 160 条 `protected_substring_changed` 与 13 条 `kana_remaining` 复核结论同 v1（受保护歌名/版权/角度标签 token/短词巧合）；新增中文译文里“俱乐部”替换后无残留“社团”误用（仅 Circle 精确源 1 条为“社团”）。

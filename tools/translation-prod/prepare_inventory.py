@@ -157,21 +157,26 @@ def build_inventory(snapshot: dict, existing_translations: dict | None = None) -
     )
     protected_set = set(protected_terms)
 
-    # Map labels that are template candidates: value has a placeholder, carries
-    # Japanese, and belongs to a translatable source.
+    # Every label whose value is a translatable source becomes a template
+    # candidate, with or without placeholders.  The game concatenates label
+    # results and passes them as format arguments to other templates (for
+    # example "ヒロイン" + "一覧"); translating only placeholder-bearing labels
+    # leaves those intermediate values Japanese.
     template_label_sources: dict[str, set[str]] = defaultdict(set)
+    translatable_cats = set(mc.TRANSLATABLE_CATEGORIES) | {
+        "pending_voice_actor_names", "pending_raid_bot_names"}
     for map_name in ("MessageMap", "MessageMap-Menu", "MessageMap-Refund", "MessageMap-Rom"):
         for row in maps.get(map_name, []):
             label = row.get("label", "")
             source = row.get("value", "")
             if not label or not source:
                 continue
-            if not mc.has_jp(source) or not PLACEHOLDER_RE.search(source):
+            if not mc.has_jp(source):
                 continue
             if source in protected_set:
                 continue
             cats = meta.get(source, {}).get("categories", set())
-            if cats & (set(mc.TRANSLATABLE_CATEGORIES) | {"pending_voice_actor_names", "pending_raid_bot_names"}):
+            if cats & translatable_cats:
                 template_label_sources[source].add(label)
 
     items: list[dict] = []
@@ -266,6 +271,7 @@ def build_inventory(snapshot: dict, existing_translations: dict | None = None) -
             "protected_terms": len(protected_terms),
             "existing_display": sum(1 for it in items if it["existing"]),
             "pending_by_bucket": bucket_stats,
+            "template_labels_total": sum(len(it["template_labels"]) for it in items),
             "pending_template_labels": sum(
                 len(labels) for sha, labels in template_labels.items()
                 if any(it["source_sha256"] == sha and not it["existing"] for it in items)

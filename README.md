@@ -2,7 +2,7 @@
 
 面向《Dankagu Reborn》的**本地化补丁工具链**：在用户自己的电脑上读取用户合法持有的原版 APK，生成经过重新签名、带简体中文补丁的 Android APK。
 
-> 当前状态：**Stage 1–4 主机侧均已完成**。Stage 3 正式补丁器 CLI、Stage 2 运行时 MVP、Stage 4 远程文本普查与确认范围已经落地；**Stage 4 正式简体中文翻译生产**已完成 83 批 / 15,823 条新增翻译的校验、合并（共 16,666 条译文：15,831 display + 835 template）、字形审计 0 缺字、KZTP v1 翻译包构建及真实原版 APK 本地重签验证（PC 端离线，模拟器下载期间未触碰设备）。设备安装/启动/联网回归将在确认模拟器下载完成后执行。详见 `docs/STAGE4_PRODUCTION_REPORT.md`、`docs/STAGE3_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`、`docs/SPIKE_REPORT.md`。Stage 5 GUI、跨平台构建与 Stage 6 加固未开始。
+> 当前状态：**Stage 1–4 主机侧均已完成**，Stage 4 在完成 83 批 / 15,823 条新增翻译后，又根据用户试用反馈完成 v2 修订：全部可译 `GetMessageByLabel` label 生成模板（共 33,953 条译文：15,831 display + 18,122 template）、统一 Club/Circle 术语与道具名“的”连接、修正“女主角养成”；v2 译文包已通过字形审计（0 缺字）、KZTP/真实原版 APK 重签验证，并在 Android 14 模拟器上覆盖安装、保留原账号数据完成初步启动/联网回归。剧情脚本对话属于独立下载资源，尚未纳入翻译流水线（见 `docs/STAGE4_PRODUCTION_REPORT.md` §10）。Stage 5 GUI、跨平台构建与 Stage 6 加固未开始。
 > 当前仓库为私有仓库。
 
 ## 核心目标

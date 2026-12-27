@@ -17,6 +17,7 @@ for _path in (ROOT / "tools" / "translation-prod", ROOT / "tools" / "translation
 import audit_music_parts as mpa  # noqa: E402
 import merge_translations as merge  # noqa: E402
 import prepare_inventory as prep  # noqa: E402
+import replace_terms as repl  # noqa: E402
 import rules  # noqa: E402
 import validate_result as vr  # noqa: E402
 
@@ -153,6 +154,11 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(by_src["未知ファイル"]["bucket"], "unclassified_raw")
         self.assertEqual(by_src["こんにちは {0}"]["template_labels"], ["Greeting_Msg_1"])
         self.assertIn("Greeting_Msg_1", labels[sha("こんにちは {0}")])
+        # Labels without placeholders are attached too: callers concatenate or
+        # format label values before the TMP display hook sees the result.
+        self.assertEqual(by_src["カード名"]["template_labels"], ["Card_Name_1"])
+        self.assertEqual(by_src["設定"]["template_labels"], ["Menu_1"])
+        self.assertIn("Card_Name_1", labels[sha("カード名")])
         # Non-translatable buckets are absent from batches.
         b = prep._split_batches(inv)
         batch_ids = {it["source"] for batch in b for it in batch["items"]}
@@ -221,14 +227,38 @@ class MergeTests(unittest.TestCase):
             rep = root / "report.json"
             report = merge.merge(work, work / "results", base, out, rep)
             self.assertEqual(report["new_display"], 2)
-            self.assertEqual(report["new_template"], 1)
+            self.assertEqual(report["new_template"], 2)
             doc = json.loads(out.read_text())
             displays = [e for e in doc["entries"] if e["layer"] == "display"]
             templates = [e for e in doc["entries"] if e["layer"] == "template"]
             self.assertEqual(len(displays), 2)
-            self.assertEqual(templates, [{"layer": "template", "label": "Greeting_Msg_1",
-                                          "translation": "你好 {0}", "status": "approved"}])
+            self.assertEqual(sorted(templates, key=lambda e: e["label"]), [
+                {"layer": "template", "label": "Greeting_Msg_1",
+                 "translation": "你好 {0}", "status": "approved"},
+                {"layer": "template", "label": "Plain_Msg_1",
+                 "translation": "你好", "status": "approved"},
+            ])
             self.assertTrue(all("source" not in e for e in doc["entries"]))
+
+    def test_existing_display_labels_expand_to_templates(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work, base, _ = self.setup_work(root)
+            # Base already carries an approved, non-batch display entry.
+            base.write_text(json.dumps({
+                "schema": "kosuzu.translations.v1", "language": "zh-Hans",
+                "source_language": "ja-JP", "entries": [
+                    {"layer": "display", "source_sha256": sha("こんにちは"),
+                     "translation": "你好", "status": "approved"}]}, ensure_ascii=False))
+            self.write_result(work, "ui_001", {item("こんにちは {0}")["id"]: "你好 {0}"})
+            out = root / "out.json"
+            report = merge.merge(work, work / "results", base, out)
+            self.assertEqual(report["processed_result_items"], 1)
+            self.assertEqual(report["new_display"], 1)
+            self.assertEqual(report["new_template"], 2)
+            templates = {e["label"]: e["translation"] for e in json.loads(out.read_text())["entries"]
+                         if e["layer"] == "template"}
+            self.assertEqual(templates["Plain_Msg_1"], "你好")
 
     def test_merge_warning_parity_preserved_protected_kana(self):
         with tempfile.TemporaryDirectory() as td:
@@ -268,6 +298,60 @@ class MergeTests(unittest.TestCase):
             })
             with self.assertRaises(merge.MergeError):
                 merge.merge(work, work / "results", base, root / "out.json")
+
+
+class TermReplaceTests(unittest.TestCase):
+    def inventory(self):
+        return {"schema": "kosuzu.translation_inventory.v1", "items": [
+            {"source_sha256": sha("矢印はクラブ所属"), "source": "矢印はクラブ所属",
+             "template_labels": ["Club_Label"]},
+            {"source_sha256": sha("サークル"), "source": "サークル",
+             "template_labels": ["Circle_Label"]},
+            {"source_sha256": sha("テスト"), "source": "テスト",
+             "template_labels": ["Plain_Label"]},
+        ]}
+
+    def payload(self):
+        return {"schema": "kosuzu.translations.v1", "language": "zh-Hans",
+                "source_language": "ja-JP", "entries": [
+                    {"layer": "display", "source_sha256": sha("矢印はクラブ所属"),
+                     "translation": "箭头是社团所属", "status": "approved"},
+                    {"layer": "template", "label": "Club_Label",
+                     "translation": "箭头是社团所属", "status": "approved"},
+                    {"layer": "display", "source_sha256": sha("サークル"),
+                     "translation": "同好会", "status": "approved"},
+                    {"layer": "display", "source_sha256": sha("テスト"),
+                     "translation": "测试", "status": "approved"},
+                ]}
+
+    def test_context_and_global_replacements(self):
+        rules = repl.load_rules({"schema": repl.RULES_SCHEMA, "rules": [
+            {"id": "club", "replace": "社团", "with": "俱乐部", "source_contains": ["クラブ所属"]},
+            {"id": "circle", "replace": "同好会", "with": "社团"},
+        ]})
+        doc, report = repl.replace_terms(self.payload(), self.inventory(), rules)
+        vals = [e["translation"] for e in doc["entries"]]
+        self.assertEqual(vals, ["箭头是俱乐部所属", "箭头是俱乐部所属", "社团", "测试"])
+        self.assertEqual(report["entries_changed"], 3)
+        self.assertEqual(report["changed_by_layer"], {"display": 2, "template": 1})
+        self.assertEqual(report["rules"][0]["changed_entries"], 2)
+        self.assertEqual(report["rules"][1]["changed_entries"], 1)
+
+    def test_context_mismatch_leaves_entry_and_bad_pair_rejected(self):
+        rules = repl.load_rules({"schema": repl.RULES_SCHEMA, "rules": [
+            {"id": "none", "replace": "测试", "with": "试验", "source_contains": ["存在しない"]}]})
+        doc, report = repl.replace_terms(self.payload(), self.inventory(), rules)
+        self.assertEqual(report["entries_changed"], 0)
+        self.assertEqual(doc, self.payload())
+        bad = repl.load_rules({"schema": repl.RULES_SCHEMA, "rules": [
+            {"id": "brace", "replace": "测试", "with": "试验"}]})
+        inv = self.inventory()
+        inv["items"][2]["source"] = "テスト {0}"
+        bad_payload = self.payload()
+        bad_payload["entries"][3]["source_sha256"] = sha("テスト {0}")
+        bad_payload["entries"][3]["translation"] = "测试 {0}"
+        with self.assertRaises(repl.TermReplaceError):
+            repl.replace_terms(bad_payload, inv, bad)
 
 
 class MusicPartAuditTests(unittest.TestCase):
