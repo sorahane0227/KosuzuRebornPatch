@@ -1,7 +1,7 @@
 # KosuzuRebornPatch 完整开发计划
 
 - 状态：Stage 1 技术 Spike 已在 Android 14 arm64 模拟器完成（见 `docs/SPIKE_REPORT.md`）；Stage 2 尚未开始，待用户确认
-- 版本：0.3（2026-12-27）
+- 版本：0.4（2026-12-27）
 - 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏，v1）
 - 远期扩展：iOS IPA 后端（不属于 v1，见 §12）
 
@@ -371,6 +371,26 @@ inspect 原版 APK
   - 与游戏代码长度限制的字段（名字、按钮）有专门约束。
 - 发布前生成翻译包 `kosuzu_zh_hans.bin`，写入 manifest 和源数据版本。
 
+#### 保留原文不译（受保护专有名词）
+
+以下内容**必须保留原文**（不翻译、不音译、不转写、不改写），即使显示层翻译表意外命中也要跳过：
+
+- 具体歌曲名（含游戏内曲名、原曲名）；
+- 编曲者名称及其社团/创作者名义；
+- 作词者名称；
+- 歌手名；
+- 谱面作者名称（Score / 谱面设计者）；
+- 插画作者名称（illust / Illustrator）。
+
+区分与保障方式：
+
+1. **数据结构上可区分**：歌曲相关元数据位于 master 的独立字段（`D4L.TakashoFes.Master.MusicEntry` / `MusicRawEntry` 的 `Title`、`TitleYomi`、`OriginalName`、`Circle`、`CreaterNo`、`IllustratorName`、`Vocal`、`Part1`..`Part11` 等，`MusicModel` 镜像这些字段），歌曲详情界面（`MusicDetailDisp`）也按独立槽位设置曲名、插画与各 Part，不属于 UI 标签文本。
+2. **尚未定位到字段的项目默认保护**：`MusicScoreModel` 静态字段仅有 `ID`/`MusicLevel`，目前没有找到明确的谱面作者字段；作词者等 credit 对应的具体字段也需在 Stage 4 采集本地 master 时确认。未确认前，无法确定归属的字符串一律按“保留原文”处理，不得猜测翻译。
+3. **模板层只译固定标签**：翻译 `MessageMap` 中的固定 UI 标签/模板；由 `String.Format`/占位符或界面槽位带入的数据字段值永不翻译。若游戏把标签和值预拼成一整串且无法拆分（如 `作詞: ...`），默认整串保留原文并记录，等找到可拆分的模板后再只译标签。
+4. **显示层仅整串精确替换**：只允许显式白名单中的原文串→译文串整串替换；禁止对受保护名称做子串替换、正则替换或机器翻译。最终字符串命中受保护值列表时直接保持原文。
+5. **构建期碰撞审计**：在用户本机的 master 数据上收集受保护字段值（仅写入 gitignored 的 `_local/`，不入库），与翻译键、译文候选做全等/子串碰撞检查；命中时以原文优先，从翻译表排除并在报告中列出，类似脚本名/角色名等非受保护项需人工确认后才可豁免。
+6. 玩家名、账号 ID、用户输入与系统动态数值继续不翻译（见 §5.1）。翻译数据可通过 `keep_original` / 类别标记参与校验，但受保护原文值本身不提交仓库。
+
 ### 5.3 字体
 
 - 候选：Noto Sans SC / 思源黑体（OFL），按 Regular / Medium / Bold 等实际用到的字重制作，不包含原版日文字体文件。
@@ -440,7 +460,7 @@ inspect 原版 APK
 
 **Exit criteria：** 真机可启动、可看到中文替换文本与中文字体；网络登录与 master 下载不受影响；字体方案有可落地路线；签名 APK 可安装。否则暂停正式开发，不带风险进入后续阶段。
 
-**状态：** 核心 Spike 已在 Android 14 arm64 模拟器通过（TOS WebView 联网、访客注册、185 MB master 下载、重启留存）；详见 `docs/SPIKE_REPORT.md`。物理真机、符号化定位验证、W^X 加固与 16 KB 页设备验证列为 Stage 2 前置项。
+**状态：** 核心 Spike 已在 Android 14 arm64 模拟器通过（TOS WebView 联网、访客注册、185 MB master 下载、重启留存）；详见 `docs/SPIKE_REPORT.md`。模拟器开发调试的数据保留/跨重装恢复流程见 `docs/DEV_WORKFLOW.md`（已验证账号、下载数据与 Android Keystore 密钥可跨 UID 恢复）。物理真机、符号化定位验证、W^X 加固与 16 KB 页设备验证列为 Stage 2 前置项。
 
 ### Stage 2：补丁运行时 MVP（约 2–4 周）
 

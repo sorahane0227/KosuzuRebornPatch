@@ -163,3 +163,13 @@ adb logcat | grep -E 'KosuzuPatch|KosuzuText|Curl error'
 ## 7. 结论
 
 Stage 1 技术路线在 Android 14 arm64 模拟器上成立：**加载链替换 + 4 个 native inline hook（显示层 + label 模板层）+ 离线动态中文字体 `common.xab` 替换 + 重签名** 可以实现简体中文文本显示，且在不修改网络请求/远程资源/校验逻辑的前提下，完成 TOS WebView 联网、访客注册、185 MB master 下载与重启存档流程。下一步应在用户确认后进入 Stage 2，并将上述真机、W^X、符号化定位与字体管线加固列为进入正式发布前的必过项。
+
+## 8. 开发调试数据保留补充验证（2026-12-27）
+
+为减少反复调试时重走访客注册与下载，验证了模拟器上的数据保留工作流（完整操作说明见 `docs/DEV_WORKFLOW.md`）：
+
+- **AVD 快照**：在游戏客态、下载完成并回到稳定标题画面后保存 `patched_guest_ready`；`adb emu avd snapshot load patched_guest_ready` 可恢复原 UID 的数据、账号状态与 Keystore，启动后直接回到标题并能正常拉取玩家数据。快照仅用于同一 AVD。
+- **跨 UID 数据恢复的阻塞与解决**：仅备份 `/data/data/com.dena.a12026801` 与 `/data/media/0/Android/data/com.dena.a12026801`，卸载重装并恢复文件后，游戏启动约 2–3 秒报 `エラーコード (10017-SDK_CORE_UNDEFINED_ERROR)`；日志在报错前出现 `keystore2` `KeystoreOperation::finish` → `Error::Km(r#UNKNOWN_ERROR)`。根因是游戏 LCX SDK 的 Android Keystore 密钥 `lcxsdk_alias`、`key2` 随卸载被删除，新 UID 生成新密钥无法解密旧存档。该错误并非联网请求或补丁 hook 引起。
+- **方案与脚本**：新增 `scripts/dev/game_data.sh`（`backup` / `restore` / `list` / `snapshot-save` / `snapshot-list`）与 `scripts/dev/keystore_migrate.py`。`backup` 打包 `/data/data`、`/data/user_de/0`、`/data/media/0/Android/data` 并保存 Keystore DB 与原 UID；`restore` 按新安装 UID 修复属主、cache/外部存储组、SELinux 标签与 setgid，并停 `keystore2` 后把旧 UID 的 Keystore 条目迁移到新 UID。全部产物在 gitignored 的 `_local/dev_backups/`，含敏感数据，禁止入库/分享，且 Keystore blob 只能在同一 AVD/设备实例使用。
+- **验证结果**：从稳定标题画面 `backup engtest`（UID 10195）→ 卸载 → 安装 `patched_sample_dynfont.apk`（新 UID 10196）→ `restore engtest`，日志 `keystore: migrated 2 key(s) from UID 10195 to UID 10196`；启动显示标题与 `APPLY_LABEL (title_version)`（「版本 2.1.0」），点击标题后正常进入「プレイヤーデータ取得中」并显示服务端返回文本（如「幻想郷って何?」），无 10017 或 TLS 错误。证明账号状态、已下载数据、本地设置与网络加载均保留。
+- **注意**：只在稳定标题画面/空闲状态执行 `backup`；曾在「プレイヤーデータ取得中」过程中备份（`fulltest`），恢复后游戏黑屏（进程存活、约 30 fps、无报错），重新加载干净快照后恢复。该工作流仅用于开发模拟器（userdebug + `adb root`），不属于正式补丁器功能；正式发行版的回退仍需提示卸载重装可能清空数据。

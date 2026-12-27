@@ -41,6 +41,7 @@
 
 - [完整开发计划](docs/DEVELOPMENT_PLAN.md)
 - [研究基线（已确认的游戏结构）](docs/TECHNICAL_BASELINE.md)
+- [模拟器开发调试与数据保留](docs/DEV_WORKFLOW.md)
 - [开发工作约定](CLAUDE.md)
 
 ## 用户使用流程（规划）
