@@ -9,7 +9,7 @@
 - 如需实验性改动，也直接在当前 `main` 工作树修改并提交；保持提交可构建、可回退。
 - 不要改用其他仓库结构：本项目是单仓库 `KosuzuRebornPatch`。
 - 补丁器形态已定：Rust `egui/eframe` GUI + 同二进制 CLI；不新增独立 TUI 实现。
-- 当前阶段：**Stage 2 运行时 MVP 已完成**（Stage 1 技术 Spike 完成并保留在 `native/kosuzu_patch/src`、`scripts/spike/`）；未经用户明确同意，不开始 Stage 3 正式功能代码（补丁器），不修改用户已安装的游戏/原版 APK。Stage 2 成果见 `docs/STAGE2_REPORT.md`，翻译包格式见 `docs/TRANSLATION_PACK.md`。
+- 当前阶段：**Stage 2 运行时 MVP 与 Stage 4 远程文本普查（只读统计）已完成**（Stage 1 Spike 保留在 `native/kosuzu_patch/src`、`scripts/spike/`；普查见 `docs/STAGE4_CENSUS_REPORT.md`）。未经用户明确同意，不开始 Stage 3 正式功能代码（补丁器），不开始大规模翻译生产，不修改用户已安装的游戏/原版 APK/缓存。Stage 2 成果见 `docs/STAGE2_REPORT.md`，翻译包格式见 `docs/TRANSLATION_PACK.md`；普查分类与范围等待用户确认（报告 §8）。
 
 ## 内容边界
 

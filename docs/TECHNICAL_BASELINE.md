@@ -94,3 +94,11 @@
 - 运行时诊断：属性 `debug.kosuzu_patch.log`（0 off/1 error/2 warn/3 info 默认/4 verbose），logcat tag `KosuzuPatch`。
 - 实测平台：Android 14 arm64 模拟器（swiftshader）、Android 16 物理 PKX110（页面 4096 B）。物理机 wrapper begin→ACTIVE 约 26 ms；启动后 PSS 530,781 KB、RSS 689,600 KB（Android 16；无原版对照基线）。完整数据见 `docs/STAGE2_REPORT.md`。
 - 运行时当前仍以“精确构建指纹 + 缓存 RVA + 锚点/prologue 校验”定位，IL2CPP 反射/元数据符号定位与 `mprotect(RWX)` 的 W^X 加固尚未实现；16 KB 页设备未实测。
+
+## Stage 4 远程文本普查补充（2026-12-27）
+
+- 远程 master 实际缓存样本：`files/data/4/41/83/0b/830b1953386ff8f89754adb3de7d989c506be4e0`（1,343,248 B，sha256 `514f422817b423a23e8c82731ccd078f6aa11655bf4a8fcfa445079e8c9ec628`）；缓存格式为 LightWeight key registry 2003 → Rijndael/AES-128-CBC key registry 1501 → gzip → POSIX tar。解密后 tar 6,092,800 B，sha256 `eb5828ca7485c579c1c40b8a39957e13a7de06a3d0d30f5dae01188fd237c778`，590 成员 = 589 个 `.raw` + `SchemaHash.json`（13,914 B）。密钥材料、明文 tar、原始 `.raw` 与快照只保存在本地 `_local/stage4/census/`，不进仓库；本补充不包含任何原始文本或密钥。
+- 只读普查工具：`tools/census/master_census.py`（stdlib；schema `kosuzu.master_census.v1`），精确解析 5 张消息/错误 FlatBuffer 表（`MessageMap` / `MessageMap-Menu` / `MessageMap-Refund` / `MessageMap-Rom` / `ErrorMessage`，标识 `D4AO`），对 589 个 raw 做通用候选字符串扫描并分类/碰撞/标记统计；输出仅统计计数与字段形态，不带原文。合成夹具测试 `tests/census/test_master_census.py`（9 项）与 `tests/census/run_census_tests.sh`。脱敏报告：`docs/STAGE4_CENSUS_REPORT.md`。
+- 普查摘要：消息/错误表 30,329 条、23,374 个非空文本字段、5 表去重 12,650 条日文唯一值 / 250,251 全字符；全量 589 raw 唯一日文值 17,484 条 / 400,061 全字符 / 316,138 日文字符（68 个文件含日文，28,084 次日文出现）。可翻译候选 15,617 条 / 379,827 全字符 / 301,435 日文字符（UI/系统/帮助 2,432；剧情/角色台词 6,271；内容元数据 4,954；社交推文/叙事 1,960）；受保护字段 1,040 条 / 13,560 全字符（10 类 Music/Card/Heroine/Creater 字段形态，含混合角色前缀的 `Music_PartN_N` 整串保护）。
+- 受保护碰撞：21 个受保护值与非受保护字段精确重值（另按 shape 对计 22 对）；309 条可翻译值包含受保护值子串；消息表跨分类重值示例：内容+受保护 30、内容+推文 338、内容+UI 44、读音+内容 6、声优待确认+受保护+UI 1。后续翻译流水线必须按字段形态/上下文和哈希审计，不能全局无上下文替换。
+- 待用户确认项（不自动纳入翻译）：声优/演员名 `Character_ActorName_N` 89 条、`EventRaidBot-1.raw` 展示名 125 条、社交推文范围 1,960 条、读音 Yomi 606 条、内部/非展示 7 条、`Character_NameDispText_N` Ruby 注音 95 条、`Music_PartN_N` 是否拆分角色前缀而保留姓名、剧情/CV 首期范围；服务器动态公告/WebView/图片文本不在本次 master 普查内，运行时显示层仍作未知串原文兜底。
