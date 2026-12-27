@@ -93,12 +93,12 @@ Noto 字体不提交仓库；构建脚本从 `_local/stage1/NotoSansCJKsc-Regula
   2. 主 TMP 字体 `-7746764781936930980`：`m_SourceFontFile` 指向上述 Font，`m_AtlasPopulationMode=1`（Dynamic），清空 `m_GlyphTable`/`m_CharacterTable`/`m_UsedGlyphRects`，`m_FreeGlyphRects=[(0,0,4096,4096)]`，`m_FaceInfo.m_FamilyName="Noto Sans CJK SC"`；保留原 FaceInfo 度量（PointSize 44、Scale 1、LineHeight 66、Ascent 38.72 等）与材质/纹理引用；
   3. 主图集 `Texture2D` path_id `-4547251761660863194`（4096x4096 Alpha8，原为不可读 + 外部 `.resS` 流）：
      - 必须 `m_IsReadable=True`；
-     - 必须把 `.resS` 中 `offset 65536, size 16777216` 的原始像素复制进 `image data`，并设 `m_StreamData={offset:0,size:0,path:""}`。
+     - 必须把 16,777,216 B 像素内联进 `image data`，并设 `m_StreamData={offset:0,size:0,path:""}`；内联像素必须清零（早期 spike 复制 stock `.resS` 旧像素虽可运行，但残留旧日文字形会让动态字形周边/行间出现断线伪影；脚本已改为清零）。
 - 实验对照（很重要）：
   - 仅切 Dynamic/清表但 atlas 不可读流式：所有文本变方框，无报错；
   - 仅设 `m_IsReadable=True` 但仍流式：启动即 SIGSEGV（`libunity.so` +0x949ee0，null pointer dereference）；
   - 内联像素 + 可读：成功，简体中文与日文均正常渲染（Noto 覆盖假名/汉字），启动与重启稳定。
-- 资产产物 `_local/stage1/common_dyn.xab` 27,028,885 B；Tip: UnityPy 读取 `.resS` 用 `env.file.files[<...>.resS].bytes`（是 reader 对象，不是 bytes）。
+- 资产产物 `_local/stage1/common_dyn.xab` 27,028,885 B（早期复制旧像素版；清零后的生产字体 bundle 为 21,996,998 B）；Tip: UnityPy 读取 `.resS` 用 `env.file.files[<...>.resS].bytes`（是 reader 对象，不是 bytes）。
 - 4096x4096 alpha8 动态图集容量约 1 万级字形；长期游玩/全量翻译下的图集占用与多图集策略需 Stage 2/4 压测。
 
 ### 3.5 翻译样例与字体协同验证

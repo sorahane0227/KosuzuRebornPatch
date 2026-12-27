@@ -4,9 +4,11 @@
 Replaces the legacy OTF embedded in the FOT-UDKakugo_LargePro-M Font asset with
 Noto Sans CJK SC, points the main TMP font (FOT-RodinNTLGPro-M SDF) at it, and
 switches that TMP font to dynamic atlas population. The main atlas Texture2D
-must be made readable AND inlined (its pixels copied out of the .resS stream),
-otherwise TMP either silently renders only boxes (unreadable) or the player
-crashes while loading a readable-but-streamed texture.
+must be made readable AND inlined as a zero-initialized bitmap (copying the
+stock .resS pixels leaves old Japanese glyph fragments that show up as broken
+thin lines around dynamic glyphs), otherwise TMP either silently renders only
+boxes (unreadable), the player crashes while loading a readable-but-streamed
+texture, or stale atlas pixels bleed into the new glyphs.
 
 This script is a spike, not the production font pipeline; it requires UnityPy
 and the Noto CJK OTF supplied separately (not committed).
@@ -39,13 +41,13 @@ def main():
     resbytes = env.file.files[reskey].bytes
     st = td["m_StreamData"]
     off, sz = st["offset"], st["size"]
-    raw = bytes(resbytes[off:off + sz])
-    assert len(raw) == sz, (len(raw), sz)
+    assert len(resbytes) >= off + sz, (len(resbytes), off, sz)
+    zero_atlas = bytes(sz)
     td["m_IsReadable"] = True
-    td["image data"] = raw
+    td["image data"] = zero_atlas
     td["m_StreamData"] = {"offset": 0, "size": 0, "path": ""}
     tex.save_typetree(td)
-    print("main atlas inlined+readable", len(raw))
+    print("main atlas inlined+readable+zeroed", len(zero_atlas))
 
     obj = next(o for o in env.objects if o.path_id == LEGACY_FONT)
     d = obj.read_typetree()

@@ -82,14 +82,14 @@
 - Hook 实测：4 个目标均按 RVA + 前 4 条指令 prologue 精确校验 + `il2cpp_string_new_utf16` 导出地址核对后安装；Android 14 SELinux 下修改文件页代码需一次性 `mprotect(RWX)` 并保持 RWX（写后恢复 RX 报 `EACCES/execmod`）。
 - `GetMessageByLabel` 为实例方法：`this=x0, IMessageMapContext=x1, label=x2`；label 为 System.String（长度 `+0x10`，UTF-16 数据 `+0x14`）。
 - `TMP_Text` backing 字段：`m_TextBackingArray` `+0x6A8`，count `+0x6B0`，IL2CPP 数组 data `+0x20`；3 个 `PopulateTextBackingArray` 重载均需 hook。
-- 字体：离线改 `common.xab` 已实测可行——主 TMP 字体 `FOT-RodinNTLGPro-M SDF`（path_id `-7746764781936930980`）切 Dynamic、`m_SourceFontFile` 指向替换了 Noto Sans CJK SC OTF 的 legacy Font `8532019825240129219`、主 atlas Texture2D `-4547251761660863194` 必须 `m_IsReadable=True` 且将 `.resS`（offset 65536, size 16777216）像素内联进 `image data`、清空 `m_StreamData`；仅可读但保留流式会启动崩溃，仅 Dynamic 但不可读只会显示方框。
+- 字体：离线改 `common.xab` 已实测可行——主 TMP 字体 `FOT-RodinNTLGPro-M SDF`（path_id `-7746764781936930980`）切 Dynamic、`m_SourceFontFile` 指向替换了 Noto Sans CJK SC OTF 的 legacy Font `8532019825240129219`、主 atlas Texture2D `-4547251761660863194` 必须 `m_IsReadable=True` 且将 16,777,216 B 像素内联进 `image data`、清空 `m_StreamData`；仅可读但保留流式会启动崩溃，仅 Dynamic 但不可读只会显示方框。内联像素必须清零（不能复制 stock `.resS` 的旧日文字形）：旧像素残留会让动态字形周边/行间出现断断续续的灰黑细线伪影。
 - 动态 Noto 字体下所有样例界面正常渲染；4096x4096 alpha8 单图集容量与多图集策略、长时/生僻字/1600 万像素外溢仍待 Stage 2/4 压测。
 - 网络回归在 Android 14 模拟器通过（WebView TOS、访客注册、185 MB master 下载、重启留存）；未实测物理真机与 16 KB 页设备；期间一次 `Curl error 60` 经同刻原版 APK 复现，为环境/服务端证书链抖动，非补丁导致。
 - **本地存档与 Android Keystore 依赖（开发调试发现）**：卸载重装后若仅恢复 `/data/data` 与 `/data/media/0/Android/data` 的文件，启动会报 `エラーコード (10017-SDK_CORE_UNDEFINED_ERROR)`（`LCX_SDK_CORE_UNDEFINED_ERROR`），日志伴随 `keystore2` 的 `KeystoreOperation::finish` / `Error::Km(r#UNKNOWN_ERROR)`。原因是 LCX SDK 在 Android Keystore（`/data/misc/keystore/persistent.sqlite`）创建了 `lcxsdk_alias`、`key2` 两个密钥，卸载 APK 会删除它们；重装后新 UID 生成新密钥，无法解密旧 UID 的加密本地存档。开发期迁移旧 UID 密钥条目到新 UID 后可正常启动并联网加载玩家数据，详见 `docs/DEV_WORKFLOW.md` 与 `scripts/dev/`。这仅影响“卸载重装后保留本地数据”的开发/回退场景，不是联网协议或服务端校验。
 
 ## Stage 2 运行时 MVP 补充（2026-12-27）
 
-- 离线 `common.xab` 动态中文字体路线定稿：主 TMP 字体 `path_id -7746764781936930980` 设 `m_AtlasPopulationMode=1`、`m_SourceFontFile` 指向替换 OTF 的 legacy Font `8532019825240129219`（Noto Sans CJK SC）、清空 glyph/字符表、`m_FreeGlyphRects=(0,0,4096,4096)`；atlas `-4547251761660863194` 设 `m_IsReadable=True` 并内联 16,777,216 B Alpha8 像素、清空 `m_StreamData`。结果 `common.xab` 27,028,885 B，字体烘焙脚本与 profile 入库、字体文件不入库。
+- 离线 `common.xab` 动态中文字体路线定稿：主 TMP 字体 `path_id -7746764781936930980` 设 `m_AtlasPopulationMode=1`、`m_SourceFontFile` 指向替换 OTF 的 legacy Font `8532019825240129219`（Noto Sans CJK SC）、清空 glyph/字符表、`m_FreeGlyphRects=(0,0,4096,4096)`；atlas `-4547251761660863194` 设 `m_IsReadable=True` 并内联 16,777,216 B **清零** Alpha8 像素、清空 `m_StreamData`。结果 `common.xab` 21,996,998 B，字体烘焙脚本与 profile 入库、字体文件不入库。
 - 4 个 hook 运行时守卫：`libil2cpp.so` build-id `023521ffd0783295d8623955988431ac6db03820`、`libunity.so` build-id `a06894828cdbc9ef7d5123e46b12058f1eb5503c`、`il2cpp_string_new_utf16` 导出地址 `base+0x1471D18`、4 个目标 prologue 4 字逐一比对；任一不符不安装 hook。`GetMessageByLabel` 模板替换对原消息做 TMP 标签/复合占位符/printf 占位符绑定校验，失败保留原文。
 - 运行时诊断：属性 `debug.kosuzu_patch.log`（0 off/1 error/2 warn/3 info 默认/4 verbose），logcat tag `KosuzuPatch`。
 - 实测平台：Android 14 arm64 模拟器（swiftshader）、Android 16 物理 PKX110（页面 4096 B）。物理机 wrapper begin→ACTIVE 约 26 ms；启动后 PSS 530,781 KB、RSS 689,600 KB（Android 16；无原版对照基线）。完整数据见 `docs/STAGE2_REPORT.md`。

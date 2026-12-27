@@ -25,6 +25,6 @@
   },
   "output": {
     "asset_path": "assets/font/common.xab",
-    "notes": "Dynamic TMP main font with inline readable atlas; legacy font m_FontData replaced by OFL Noto OTF. Original Japanese fonts remain in the bundle as fallbacks."
+    "notes": "Dynamic TMP main font with inline readable zero-initialized atlas; legacy font m_FontData replaced by OFL Noto OTF. Original Japanese fonts remain in the bundle as fallbacks. Zeroing the atlas prevents stale stock glyph pixels from leaking as broken outline artifacts around dynamically generated glyphs."
   }
 }

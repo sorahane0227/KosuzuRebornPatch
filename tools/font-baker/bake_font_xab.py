@@ -9,8 +9,10 @@ What it does (validated by the Stage 1 spike and by payload/fonts/font_profile.j
     m_SourceFontFile -> legacy font object, cleared glyph/character tables,
     full free-rect, face family renamed to Noto Sans CJK SC;
   * legacy font m_FontData -> Noto Sans CJK SC OTF bytes, m_FontNames updated;
-  * main 4096x4096 Alpha8 atlas -> readable AND inline (pixels copied out of
-    the streamed .resS section) so runtime dynamic glyph generation works.
+  * main 4096x4096 Alpha8 atlas -> readable, inline and zero-initialized so
+    runtime dynamic glyph generation starts from an empty bitmap. Copying the
+    stock baked pixels instead leaves fragments of the old Japanese glyphs in
+    atlas padding/edges, which show up as broken thin lines around new text.
 
 Usage:
   python3 tools/font-baker/bake_font_xab.py \
@@ -103,14 +105,17 @@ def main(argv: list[str] | None = None) -> int:
     off, sz = int(st["offset"]), int(st["size"])
     if sz != atlas_w * atlas_h:
         raise SystemExit(f"main atlas stream size {sz} != {atlas_w * atlas_h}")
-    raw = bytes(resbytes[off:off + sz])
-    if len(raw) != sz:
+    if len(resbytes) < off + sz:
         raise SystemExit("main atlas stream truncated")
+    # Dynamic mode rebuilds the glyph table from scratch, so the stock baked
+    # atlas is unused. Start from zeros: keeping the stock pixels leaks old
+    # Japanese glyph edges into the new glyphs' padding as broken line artifacts.
+    zero_atlas = bytes(sz)
     td["m_IsReadable"] = True
-    td["image data"] = raw
+    td["image data"] = zero_atlas
     td["m_StreamData"] = {"offset": 0, "size": 0, "path": ""}
     tex.save_typetree(td)
-    print(f"main atlas inlined + readable ({len(raw)} bytes)")
+    print(f"main atlas inlined + readable + zeroed ({len(zero_atlas)} bytes)")
 
     obj = next((o for o in env.objects if o.path_id == legacy_font), None)
     if obj is None:
@@ -147,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     legacy2 = next(o for o in env2.objects if o.path_id == legacy_font).read_typetree()
     tmp2 = next(o for o in env2.objects if o.path_id == main_tmp).read_typetree()
     assert td2["m_IsReadable"] is True
-    assert td2["image data"][:16] == raw[:16] and len(td2["image data"]) == len(raw)
+    assert td2["image data"] == zero_atlas and len(td2["image data"]) == sz
     assert len(legacy2["m_FontData"]) == otf_size
     assert legacy2["m_FontNames"] == [font_name]
     assert tmp2["m_AtlasPopulationMode"] == 1

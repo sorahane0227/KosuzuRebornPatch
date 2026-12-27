@@ -15,7 +15,7 @@ Stage 2 将 Stage 1 的固定 RVA spike 整理为可版本化、fail-safe 的运
 - 首份正式适配器 `payload/adapters/dankagu_android_2.1.0_2092_arm64.json` 锁定 APK、库哈希、build-id、anchor 导出、4 个 hook 的 RVA 与 prologue；
 - 运行时在 patch 任何代码前校验 `libil2cpp.so`/`libunity.so` build-id、`il2cpp_string_new_utf16` 导出地址、全部目标 prologue，再加载并完整校验 KZTP 翻译包；任一失败不安装 hook；
 - KZTP v1 翻译引擎实现显示层精确匹配 + message label 模板层双层替换、TMP 富文本标签/占位符校验、受保护原文拦截、零分配 O(1) 查询；
-- 字体管线 `tools/font-baker/bake_font_xab.py` 按 `font_profile.json` 重建 `common.xab`：主 TMP 字体改为 Dynamic Noto Sans CJK SC，图集内联可读，保留原日文字体 fallback；
+- 字体管线 `tools/font-baker/bake_font_xab.py` 按 `font_profile.json` 重建 `common.xab`：主 TMP 字体改为 Dynamic Noto Sans CJK SC，图集内联可读并清零（避免旧日文字形像素残留），保留原日文字体 fallback；
 - 合成夹具测试 `74 checks passed`；负向指纹测试正确拒绝安装 hook；Android 14 模拟器与 Android 16 物理真机（PKX110，4 KB 页）均成功加载并显示中文 `版本 2.1.0`；
 - 当前翻译包只有 **10 条验证译文**（display 8 + template 2），不是全量汉化；分类覆盖与全部文案翻译属于 Stage 4。
 
@@ -26,7 +26,7 @@ Stage 2 将 Stage 1 的固定 RVA spike 整理为可版本化、fail-safe 的运
 | 1 | native 架构与适配器 schema | 完成 | `payload/adapters/dankagu_android_2.1.0_2092_arm64.json`（`kosuzu.adapter.v1`），`tools/adapter-gen/adapter_gen.py validate/generate-native` |
 | 2 | 整理运行时模块、版本守卫、失败安全、日志 | 完成（含在册遗留项） | 4 hook、build-id/anchor/prologue 守卫、翻译包预校验、失败回滚、属性可控日志；`mprotect(RWX)` 加固留 Stage 3/6 |
 | 3 | 翻译引擎与自定义包 | 完成 | KZTP v1 + 校验器 + 开放寻址表；host 单测 + 1,000,000 次查询微基准 |
-| 4 | 中文字体替换 + 可复现烘焙 | 完成（路线为离线改 `common.xab`） | `font_profile.json` 校验 stock `common.xab`/OTF 哈希；产出 27,028,885 B 内联动态字体 bundle |
+| 4 | 中文字体替换 + 可复现烘焙 | 完成（路线为离线改 `common.xab`） | `font_profile.json` 校验 stock `common.xab`/OTF 哈希；产出 21,996,998 B 清零动态字体 bundle；生成测试 APK 111,617,745 B |
 | 5 | 首个适配器与载荷构建脚本 | 完成（Stage 3 将产品化） | 适配器 + `render native` + `build_translation_pack.py` + `bake_font_xab.py` + `scripts/stage2/build_test_apk.py` |
 | 6 | 真机文本替换与网络回归 | 部分完成 | 已实测：模拟器 title 模板/玩家数据联网加载、物理 Android 16 启动/标题/登录选择；全类别（菜单/公告/错误）与全新 185 MB 下载未在 Stage 2 二进制下逐项重跑 |
 | 7 | 性能基线 | 初步建立 | 模块初始化 26 ms（物理），标题可见 ~3s 内完成模板替换，PSS ~531 MB；详见 §5 |
@@ -129,11 +129,12 @@ logcat tag `KosuzuPatch`。`log_init()` 读取系统属性 `debug.kosuzu_patch.l
 
 ### 5.3 Android 14 模拟器（arm64）
 
-环境：`kosuzu_api34`（Pixel 6 AVD，Android 14，2400×1080，4 核/4 GB，swiftshader_indirect，无窗口）。测试包 `_local/stage2/patched_stage2.apk`（116,651,729 B，debug 签名，替换字体/载荷/库）。
+环境：`kosuzu_api34`（Pixel 6 AVD，Android 14，2400×1080，4 核/4 GB，swiftshader_indirect，无窗口）。测试包 `_local/stage2/patched_stage2.apk`（111,617,745 B，debug 签名，替换字体/载荷/库）。
 
 - 日志：build-id 两者 ok、`pack ok: entries=10 display=8 template=2 protected=0 source_set=1372143664784787508`、`source_set` 值与构建器一致，4 hooks installed，`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=4 translation=enabled`。
 - 标题画面中文 `版本 2.1.0`（template `title_version`），界面图形/字体正常无方框；随后点击 `TOUCH TO START`，游戏显示「プレイヤーデータ取得中 41.85%」联网加载页并进入原日文剧情（当前包只含 10 条验证译文，剧情不在 Stage 2 覆盖）。
-- 证据（gitignored）：`_local/stage2/evidence/stage2-emulator-title-version.png`、`stage2-emulator-playerdata-loading.png`、`stage2-emulator-story-original.png`。
+- 字体伪影修复（2026-12-27 晚）：若动态字体图集保留 stock 静态字体的旧日文字形像素，新动态字形周边/行间会出现断断续续的灰黑细线（主界面角色对话、角色名处可见）。将初始图集 16,777,216 B 全部清零后重新烘焙，在同一模拟器/同一账号数据上以 `adb install -r` 更新（保留 UID 10195、全部下载数据与账号），主界面对话（庭渡 久侘歌）、角色列表/详情（博麗 霊夢）文字干净，无 Curl/TLS/崩溃日志。
+- 证据（gitignored）：`_local/stage2/evidence/stage2-emulator-title-version.png`、`stage2-emulator-playerdata-loading.png`、`stage2-emulator-story-original.png`、`stage2-font-zero-home-dialog.png`、`stage2-font-zero-character-detail.png`。
 
 ### 5.4 Android 16 物理真机
 
