@@ -1,0 +1,52 @@
+# Local / sensitive caches
+_local/
+*.apk
+*.apks
+*.xapk
+*.apkm
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+
+# Original game artifacts and extracted data
+global-metadata*.dat
+dankagu-reborn-*.zip
+libil2cpp.so
+libunity.so
+libmain.so
+common.xab
+master.tar
+master*.tar.gz
+
+# Build outputs
+/target/
+/build/
+/dist/
+*.dll
+*.so
+*.dylib
+*.exe
+*.app
+*.dmg
+*.AppImage
+
+# IDE / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Generated payload/font binaries (rebuilt in CI or release pipeline)
+/payload/generated/
+/payload/fonts/*.ttf
+/payload/fonts/*.otf
+/payload/fonts/*.bundle
+/payload/translations/_generated/
+
+# Logs and local reports
+*.log
+/captures/
+/screenshots-private/
