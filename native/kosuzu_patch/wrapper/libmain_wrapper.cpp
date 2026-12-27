@@ -48,11 +48,12 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
     }
     void* patch = open_sibling((const void*)&JNI_OnLoad, "libkosuzu_patch.so");
     if (patch) {
-        typedef void (*init_fn)(JavaVM*);
+        typedef int (*init_fn)(JavaVM*);
         init_fn init = (init_fn)dlsym(patch, "kosuzu_patch_init");
         if (init) {
             __android_log_print(ANDROID_LOG_INFO, kTag, "calling kosuzu_patch_init");
-            init(vm);
+            const int rc = init(vm);
+            __android_log_print(ANDROID_LOG_INFO, kTag, "kosuzu_patch_init returned %d", rc);
         } else {
             __android_log_print(ANDROID_LOG_ERROR, kTag, "libkosuzu_patch.so has no init: %s", dlerror());
         }

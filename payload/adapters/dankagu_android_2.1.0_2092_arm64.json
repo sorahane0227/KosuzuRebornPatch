@@ -1,0 +1,92 @@
+{
+  "schema": "kosuzu.adapter.v1",
+  "adapter_id": "dankagu-android-2.1.0-2092-arm64",
+  "platform": "android",
+  "abi": "arm64-v8a",
+  "module_abi": 1,
+  "translation_abi": 1,
+  "font_profile": "dankagu-zh-hans-noto-cjk-sc",
+  "game": {
+    "package": "com.dena.a12026801",
+    "version_code": 2092,
+    "version_name": "2.1.0",
+    "min_sdk": 23
+  },
+  "apk": {
+    "sha256": "ef1a3a171c95e503398151d4c4e6ff8e45920a1a65b49b14f4290e54a2653fad",
+    "size": 106145270
+  },
+  "libraries": {
+    "libil2cpp.so": {
+      "sha256": "9214875c8dda3fd1786c240af538ae3ee72cfe291d9529768c6526e2a38ec8ef",
+      "size": 112191408,
+      "build_id": "023521ffd0783295d8623955988431ac6db03820"
+    },
+    "libunity.so": {
+      "sha256": "83d42216c2fd263c0512511f958336da4bb0caa001592997c77626a0e1deff7c",
+      "size": 17794976,
+      "build_id": "a06894828cdbc9ef7d5123e46b12058f1eb5503c"
+    },
+    "libmain.so": {
+      "sha256": "d47b967975371ecb3945d08e8c30bd7a9e7d5d33f6b06f22e310b5eb9b61f2f6",
+      "size": 10520
+    }
+  },
+  "anchors": {
+    "il2cpp_string_new_utf16": "0x1471d18"
+  },
+  "hooks": [
+    {
+      "id": "populate_string",
+      "enabled": true,
+      "rva": "0x2975bf0",
+      "prologue": ["0xd10143ff", "0xa9017bfd", "0xa9025ff8", "0xa90357f6"],
+      "metadata": {
+        "assembly": "Unity.TextMeshPro",
+        "namespace": "TMPro",
+        "type": "TMP_Text",
+        "method": "PopulateTextBackingArray",
+        "params": ["System.String", "System.Int32", "System.Int32"]
+      }
+    },
+    {
+      "id": "populate_stringbuilder",
+      "enabled": true,
+      "rva": "0x2975d10",
+      "prologue": ["0xd10143ff", "0xa9017bfd", "0xa9025ff8", "0xa90357f6"],
+      "metadata": {
+        "assembly": "Unity.TextMeshPro",
+        "namespace": "TMPro",
+        "type": "TMP_Text",
+        "method": "PopulateTextBackingArray",
+        "params": ["System.Text.StringBuilder", "System.Int32", "System.Int32"]
+      }
+    },
+    {
+      "id": "populate_chararray",
+      "enabled": true,
+      "rva": "0x2975e54",
+      "prologue": ["0xd10183ff", "0xa9017bfd", "0xa90267fa", "0xa9035ff8"],
+      "metadata": {
+        "assembly": "Unity.TextMeshPro",
+        "namespace": "TMPro",
+        "type": "TMP_Text",
+        "method": "PopulateTextBackingArray",
+        "params": ["System.Char[]", "System.Int32", "System.Int32"]
+      }
+    },
+    {
+      "id": "getmessage_by_label",
+      "enabled": true,
+      "rva": "0x251e3a4",
+      "prologue": ["0xd10103ff", "0xa9017bfd", "0xa90257f6", "0xa9034ff4"],
+      "metadata": {
+        "assembly": "Assembly-CSharp",
+        "namespace": "XeApp.Game.Net",
+        "type": "MessageMapAccessor",
+        "method": "GetMessageByLabel",
+        "params": ["IMessageMapContext", "System.String"]
+      }
+    }
+  ]
+}

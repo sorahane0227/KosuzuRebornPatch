@@ -1,7 +1,7 @@
 # KosuzuRebornPatch 完整开发计划
 
-- 状态：Stage 1 技术 Spike 已在 Android 14 arm64 模拟器完成（见 `docs/SPIKE_REPORT.md`）；Stage 2 尚未开始，待用户确认
-- 版本：0.4（2026-12-27）
+- 状态：Stage 1 技术 Spike 与 **Stage 2 运行时 MVP** 完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`）；Stage 3 补丁器与 Stage 4 全量内容尚未开始，待用户确认
+- 版本：0.5（2026-12-27）
 - 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏，v1）
 - 远期扩展：iOS IPA 后端（不属于 v1，见 §12）
 
@@ -480,6 +480,8 @@ inspect 原版 APK
 
 **Exit criteria：** 补丁载荷可独立注入测试 APK 并稳定运行；翻译层和字体层功能完整；无崩溃；记录的性能/网络回归通过；适配清单可版本化扩展。
 
+**状态：** 运行时 MVP 完成，详见 `docs/STAGE2_REPORT.md`（KZTP v1 实现于 `docs/TRANSLATION_PACK.md`）。已交付：可版本化适配器 `payload/adapters/dankagu_android_2.1.0_2092_arm64.json`、CMake/NDK 原生模块（build-id/anchor/prologue/包完整性守卫、4 个 inline hook、fail-safe 回滚、可关日志）、KZTP 显示层+模板层翻译引擎与校验器、离线字体烘焙配置与脚本、测试 APK 组装脚本、host 74 项合成夹具检查与查询微基准。实测：Android 14 arm64 模拟器与 Android 16 物理真机（4 KB 页）启动加载成功，标题中文 `版本 2.1.0`、联网加载玩家数据正常；负向 build-id 指纹被拒绝安装 hook。**未完成/遗留：** 翻译包仅 10 条验证译文（全量采集与覆盖属 Stage 4）；全类别界面（菜单/公告/错误/剧情）未在 Stage 2 二进制下逐项回归，全新 185 MB 下载未在 Stage 2 重跑（Stage 1 已通过同一路线）；符号化反射定位尚未实现（当前为精确构建指纹 + RVA + 锚点导出 + prologue 校验）；`mprotect(RWX)` 保持 RWX 的 W^X 加固、16 KB 页设备实测、完整性能对照基线留待 Stage 3/6。Stage 3 尚未开始，待用户确认。
+
 ### Stage 3：补丁器核心 CLI（约 1–2 周）
 
 任务：
@@ -610,11 +612,11 @@ inspect 原版 APK
 
 规划完成后，按以下顺序启动：
 
-1. 完成 Stage 1 的 native 加载、hook、字体、重签名四项 spike，并验证符号化 hook 定位（§4.6）；
-2. 产出 spike 报告后，再决定是否冻结字体/注入路线；
-3. 若通过，进入 Stage 2 原生模块与翻译引擎实现。
+1. ~~完成 Stage 1 的 native 加载、hook、字体、重签名四项 spike，并验证符号化 hook 定位（§4.6）~~（已通过模拟器验证；符号化定位仅部分完成，见 `docs/SPIKE_REPORT.md`）；
+2. ~~产出 spike 报告后，再决定是否冻结字体/注入路线~~（已记录：离线 `common.xab` 动态字体路线可用；详见报告）；
+3. ~~若通过，进入 Stage 2 原生模块与翻译引擎实现~~（Stage 2 运行时 MVP 已完成，见 `docs/STAGE2_REPORT.md`）。
 
-在此之前不编写正式功能代码。
+当前下一步（待用户确认）：Stage 3 补丁器核心 CLI（`patch-core`、本机密钥、签名、APK 重写），并与 Stage 4 翻译采集并行推进；Stage 2 已知遗留项（符号化定位、W^X 加固、全类别/网络回归、完整性能基线）按报告纳入 Stage 3/4/6。
 
 ---
 

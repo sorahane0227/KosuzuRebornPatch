@@ -1,0 +1,476 @@
+// KosuzuRebornPatch runtime patch module (Android arm64-v8a).
+// Version-guarded inline hooks + KZTP translation engine.
+// No C++ standard library / exceptions / RTTI dependencies.
+#include <android/log.h>
+#include <dlfcn.h>
+#include <jni.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include <new>
+
+#include "asset_loader.h"
+#include "elf_guard.h"
+#include "hash.h"
+#include "hook.h"
+#include "kosuzu_patch.h"
+#include "log.h"
+#include "text_validator.h"
+#include "translation_pack.h"
+#include "translation_pack_format.h"
+#include "utf16.h"
+
+#include "kosuzu_adapter_config.h"
+
+namespace kosuzu {
+namespace generated {
+enum HandlerKind : uint32_t {
+    kHandlerPopulateString = 0,
+    kHandlerPopulateStringBuilder = 1,
+    kHandlerPopulateCharArray = 2,
+    kHandlerGetMessageByLabel = 3,
+};
+}  // namespace generated
+}  // namespace kosuzu
+
+// ---- Generated trampoline/return-slot symbols ------------------------------
+extern "C" void kp_tramp_populate_string(void* self, void* text, int start, int length);
+extern "C" void kp_tramp_populate_stringbuilder(void* self, void* text, int start, int length);
+extern "C" void kp_tramp_populate_chararray(void* self, void* text, int start, int length);
+extern "C" void* kp_tramp_getmessage_by_label(void* self, void* ctx, void* label);
+
+extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_string = nullptr;
+extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_stringbuilder = nullptr;
+extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_chararray = nullptr;
+extern "C" __attribute__((visibility("hidden"))) void* kp_ret_getmessage_by_label = nullptr;
+
+namespace {
+
+using kosuzu::TranslationEngine;
+using kosuzu::PackStatus;
+
+constexpr const char* kPackAssetName = "kosuzu_zh_hans.bin";
+constexpr int kMaxHooks = 8;
+constexpr uint32_t kMaxBackingUnits = 16384;
+constexpr uint32_t kMaxLabelUnits = 256;
+constexpr uint32_t kMaxOriginalUnits = 4096;
+constexpr uint32_t TMP_OFF_BACKING_ARRAY = 0x6A8;
+constexpr uint32_t TMP_OFF_BACKING_COUNT = 0x6B0;
+constexpr uint32_t MANAGED_STRING_LENGTH = 0x10;
+constexpr uint32_t MANAGED_STRING_CHARS = 0x14;
+
+typedef void* (*Il2CppStringNewUtf16Fn)(const uint16_t*, int32_t);
+
+JavaVM* g_vm = nullptr;
+pthread_t g_loader;
+int g_loader_started = 0;       // atomic
+int g_shutdown_requested = 0;   // atomic
+int g_active = 0;               // atomic: hooks enabled for translation
+int g_init_started = 0;         // atomic
+
+alignas(TranslationEngine) unsigned char g_engine_storage[sizeof(TranslationEngine)];
+TranslationEngine* g_engine = nullptr;
+uint8_t* g_pack_bytes = nullptr;
+size_t g_pack_size = 0;
+Il2CppStringNewUtf16Fn g_string_new_utf16 = nullptr;
+kosuzu::platform::HookRecord g_records[kMaxHooks];
+int g_enabled_hook_count = 0;
+
+// Bounded thread-safe dedup log set (only used for diagnostics).
+struct DedupSet {
+    static constexpr int kCapacity = 2048;
+    uint64_t hashes[kCapacity];
+    int count;
+    volatile int lock;
+
+    bool first(uint64_t hash) {
+        while (__atomic_test_and_set(&lock, __ATOMIC_ACQUIRE)) {
+        }
+        bool seen = false;
+        for (int i = 0; i < count; ++i) {
+            if (hashes[i] == hash) {
+                seen = true;
+                break;
+            }
+        }
+        if (!seen && count < kCapacity) hashes[count++] = hash;
+        __atomic_clear(&lock, __ATOMIC_RELEASE);
+        return !seen;
+    }
+};
+
+DedupSet g_text_log_seen = {{0}, 0, 0};
+DedupSet g_apply_log_seen = {{0}, 0, 0};
+
+uint64_t text_hash(uint8_t kind, const uint16_t* text, uint32_t length) {
+    return kosuzu::fnv1a_u16(kind, text, length);
+}
+
+bool read_backing_u16(void* self, uint16_t* out, int out_cap, uint32_t* out_len) {
+    if (!self || !out || !out_len || out_cap <= 0) return false;
+    const uint8_t* base = static_cast<const uint8_t*>(self);
+    void* arr = nullptr;
+    int32_t count = 0;
+    memcpy(&arr, base + TMP_OFF_BACKING_ARRAY, sizeof(arr));
+    memcpy(&count, base + TMP_OFF_BACKING_COUNT, sizeof(count));
+    if (!arr || count <= 0 || count > out_cap) return false;
+    const uint32_t* data = reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(arr) + 0x20);
+    for (int i = 0; i < count; ++i) {
+        const uint32_t c = data[i];
+        if (c > 0xFFFFu) return false;
+        out[i] = static_cast<uint16_t>(c);
+    }
+    *out_len = static_cast<uint32_t>(count);
+    return true;
+}
+
+bool read_managed_string_u16(void* str, uint16_t* out, uint32_t cap, uint32_t* out_len) {
+    if (!str || !out || !out_len || cap == 0) return false;
+    int32_t length = 0;
+    memcpy(&length, static_cast<const uint8_t*>(str) + MANAGED_STRING_LENGTH, sizeof(length));
+    if (length <= 0 || static_cast<uint32_t>(length) > cap) return false;
+    memcpy(out, static_cast<const uint8_t*>(str) + MANAGED_STRING_CHARS,
+           static_cast<size_t>(length) * sizeof(uint16_t));
+    *out_len = static_cast<uint32_t>(length);
+    return true;
+}
+
+bool replace_backing(void* self, const uint16_t* value, uint32_t length) {
+    if (!self || !value || length == 0) return false;
+    if (!g_string_new_utf16) {
+        kosuzu::platform::log_printf(ANDROID_LOG_ERROR, "replace: string API unavailable");
+        return false;
+    }
+    void* managed = g_string_new_utf16(value, static_cast<int32_t>(length));
+    if (!managed) {
+        kosuzu::platform::log_printf(ANDROID_LOG_ERROR, "replace: il2cpp_string_new_utf16 returned null");
+        return false;
+    }
+    kp_tramp_populate_string(self, managed, 0, static_cast<int>(length));
+    return true;
+}
+
+void process_backing(void* self, const char* origin) {
+    if (!__atomic_load_n(&g_active, __ATOMIC_ACQUIRE)) return;
+    TranslationEngine* engine = g_engine;
+    if (!self || !engine) return;
+    uint16_t source[kMaxBackingUnits];
+    uint32_t source_len = 0;
+    if (!read_backing_u16(self, source, static_cast<int>(kMaxBackingUnits), &source_len)) return;
+    if (!kosuzu::utf16_is_valid_units(source, source_len)) return;
+
+    if (kosuzu::platform::log_enabled(ANDROID_LOG_DEBUG)) {
+        if (g_text_log_seen.first(text_hash(0x80, source, source_len))) {
+            kosuzu::platform::log_utf16(ANDROID_LOG_DEBUG, "text: ", source, source_len);
+        }
+    }
+
+    const uint16_t* value = nullptr;
+    uint32_t value_len = 0;
+    if (!engine->lookup(false, source, source_len, &value, &value_len)) return;
+    if (!replace_backing(self, value, value_len)) return;
+    if (kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
+        if (g_apply_log_seen.first(text_hash(0x81, source, source_len))) {
+            kosuzu::platform::log_utf16(ANDROID_LOG_INFO, "apply display: ", value, value_len);
+        }
+    }
+    (void)origin;
+}
+
+}  // namespace
+
+// ---- Hook handlers ---------------------------------------------------------
+
+extern "C" void kosuzu_hook_populate_string(void* self, void* text, int start, int length) {
+    kp_tramp_populate_string(self, text, start, length);
+    process_backing(self, "string");
+}
+
+extern "C" void kosuzu_hook_populate_stringbuilder(void* self, void* text, int start, int length) {
+    kp_tramp_populate_stringbuilder(self, text, start, length);
+    process_backing(self, "stringbuilder");
+}
+
+extern "C" void kosuzu_hook_populate_chararray(void* self, void* text, int start, int length) {
+    kp_tramp_populate_chararray(self, text, start, length);
+    process_backing(self, "chararray");
+}
+
+extern "C" void* kosuzu_hook_getmessage_by_label(void* self, void* ctx, void* label) {
+    void* result = kp_tramp_getmessage_by_label(self, ctx, label);
+    if (!__atomic_load_n(&g_active, __ATOMIC_ACQUIRE) || !label) return result;
+    TranslationEngine* engine = g_engine;
+    if (!engine) return result;
+    uint16_t key[kMaxLabelUnits];
+    uint32_t key_len = 0;
+    if (!read_managed_string_u16(label, key, kMaxLabelUnits, &key_len)) return result;
+    const uint16_t* tmpl = nullptr;
+    uint32_t tmpl_len = 0;
+    if (!engine->lookup(true, key, key_len, &tmpl, &tmpl_len)) return result;
+
+    // Bind template placeholders/tags against the original message returned by
+    // the game. A mismatch falls back to the original (fail-safe).
+    uint16_t original[kMaxOriginalUnits];
+    uint32_t original_len = 0;
+    if (!result || !read_managed_string_u16(result, original, kMaxOriginalUnits, &original_len)) {
+        return result;
+    }
+    if (!kosuzu::validate_template_binding(original, original_len, tmpl, tmpl_len)) {
+        if (kosuzu::platform::log_enabled(ANDROID_LOG_WARN)) {
+            kosuzu::platform::log_utf16(ANDROID_LOG_WARN, "template binding mismatch, keep original: ", key, key_len);
+        }
+        return result;
+    }
+    if (!g_string_new_utf16) return result;
+    void* managed = g_string_new_utf16(tmpl, static_cast<int32_t>(tmpl_len));
+    if (!managed) return result;
+    if (kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
+        if (g_apply_log_seen.first(text_hash(0x82, key, key_len))) {
+            kosuzu::platform::log_utf16(ANDROID_LOG_INFO, "apply template: ", tmpl, tmpl_len);
+        }
+    }
+    return managed;
+}
+
+namespace {
+
+using namespace kosuzu;
+using namespace kosuzu::generated;
+
+void* handler_for(uint32_t kind) {
+    switch (kind) {
+        case kHandlerPopulateString: return reinterpret_cast<void*>(&kosuzu_hook_populate_string);
+        case kHandlerPopulateStringBuilder: return reinterpret_cast<void*>(&kosuzu_hook_populate_stringbuilder);
+        case kHandlerPopulateCharArray: return reinterpret_cast<void*>(&kosuzu_hook_populate_chararray);
+        case kHandlerGetMessageByLabel: return reinterpret_cast<void*>(&kosuzu_hook_getmessage_by_label);
+        default: return nullptr;
+    }
+}
+
+void** return_slot_for(uint32_t kind) {
+    switch (kind) {
+        case kHandlerPopulateString: return &kp_ret_populate_string;
+        case kHandlerPopulateStringBuilder: return &kp_ret_populate_stringbuilder;
+        case kHandlerPopulateCharArray: return &kp_ret_populate_chararray;
+        case kHandlerGetMessageByLabel: return &kp_ret_getmessage_by_label;
+        default: return nullptr;
+    }
+}
+
+bool shutdown_requested() {
+    return __atomic_load_n(&g_shutdown_requested, __ATOMIC_ACQUIRE) != 0;
+}
+
+void rollback_hooks() {
+    for (int i = g_enabled_hook_count - 1; i >= 0; --i) {
+        if (g_records[i].installed) {
+            platform::remove_inline_hook(&g_records[i], "rollback");
+        }
+    }
+    kp_ret_populate_string = nullptr;
+    kp_ret_populate_stringbuilder = nullptr;
+    kp_ret_populate_chararray = nullptr;
+    kp_ret_getmessage_by_label = nullptr;
+    g_enabled_hook_count = 0;
+}
+
+void release_engine() {
+    if (g_engine) {
+        g_engine->~TranslationEngine();
+        g_engine = nullptr;
+    }
+    if (g_pack_bytes) {
+        free(g_pack_bytes);
+        g_pack_bytes = nullptr;
+        g_pack_size = 0;
+    }
+    g_string_new_utf16 = nullptr;
+}
+
+bool verify_library_build_id(const char* suffix, const char* expected_hex, const char* label) {
+    platform::LibraryInfo info;
+    if (!platform::find_loaded_library(suffix, &info)) {
+        platform::log_printf(ANDROID_LOG_ERROR, "guard: %s not loaded", label);
+        return false;
+    }
+    platform::BuildId id;
+    if (!platform::read_gnu_build_id(info, &id)) {
+        platform::log_printf(ANDROID_LOG_ERROR, "guard: %s build-id unreadable", label);
+        return false;
+    }
+    if (!platform::build_id_matches_hex(id, expected_hex)) {
+        platform::log_printf(ANDROID_LOG_ERROR, "guard: %s build-id mismatch (refusing hooks)", label);
+        return false;
+    }
+    platform::log_printf(ANDROID_LOG_INFO, "guard: %s build-id ok base=%p", label, (void*)info.base);
+    return true;
+}
+
+void* loader_main(void*) {
+    platform::log_init();
+    platform::log_printf(ANDROID_LOG_INFO, "native module start (adapter=%s)", kAdapterId);
+
+    platform::LibraryInfo il2cpp;
+    for (int i = 0; i < 6000; ++i) {
+        if (shutdown_requested()) return nullptr;
+        if (platform::find_loaded_library("/libil2cpp.so", &il2cpp)) break;
+        usleep(5000);
+    }
+    if (!il2cpp.found || il2cpp.base == 0) {
+        platform::log_printf(ANDROID_LOG_ERROR, "guard: libil2cpp not observed; patch inactive");
+        return nullptr;
+    }
+
+    // Version guard: build-id, anchor export and every prologue before patching.
+    if (!verify_library_build_id("/libil2cpp.so", kExpectedIl2CppBuildId, "libil2cpp")) return nullptr;
+    if (!verify_library_build_id("/libunity.so", kExpectedUnityBuildId, "libunity")) return nullptr;
+
+    void* il2cpp_handle = dlopen("libil2cpp.so", RTLD_NOLOAD | RTLD_NOW);
+    if (!il2cpp_handle) {
+        platform::log_printf(ANDROID_LOG_ERROR, "guard: cannot reopen libil2cpp");
+        return nullptr;
+    }
+    void* string_api = dlsym(il2cpp_handle, "il2cpp_string_new_utf16");
+    dlclose(il2cpp_handle);
+    if (!string_api) {
+        platform::log_printf(ANDROID_LOG_ERROR, "guard: il2cpp_string_new_utf16 export missing");
+        return nullptr;
+    }
+    const uintptr_t expected_api = il2cpp.base + kAnchorIl2CppStringNewUtf16Rva;
+    if (reinterpret_cast<uintptr_t>(string_api) != expected_api) {
+        platform::log_printf(ANDROID_LOG_ERROR,
+                             "guard: anchor mismatch got=%p expected=%p base=%p (refusing hooks)",
+                             string_api, (void*)expected_api, (void*)il2cpp.base);
+        return nullptr;
+    }
+
+    static_assert(kHookCount <= kMaxHooks, "adapter has too many hooks");
+    int enabled_count = 0;
+    for (uint32_t i = 0; i < kHookCount; ++i) {
+        const HookDescriptor& h = kHooks[i];
+        if (!h.enabled) continue;
+        if (!handler_for(h.handler)) {
+            platform::log_printf(ANDROID_LOG_ERROR, "guard: unsupported handler kind %u", h.handler);
+            return nullptr;
+        }
+        const uintptr_t target = il2cpp.base + h.rva;
+        const volatile uint32_t* p = reinterpret_cast<const volatile uint32_t*>(target);
+        for (int w = 0; w < 4; ++w) {
+            if (p[w] != h.prologue[w]) {
+                platform::log_printf(ANDROID_LOG_ERROR,
+                                     "guard: prologue mismatch for %s @%p got %08x expected %08x (refusing hooks)",
+                                     h.id, (void*)target, p[w], h.prologue[w]);
+                return nullptr;
+            }
+        }
+        ++enabled_count;
+    }
+    if (enabled_count == 0) {
+        platform::log_printf(ANDROID_LOG_ERROR, "guard: adapter enables no hooks");
+        return nullptr;
+    }
+
+    // Load and validate the translation package before touching code.
+    uint8_t* pack_bytes = nullptr;
+    size_t pack_size = 0;
+    if (!platform::load_asset_bytes(g_vm, kPackAssetName, &pack_bytes, &pack_size)) {
+        platform::log_printf(ANDROID_LOG_ERROR, "pack: asset load failed (%s); patch inactive", kPackAssetName);
+        return nullptr;
+    }
+    if (shutdown_requested()) {
+        free(pack_bytes);
+        return nullptr;
+    }
+    g_engine = new (g_engine_storage) TranslationEngine();
+    const PackStatus pack_status = g_engine->init(pack_bytes, pack_size);
+    if (pack_status != PackStatus::kOk) {
+        platform::log_printf(ANDROID_LOG_ERROR, "pack: invalid (%s); patch inactive", g_engine->status_string());
+        g_engine->~TranslationEngine();
+        g_engine = nullptr;
+        free(pack_bytes);
+        return nullptr;
+    }
+    g_pack_bytes = pack_bytes;
+    g_pack_size = pack_size;
+    platform::log_printf(ANDROID_LOG_INFO,
+                         "pack ok: entries=%u display=%u template=%u protected=%u source_set=%llu",
+                         g_engine->entry_count(), g_engine->display_count(), g_engine->template_count(),
+                         g_engine->protected_count(), (unsigned long long)g_engine->source_set_id());
+
+    g_string_new_utf16 = reinterpret_cast<Il2CppStringNewUtf16Fn>(string_api);
+
+    // Install hooks. Return slots are set before patching; any failure rolls back.
+    for (uint32_t i = 0; i < kHookCount; ++i) {
+        const HookDescriptor& h = kHooks[i];
+        if (!h.enabled) continue;
+        const uintptr_t target = il2cpp.base + h.rva;
+        void* handler = handler_for(h.handler);
+        void** slot = return_slot_for(h.handler);
+        if (!handler || !slot || g_enabled_hook_count >= kMaxHooks) {
+            platform::log_printf(ANDROID_LOG_ERROR, "install: invalid hook descriptor %s", h.id);
+            rollback_hooks();
+            release_engine();
+            return nullptr;
+        }
+        *slot = reinterpret_cast<void*>(target + 16);
+        if (!platform::install_inline_hook(target, h.prologue, handler, &g_records[g_enabled_hook_count], h.id)) {
+            platform::log_printf(ANDROID_LOG_ERROR, "install: failed for %s; rolling back", h.id);
+            *slot = nullptr;
+            rollback_hooks();
+            release_engine();
+            return nullptr;
+        }
+        ++g_enabled_hook_count;
+    }
+
+    __atomic_store_n(&g_active, 1, __ATOMIC_RELEASE);
+    platform::log_printf(ANDROID_LOG_INFO, "ACTIVE adapter=%s hooks=%d translation=%s", kAdapterId,
+                         g_enabled_hook_count, g_pack_size ? "enabled" : "disabled");
+    return nullptr;
+}
+
+}  // namespace
+
+extern "C" __attribute__((visibility("default"))) int kosuzu_patch_init(void* java_vm) {
+    if (!java_vm) return 0;
+    if (__atomic_exchange_n(&g_init_started, 1, __ATOMIC_ACQ_REL) != 0) return 0;
+    g_vm = static_cast<JavaVM*>(java_vm);
+    __atomic_store_n(&g_shutdown_requested, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_active, 0, __ATOMIC_RELEASE);
+    if (pthread_create(&g_loader, nullptr, loader_main, nullptr) != 0) {
+        platform::log_printf(ANDROID_LOG_ERROR, "pthread_create failed");
+        g_vm = nullptr;
+        __atomic_store_n(&g_init_started, 0, __ATOMIC_RELEASE);
+        return 0;
+    }
+    __atomic_store_n(&g_loader_started, 1, __ATOMIC_RELEASE);
+    return 1;
+}
+
+extern "C" __attribute__((visibility("default"))) void kosuzu_patch_shutdown(void) {
+    __atomic_store_n(&g_active, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_shutdown_requested, 1, __ATOMIC_RELEASE);
+    if (__atomic_load_n(&g_loader_started, __ATOMIC_ACQUIRE)) {
+        if (!pthread_equal(pthread_self(), g_loader)) {
+            pthread_join(g_loader, nullptr);
+        }
+        __atomic_store_n(&g_loader_started, 0, __ATOMIC_RELEASE);
+    }
+    rollback_hooks();
+    release_engine();
+    g_vm = nullptr;
+    g_text_log_seen.count = 0;
+    g_apply_log_seen.count = 0;
+    __atomic_store_n(&g_init_started, 0, __ATOMIC_RELEASE);
+}
+
+extern "C" __attribute__((visibility("default"))) int kosuzu_patch_is_active(void) {
+    return __atomic_load_n(&g_active, __ATOMIC_ACQUIRE);
+}
+
+extern "C" __attribute__((visibility("default"))) int kosuzu_patch_abi_version(void) {
+    return KOSUZU_PATCH_ABI_VERSION;
+}

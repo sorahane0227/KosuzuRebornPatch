@@ -1,0 +1,37 @@
+{
+  "schema": "kosuzu.translations.v1",
+  "language": "zh-Hans",
+  "source_language": "ja-JP",
+  "entries": [
+    {
+      "layer": "template",
+      "label": "greeting",
+      "translation": "问候 {0}",
+      "status": "approved"
+    },
+    {
+      "layer": "template",
+      "label": "button",
+      "translation": "按钮",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "c6f8b449faf07965ac8f39b36e15a0d8ea613468b8cf1a9f0f4f80300ba913ad",
+      "translation": "你好 {0} <b>朋友</b>",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "192465347666ce9bc264d067648569916f99c22e6d4c94c530aaf6ef58edbfe6",
+      "translation": "第 %d 行，%s",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "ce935e067daa58a6a3e6f564346bb5da735c3d404092010184def8d006a29ab1",
+      "translation": "安全消息",
+      "status": "approved"
+    }
+  ]
+}

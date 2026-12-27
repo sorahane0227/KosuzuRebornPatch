@@ -2,7 +2,7 @@
 
 面向《Dankagu Reborn》的**本地化补丁工具链**：在用户自己的电脑上读取用户合法持有的原版 APK，生成经过重新签名、带简体中文补丁的 Android APK。
 
-> 当前状态：**Stage 1 技术 Spike 完成（Android 14 arm64 模拟器）**，见 `docs/SPIKE_REPORT.md`。仓库包含 spike 原型代码与构建脚本；Stage 2 正式运行时/补丁器尚未开始，待确认。
+> 当前状态：**Stage 2 运行时 MVP 完成**（Android 14 模拟器 + Android 16 物理真机验证），见 `docs/STAGE2_REPORT.md`；当前翻译包仅 10 条验证译文，全量内容与 Stage 3 补丁器尚未完成，待确认。Stage 1 Spike 记录在 `docs/SPIKE_REPORT.md`。
 > 当前仓库为私有仓库。
 
 ## 核心目标
@@ -40,6 +40,9 @@
 ## 文档
 
 - [完整开发计划](docs/DEVELOPMENT_PLAN.md)
+- [Stage 2 运行时 MVP 报告](docs/STAGE2_REPORT.md)
+- [KZTP 翻译包格式](docs/TRANSLATION_PACK.md)
+- [Stage 1 Spike 报告](docs/SPIKE_REPORT.md)
 - [研究基线（已确认的游戏结构）](docs/TECHNICAL_BASELINE.md)
 - [模拟器开发调试与数据保留](docs/DEV_WORKFLOW.md)
 - [开发工作约定](CLAUDE.md)

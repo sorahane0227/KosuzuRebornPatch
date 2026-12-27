@@ -1,0 +1,67 @@
+{
+  "schema": "kosuzu.translations.v1",
+  "language": "zh-Hans",
+  "source_language": "ja-JP",
+  "entries": [
+    {
+      "layer": "template",
+      "label": "title_version",
+      "translation": "版本 {0}",
+      "status": "approved"
+    },
+    {
+      "layer": "template",
+      "label": "permit",
+      "translation": "下一步",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "a7351859bd42386dd19b63d5f5239b88a22ab8bbc1fde7cbc02a370ed9e6658e",
+      "translation": "追踪选择",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "98d313f692e081c8fbf40d0f33217220044a0f690d5dbf291badb38dbda54bbc",
+      "translation": "下一步",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "5362a7f8dd371568b3b16bc4050aa2c3c3870dde083273a3e788b3a2e18a5f16",
+      "translation": "同意",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "493e372c5c6f63cd6990b184b32401eec9e8c5c11e2b1415c871a957196b9cd1",
+      "translation": "不同意",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "5a3184d2c686d352b48df860e7513323340964b75bbf6fa663e867a8ee26ebf2",
+      "translation": "确认使用条款",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "f82f7413fdece639fb6443adf8d447a63da77010b4aa294a3a0f842b34df11c1",
+      "translation": "游玩本应用需要同意《使用条款》。\n开始前请务必确认《使用条款》。",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "bf9152a1dda7c37c396667e9532f038a765a8c4c97abef54405e8c2dd89e6198",
+      "translation": "使用条款",
+      "status": "approved"
+    },
+    {
+      "layer": "display",
+      "source_sha256": "c42d975f0210dab01e5a237c2e653d504159d429c076ed1d50aa6d656d81f7b4",
+      "translation": "■请注意\n本应用可免费游玩。\n（含付费道具）\n\n■致未成年人\n未满18岁的未成年人使用本应用时，\n必须获得监护人的同意。\n关于游戏时长等使用方式，\n请与监护人商量后决定。",
+      "status": "approved"
+    }
+  ]
+}

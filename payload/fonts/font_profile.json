@@ -1,0 +1,30 @@
+{
+  "schema": "kosuzu.font_profile.v1",
+  "profile_id": "dankagu-zh-hans-noto-cjk-sc",
+  "game_package": "com.dena.a12026801",
+  "source_common_xab": {
+    "sha256": "c93027698bf026a532515518962d8b5ea8d59faedaf8e5dd0abffe64efaf1a4a",
+    "size": 16595838
+  },
+  "source_font": {
+    "name": "Noto Sans CJK SC",
+    "file": "NotoSansCJKsc-Regular.otf",
+    "sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+    "size": 16437364,
+    "sample_license": "SIL Open Font License 1.1"
+  },
+  "targets": {
+    "main_tmp_font_path_id": "-7746764781936930980",
+    "main_tmp_font_name": "FOT-RodinNTLGPro-M SDF",
+    "legacy_source_font_path_id": "8532019825240129219",
+    "legacy_source_font_name": "FOT-UDKakugo_LargePro-M",
+    "main_atlas_texture_path_id": "-4547251761660863194",
+    "main_atlas_width": 4096,
+    "main_atlas_height": 4096,
+    "main_atlas_format": "Alpha8"
+  },
+  "output": {
+    "asset_path": "assets/font/common.xab",
+    "notes": "Dynamic TMP main font with inline readable atlas; legacy font m_FontData replaced by OFL Noto OTF. Original Japanese fonts remain in the bundle as fallbacks."
+  }
+}
