@@ -45,10 +45,59 @@ bool equal_token(const uint16_t* a, const Token& ta, const uint16_t* b, const To
     return true;
 }
 
-// Raw '<...>' tokens in order. An unmatched '<' is treated as literal text.
+bool is_pinyin_letter(uint16_t c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= 0x00c0 && c <= 0x024f);
+}
+
+// Ruby annotation span `<style=pN>...</style>` (N digits). On success returns
+// the content start and the index just past the closing `</style>`.
+bool find_style_span(const uint16_t* s, uint32_t n, uint32_t i,
+                     uint32_t* content_start, uint32_t* span_end) {
+    if (i + 10 > n) return false;
+    if (s[i] != '<' || s[i + 1] != 's' || s[i + 2] != 't' || s[i + 3] != 'y' ||
+        s[i + 4] != 'l' || s[i + 5] != 'e' || s[i + 6] != '=' || s[i + 7] != 'p') {
+        return false;
+    }
+    uint32_t j = i + 8;
+    const uint32_t digits_start = j;
+    while (j < n && is_ascii_digit(s[j])) ++j;
+    if (j == digits_start || j >= n || s[j] != '>') return false;
+    const uint32_t cstart = j + 1;
+    for (uint32_t k = cstart; k + 8 <= n; ++k) {
+        if (s[k] == '<' && s[k + 1] == '/' && s[k + 2] == 's' && s[k + 3] == 't' &&
+            s[k + 4] == 'y' && s[k + 5] == 'l' && s[k + 6] == 'e' && s[k + 7] == '>') {
+            *content_start = cstart;
+            *span_end = k + 8;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool has_pinyin_ruby(const uint16_t* s, uint32_t n) {
+    for (uint32_t i = 0; i < n; ++i) {
+        uint32_t content_start = 0;
+        uint32_t span_end = 0;
+        if (!find_style_span(s, n, i, &content_start, &span_end)) continue;
+        for (uint32_t k = content_start; k + 8 < span_end; ++k) {
+            if (is_pinyin_letter(s[k])) return true;
+        }
+        i = span_end - 1;
+    }
+    return false;
+}
+
+// Raw '<...>' tokens in order, skipping optional ruby <style=pN> spans.
+// An unmatched '<' is treated as literal text.
 bool collect_tags(const uint16_t* s, uint32_t n, TokenList* out) {
     for (uint32_t i = 0; i < n; ++i) {
         if (s[i] != '<') continue;
+        uint32_t content_start = 0;
+        uint32_t span_end = 0;
+        if (find_style_span(s, n, i, &content_start, &span_end)) {
+            i = span_end - 1;
+            continue;
+        }
         uint32_t j = i + 1;
         while (j < n && s[j] != '>') ++j;
         if (j >= n) break;
@@ -219,6 +268,7 @@ bool syntax_ok(const uint16_t* s, uint32_t n) {
 
 bool pair_ok(const uint16_t* src, uint32_t sn, const uint16_t* dst, uint32_t dn) {
     if (!syntax_ok(src, sn) || !syntax_ok(dst, dn)) return false;
+    if (has_pinyin_ruby(dst, dn)) return false;
     if (!tags_equal(src, sn, dst, dn)) return false;
     TokenList sb;
     TokenList db;
@@ -238,7 +288,7 @@ bool validate_display_pair(const uint16_t* src, uint32_t src_len,
 }
 
 bool validate_template_syntax(const uint16_t* tmpl, uint32_t tmpl_len) {
-    return syntax_ok(tmpl, tmpl_len);
+    return syntax_ok(tmpl, tmpl_len) && !has_pinyin_ruby(tmpl, tmpl_len);
 }
 
 bool validate_template_binding(const uint16_t* original, uint32_t original_len,

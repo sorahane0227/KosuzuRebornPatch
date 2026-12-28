@@ -56,6 +56,68 @@ fn collect_tags(s: &[u16]) -> std::result::Result<Vec<(usize, usize)>, ()> {
     Ok(out)
 }
 
+const STYLE_OPEN: &[u16] = &[
+    b'<' as u16, b's' as u16, b't' as u16, b'y' as u16, b'l' as u16, b'e' as u16, b'=' as u16, b'p' as u16,
+];
+const STYLE_CLOSE: &[u16] = &[
+    b'<' as u16, b'/' as u16, b's' as u16, b't' as u16, b'y' as u16, b'l' as u16, b'e' as u16, b'>' as u16,
+];
+
+fn is_pinyin_letter(c: u16) -> bool {
+    (b'A' as u16..=b'Z' as u16).contains(&c)
+        || (b'a' as u16..=b'z' as u16).contains(&c)
+        || (0x00c0..=0x024f).contains(&c)
+}
+
+// A ruby span is `<style=pN>...</style>` (N digits). Returns
+// (content_start, span_end) relative to the opening '<'.
+fn style_span(s: &[u16], i: usize) -> Option<(usize, usize)> {
+    if i + STYLE_OPEN.len() + 2 > s.len() || &s[i..i + STYLE_OPEN.len()] != STYLE_OPEN { return None; }
+    let mut j = i + STYLE_OPEN.len();
+    let digits_start = j;
+    while j < s.len() && is_digit(s[j]) { j += 1; }
+    if j == digits_start || j >= s.len() || s[j] != b'>' as u16 { return None; }
+    let content_start = j + 1;
+    let mut k = content_start;
+    while k + STYLE_CLOSE.len() <= s.len() {
+        if &s[k..k + STYLE_CLOSE.len()] == STYLE_CLOSE {
+            return Some((content_start, k + STYLE_CLOSE.len()));
+        }
+        k += 1;
+    }
+    None
+}
+
+fn without_style_spans(s: &[u16]) -> Vec<u16> {
+    let mut out = Vec::with_capacity(s.len());
+    let mut i = 0;
+    while i < s.len() {
+        if let Some((_, end)) = style_span(s, i) {
+            i = end;
+            continue;
+        }
+        out.push(s[i]);
+        i += 1;
+    }
+    out
+}
+
+fn has_pinyin_ruby(s: &[u16]) -> bool {
+    let mut i = 0;
+    while i < s.len() {
+        if let Some((content_start, end)) = style_span(s, i) {
+            let content_end = end.saturating_sub(STYLE_CLOSE.len());
+            if s[content_start..content_end].iter().any(|&c| is_pinyin_letter(c)) {
+                return true;
+            }
+            i = end;
+            continue;
+        }
+        i += 1;
+    }
+    false
+}
+
 fn is_digit(c: u16) -> bool { (b'0' as u16..=b'9' as u16).contains(&c) }
 fn is_name_start(c: u16) -> bool {
     (b'A' as u16..=b'Z' as u16).contains(&c)
@@ -199,9 +261,14 @@ fn syntax_ok(s: &[u16]) -> bool {
 
 pub fn validate_display_pair(src: &[u16], dst: &[u16]) -> bool {
     if !syntax_ok(src) || !syntax_ok(dst) { return false; }
-    let tags_s = match collect_tags(src) { Ok(v) => v, Err(_) => return false };
-    let tags_d = match collect_tags(dst) { Ok(v) => v, Err(_) => return false };
-    if !ordered_equal(src, &tags_s, dst, &tags_d) { return false; }
+    if has_pinyin_ruby(dst) { return false; }
+    // Ruby <style=pN> spans are optional in translations: dropping the
+    // Japanese reading / pinyin annotation is not a tag mismatch.
+    let src_clean = without_style_spans(src);
+    let dst_clean = without_style_spans(dst);
+    let tags_s = match collect_tags(&src_clean) { Ok(v) => v, Err(_) => return false };
+    let tags_d = match collect_tags(&dst_clean) { Ok(v) => v, Err(_) => return false };
+    if !ordered_equal(&src_clean, &tags_s, &dst_clean, &tags_d) { return false; }
     let comp_s = match collect_composite(src) { Ok(v) => v, Err(_) => return false };
     let comp_d = match collect_composite(dst) { Ok(v) => v, Err(_) => return false };
     if !multiset_equal(src, &comp_s, dst, &comp_d) { return false; }
@@ -211,7 +278,7 @@ pub fn validate_display_pair(src: &[u16], dst: &[u16]) -> bool {
 }
 
 pub fn validate_template_syntax(tmpl: &[u16]) -> bool {
-    syntax_ok(tmpl)
+    syntax_ok(tmpl) && !has_pinyin_ruby(tmpl)
 }
 
 pub fn validate_template_binding(original: &[u16], tmpl: &[u16]) -> bool {
@@ -355,5 +422,18 @@ mod tests {
         assert!(!validate_template_syntax(&u("{name")));
         assert!(!validate_display_pair(&u("{a}と{b}"), &u("{a}と{a}")));
         assert!(validate_display_pair(&u("「{0}」の奉納度{1}%で解放"), &u("“{0}”的奉纳度达到{1}%时解锁")));
+    }
+
+    #[test]
+    fn ruby_style_spans_are_optional_but_pinyin_is_rejected() {
+        let src = u("<size=2em>「後戸<style=p2>うしろど</style>の国へ」</size>");
+        assert!(validate_display_pair(&src, &u("<size=2em>「后户之国」</size>")));
+        assert!(!validate_display_pair(&src, &u("<size=2em>「后户<style=p2>hòu hù</style>之国」</size>")));
+        assert!(!validate_display_pair(&src, &u("<size=3em>「后户之国」</size>")));
+        let emph_src = u("ま<style=p1>・</style>と<style=p1>・</style>も<style=p1>・</style>");
+        let emph_dst = u("好<style=p1>·</style>东<style=p1>·</style>西<style=p1>·</style>");
+        assert!(validate_display_pair(&emph_src, &emph_dst));
+        assert!(!validate_template_syntax(&u("名字<style=p1>míng zi</style>")));
+        assert!(validate_template_syntax(&u("名字<style=p1>·</style>")));
     }
 }

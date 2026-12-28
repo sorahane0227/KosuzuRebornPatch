@@ -91,12 +91,75 @@ int main() {
         kosuzu::StoryTranslationStats st{};
         const std::u16string out = run(src, f, &changed, &st);
         check(changed, "story script changed");
-        check(out == U("evmain,2,50\r\nTALK,灵梦,-1,CH00101,NONE,0,2,\r\n你好\r\n再见\r\nmain_000_000_00_1\r\n"
-                       "TALK_SD,-1,0,CH00101,1,face_01,NONE,0,3,\r\n你好\r\n说明\r\n弹窗\r\nmain_000_000_00_2\r\n"
+        check(out == U("evmain,2,50\r\nTALK,灵梦,-1,CH00101,NONE,0,1,\r\n你好再见\r\nmain_000_000_00_1\r\n"
+                       "TALK_SD,-1,0,CH00101,1,face_01,NONE,0,1,\r\n你好说明弹窗\r\nmain_000_000_00_2\r\n"
                        "SET_ACTION_CHARA,1,2,\r\nmain_000_000_00_3\r\n"),
-              "TALK/TALK_SD translation and CRLF preserved");
+              "multiline TALK/TALK_SD joined with count rewritten and CRLF preserved");
         check(st.translated_lines == 5, "five translated lines");
         check(st.translated_speakers == 1, "one translated speaker");
+    }
+
+    // Sentence-ending punctuation keeps the original line break; mid-sentence
+    // breaks are removed and the block count is rewritten to the resulting
+    // number of lines.  Closing quotes and trailing TMP tags are ignored when
+    // deciding whether a line ends a sentence.
+    {
+        Fixture g;
+        g.entries = {
+            {u"一行目", u"第一句。"}, {u"二行目", u"第二句"}, {u"三行目", u"第三句！"},
+            {u"五", u"还在说"}, {u"六", u"没说完。"},
+            {u"七", u"他说：“走吧。”"}, {u"八", u"于是出发了。"},
+            {u"九", u"带<size=100%>标签。</size>"}, {u"十", u"下一句。"},
+        };
+        const std::u16string src = std::u16string(
+            u"TALK,？？？,0,3,\n一行目\n二行目\n三行目\nmain_1_1\n"
+            u"TALK,？？？,0,2,\n五\n六\nmain_1_2\n"
+            u"TALK,？？？,0,2,\n七\n八\nmain_1_3\n"
+            u"TALK,？？？,0,2,\n九\n十\nmain_1_4\n");
+        const std::u16string out = run(src, g);
+        check(out == std::u16string(
+                  u"TALK,？？？,0,2,\n第一句。\n第二句第三句！\nmain_1_1\n"
+                  u"TALK,？？？,0,1,\n还在说没说完。\nmain_1_2\n"
+                  u"TALK,？？？,0,2,\n他说：“走吧。”\n于是出发了。\nmain_1_3\n"
+                  u"TALK,？？？,0,2,\n带<size=100%>标签。</size>\n下一句。\nmain_1_4\n"),
+              "sentence breaks kept, mid-sentence breaks removed, count rewritten");
+    }
+
+    // Multiline POPUP joins too; a missing line falls back to line-by-line with count kept.
+    {
+        Fixture g;
+        g.entries = {{U("一行目"), U("第一行")}, {U("二行目"), U("第二行")}, {U("三行目"), U("第三行")},
+                     {U("霊夢"), U("灵梦")}};
+        const std::u16string src =
+            U("SET_TALK_POPUP,-1,0,CH00201,0,0,200,2,\n一行目\n二行目\npop_1\n"
+              "TALK,霊夢,0,2,\n一行目\n欠落行\nmain_1_1\n"
+              "TALK_SD,-1,0,CH00101,1,face_01,NONE,0,3,\n一行目\n二行目\n三行目\nmain_1_2\n");
+        const std::u16string out = run(src, g);
+        check(out == U("SET_TALK_POPUP,-1,0,CH00201,0,0,200,1,\n第一行第二行\npop_1\n"
+                       "TALK,灵梦,0,2,\n第一行\n欠落行\nmain_1_1\n"
+                       "TALK_SD,-1,0,CH00101,1,face_01,NONE,0,1,\n第一行第二行第三行\nmain_1_2\n"),
+              "popup joins, partial TALK falls back, TALK_SD three lines joins");
+    }
+
+    // Translation containing a line break cannot be merged safely; fallback keeps lines.
+    {
+        Fixture g;
+        g.entries = {{U("一行目"), U("第一\n行")}, {U("二行目"), U("第二行")}};
+        const std::u16string src = U("TALK,？？？,0,2,\n一行目\n二行目\nmain_1_1\n");
+        const std::u16string out = run(src, g);
+        check(out == U("TALK,？？？,0,2,\n第一\n行\n第二行\nmain_1_1\n"),
+              "embedded translation newline disables merge");
+    }
+
+    // Single-line TALK keeps its count; blank interior line disables merge.
+    {
+        Fixture g;
+        g.entries = {{U("一行目"), U("第一行")}, {U("二行目"), U("第二行")}};
+        const std::u16string one = U("TALK,？？？,0,1,\n一行目\nmain_1_1\n");
+        check(run(one, g) == U("TALK,？？？,0,1,\n第一行\nmain_1_1\n"), "single-line TALK unchanged count");
+        const std::u16string blank = U("TALK,？？？,0,2,\n一行目\n\nmain_1_1\n");
+        check(run(blank, g) == U("TALK,？？？,0,2,\n第一行\n\nmain_1_1\n"),
+              "blank line keeps block unmerged");
     }
 
     // SET_CARD_TEXT with blank interior lines and tags; INFO_BOARD; POPUP; CHOICE.

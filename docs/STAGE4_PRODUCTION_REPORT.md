@@ -1,7 +1,7 @@
 # Stage 4 报告：简体中文正式翻译生产（主机侧完成）
 
-- 日期：2026-12-27（v2/v3/v4 更新至 2026-12-28）
-- 状态：**v4 全量剧情对话已翻译并实装；Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，标题/菜单/主线剧情中文，无网络/崩溃错误，见 §12）**
+- 日期：2026-12-27（v2/v3/v4/v5/v6 更新至 2026-12-28）
+- 状态：**v6 最终版完成：v5 完全移除拼音 ruby 注音；v6 完成全量剧情风格润色、角色语音气泡换行整理与剧本多行块智能合并。Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文显示、排版与联网正常，无网络/崩溃错误，见 §12–§13）**
 - 目标版本：`com.dena.a12026801` 2.1.0 / versionCode 2092 / arm64-v8a
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
@@ -239,3 +239,37 @@
 - 启动日志：`pack ok: entries=90630 display=72508 template=18122 protected=1040 source_set=17615590073396698752`；`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=5 translation=enabled`；完整 logcat 无 `Curl error` / `UNITYTLS_X509` / `FATAL EXCEPTION` / `SIGSEGV` / `10017`，联网、玩家数据与活动信息加载正常。
 - 界面验收：标题「版本 2.1.0」；首页/教程「幻想乡是什么？」中文；剧情列表标题「剧情／选择剧情吧」、章节「第1章／第2章」、状态「已解锁」「已读数量」、主线标题「被托付的幻想乡」、剧情对话旁白「也不着急。慢慢来吧。」「我的爱好就是收集道具。」；阅读弹窗「阅读主线故事／稍后／无语音阅读／带语音阅读」。进入第 1 章开场 `apply story: lines=11 speakers=0 bytes=2034`，画面显示简体中文「哎呀……？是从哪里迷路进来的呢？」「这种地方居然会有猫来。」→「好像没那个时间了。你看。」；随后切入另一脚本 `apply story: lines=47 speakers=25 bytes=9746`，证明说话人与文本块替换均可运行。首页/章节大图按钮等**图片内嵌字仍为日文**（不在范围）。
 - 测试合计：host 82 + music-part 113 + story-script 13；translation-prod 19；story-prod 11；census 9；stage3 11 + adapter-gen 7；Rust 1；全部通过。未做逐条母语人工审校与长时 atlas 压测；v4 之后的剩余未覆盖项为图片内嵌字、服务器动态公告、WebView、少量无占位符运行时字面量。
+
+## 13. 2026-12-28 v5/v6：拼音注音移除、剧情文案风格润色与换行整理
+
+### 13.1 v5 去拼音 ruby
+
+- 用户在模拟器验收发现带注音对白中拼音与正文重叠，要求完全移除拼音（m10818）。诊断：v4 译文包 90,630 条中有 1,303 条含 `<style=`，其中 1,302 条为假名 ruby 转写的小写带调拼音（1,225 display + 78 `Character_NameDispText_N` template）；另 1 条为原文 `<style=p1>・</style>` 强调点，保留语义并为字面 `·`，不是拼音。
+- 新增 `tools/translation-prod/strip_pinyin_ruby.py`：按 schema 清理 `kosuzu.translations.v1`、`kosuzu.story_batch_result.v1`、`kosuzu.translation_batch_result.v1`，移除含拉丁字母的 `<style=pN>…</style>` span、保留强调点；扫描 227 文件、变更 96 文件 / 2,526 字段（payload 1,302；story results 1,147；`ruby_001` 77）。备份位于 `_local/stage4/backup_pinyin_removal/`。
+- Python/Rust/C++ 三端校验器同步：`build_translation_pack.py`、`kztp.rs`、`text_validator.cpp` 均允许译文省略整个 style span、比较标签时忽略 style span、拒绝译文中的拼音注音 span，模板语法同样拒绝拼音；新增对应测试。v5 KZTP 9,891,314 B / SHA-256 `0e14a60ee1398837751707c4e6e375b6ec17b0f272f40d21945454242b755f71`，bundle v0.5.0，APK 115,893,963 B / SHA-256 `f5f45763ff990be4373c04f458a5d87b02276fe275db307e89d6c3a7d99ab1fb`；模拟器覆盖安装后网络正常、无拼音重叠，用户确认修复（m11160）。最终全包扫描：`<style=` 与拼音均为 0。
+
+### 13.2 v6 剧情文案风格润色（style pass）
+
+- 范围：全部 143 批 / 56,677 条剧情台词与角色名（`storyline_001..142` + `storyspeaker_001`），以 v5 去拼音后的结果为 `current`，在 `_local/stage4/story_style` 工作台独立输出结果；原文与中间结果仅存 `_local/`。生产遵守同时最多 5 个翻译子智能体、仅在旧任务完成后补位的约束（m09975/m11160）。
+- 标准见 `docs/TRANSLATION_STYLE_GUIDE.md` §6/§8：信达雅、角色口吻区分、去翻译腔、中文引号 `“”`/`‘’`、省略号 `……`（禁止 `……。`）、破折号 `——`、中文标点后不加空格；同时硬性保留 TMP 标签（禁止任何 `<style=`）、占位符、`@N`/`?N`、`$` 指令、URL、受保护专名原文、字面首尾空白，单条结果不得含换行。结果由 `validate_story_result.py --forbid-style-tags` 逐批校验、`audit_story_results.py --forbid-style-tags` 全量严格审计。
+- 143/143 批完成并独立校验 0 errors；最终全量审计 **56,677 条 / 0 errors / 594 warnings**（`protected_substring_changed` 559 + `unchanged_jp_source` 35），全部为短假名或共有汉字造成的良性误报，已人工复核（`/tmp/kp_style_audit_final.json` 为本地临时报告）。
+- 标点规范化工具 `tools/story-prod/normalize_style_punctuation.py`（幂等）：`……。`→`……` 11 个文件 / 144 项 / 144 处；移除中文标点（含闭引号/闭括号）后紧跟的全角空格 `\u3000` 128 个文件 / 4,849 项 / 5,023 处，严格保留字面首尾空白；规范化后重新全量审计仍为 143/143、0 errors。润色后 story batch 结果中 `……。`、`「」『』`、`<style=`、`...` 与换行残留均为 0（字面首尾空白按规则保留）。
+- 注：最终 90,630 条全包中仍存在少量来自 master 基线（非剧情 style pass 范围）的旧标点/直角引号/曲名省略号，例如 `……。` 28 条（display/template 成对）、标点后全角空格 456 条、直角引号 1,562 条、`...` 2 条（曲名）；本次未对非剧情 UI/法律/内容原文做全局标点改动。
+
+### 13.3 角色语音气泡换行与剧本多行块合并（零翻译量）
+
+- 角色语音气泡：`tools/translation-prod/reflow_bubble_newlines.py` 仅处理来源为 `CharacterVoiceMotionText-1.raw`、`CharacterVoiceMotionText-2.raw`、`CharacterParameter.raw` 的 display 条目。规则：上一行译文以句末标点 `。！？…`（忽略尾随空白、闭引号与 TMP 标签）结束时保留换行，否则视为句中硬换行并移除，由 TMP 自动折行；同时清理断行边界空白、气泡内全角空格与 `……。`。预览基准输入 4,693 条，变更 3,225 条，移除硬换行 4,030 处、保留句末换行 3,078 处，去除 `……。` 246 处，处理后仍有换行的条目 2,889 条（均保留的句末换行）；报告 schema `kosuzu.bubble_reflow_report.v1`。
+- 剧本多行块：`native/kosuzu_patch/core/story_script.cpp` 对 `TALK`、`TALK_SD`、`SET_TALK_POPUP` 块（2–16 行）逐行应用同一句末标点规则：逐行拼接并保留/移除断行，按合并后的行数改写块头 count（保留换行数+1）；任一行缺失译文、译文含嵌入换行或输出超容量时回退逐行替换，不破坏原脚本。TALK 说话人仍按 display 查表翻译。`tests/host/test_story_script.cpp` 扩展为 18 checks，覆盖句中合并、句末保留、三行块、缺行回退与超容量回退。
+- 文档与工具：`docs/TRANSLATION_STYLE_GUIDE.md` §2/§4/§6/§8 与 `docs/TRANSLATION_WORKFLOW.md` §8 已同步；新增 4 个工具（`strip_pinyin_ruby.py`、`reflow_bubble_newlines.py`、`prepare_style_workbench.py`、`normalize_style_punctuation.py`）与相应测试。
+
+### 13.4 v6 最终产物、测试与模拟器验收
+
+- 合并：`merge_story.py --work-dir _local/stage4/story_style --results-dir _local/stage4/story_style/results --base _local/stage4/prod_v6/base_master_v3.bubble_preview.json --forbid-style-tags`，143 批 / 56,677 条全部并入，无冲突；新 display 56,677 + 基线 33,953 = **90,630 条**（display 72,508 / template 18,122；protected 1,040），594 条警告与审计一致。
+- 仓库 `payload/translations/zh_Hans.json`：18,226,075 B，SHA-256 `59338dcc73773a68aa504d3d4002dbd8010caf51e77348000e18dc06f8ae704c`，90,630 条；源缓存沿用 `_local/stage4/prod_v6/source_cache.json`。
+- 字形审计（Noto Sans CJK SC Regular）：**90,630 条 / 1,498,930 个去重码点 / 缺字 0**（`_local/stage4/prod_v6/glyph_audit.json`）。
+- KZTP v1 `_local/stage4/prod_v6/payload/kosuzu_zh_hans.bin`：**9,909,438 B**，SHA-256 `bc469644225c06609c2178b24078d1dd82aeb2fe8462b2bb38aa6b5662aa736b`，`source_set_id` `13650252762148322182`，CRC32 `2881304828`，display 72,508 / template 18,122 / protected 1,040，`skipped_protected` 为空。
+- Native 模块 `_local/stage2/build_native/libkosuzu_patch.so`：**242,584 B**，SHA-256 `802fbfab71f1207f53f6884f24c77c5373335cd8417d5a6d234fc10fb18cc796`；wrapper 15,040 B / `7473eab2…` 未变；adapter 3,543 B / `11d169b6…` 未变；字体 `common.xab` 21,996,998 B / `681263c5…` 未变。
+- Bundle `_local/stage4/prod_v6/bundle`：id `dankagu-zh-hans-2092`，version **`0.6.0`**，5 个角色文件，`bundle create`/`verify` 通过。本地补丁 APK `_local/stage4/prod_v6/patched_stage4_v6.apk`：**115,926,192 B**，SHA-256 `db8e6268a10a9e1552c562ccfd945c49eb3afabfea54a344c34aa17116c09a2e`；CLI `verify` 报 v1/v2/v3 均 true、5 files；`apksigner` 验证 v1/v2/v3 通过，签名证书 SHA-256 `078b07a26595817eb0b9a196167377d6a169636b5275a3f3c8dacbf992282857`。
+- 模拟器 `emulator-5554`：最终 APK `adb install -r` 覆盖安装，**UID 10196** 与外部数据 **3.0G** 保留；启动日志 `pack ok: entries=90630 display=72508 template=18122 protected=1040 source_set=13650252762148322182`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=5 translation=enabled`，完整 logcat 无 Curl/UNITYTLS/FATAL/SIGSEGV/10017，活动信息加载正常。
+- 实机排版验收：首页角色气泡（庭渡久侘歌）由原先 4 行碎断变为两行自然排版（「虽说都是鸡，但我是庭渡的神。」换行「姑且也算是相当了不起的立场呢。」，首句句号后换行保留）；主线第 1 章开场显示「哎呀……？这是从哪里迷路进来的呢？」（原标点后的全角空格已去除，无拼音、无重叠）并保留句末换行「这种地方居然会有猫来。」；后续对白「复兴起来，可以吗？用你的双手。」等中文自然；story 日志 `apply story: lines=11 speakers=0 bytes=2038`、`apply story: lines=47 speakers=25 bytes=9734`。首页/章节大图内嵌按钮文字仍为日文（不在范围）。
+- 测试合计：host **89** core + **113** music-part + **18** story-script；translation-prod **27**；story-prod **16**；census **9**；stage3 **11** + adapter-gen **7**；Rust **2**，全部通过。未做逐条母语人工审校与长时 atlas 压测。

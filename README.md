@@ -2,7 +2,7 @@
 
 面向《Dankagu Reborn》的**本地化补丁工具链**：在用户自己的电脑上读取用户合法持有的原版 APK，生成经过重新签名、带简体中文补丁的 Android APK。
 
-> 当前状态：**Stage 1–4 主机侧均已完成，全量剧情对话已并入最终载荷**。Stage 4 在 v1 的 83 批 / 15,823 条新增翻译与 v2/v3 修订基础上，完成独立下载剧情脚本的提取、143 批翻译与运行时第 5 个 hook（`GameEventScriptCommandList.SetCommandList`）；v4 译文包共 **90,630 条**（72,508 display + 18,122 template；含 15,831 条 UI/内容/元数据与 56,677 条剧情台词/角色名），1,040 条受保护专有名词保持原文。最终包已通过字形审计（1,525,046 个去重码点，缺字 0）、KZTP（9,973,866 B，`source_set_id` `17615590073396698752`）/bundle v0.4.0 与真实原版 APK 重签验证，并在 Android 14 模拟器覆盖安装（保留 UID 10196 / 约 3.0G 数据）；启动日志 `entries=90630`、5 hooks ACTIVE，标题/菜单/主线剧情开场均显示简体中文，完整 logcat 无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。图片内嵌字、服务器动态公告与 WebView 不在范围；Stage 5 GUI、跨平台构建与 Stage 6 加固未开始。详见 `docs/STAGE4_PRODUCTION_REPORT.md` §12。
+> 当前状态：**Stage 1–4 主机侧均已完成，v6 为最新最终载荷**。Stage 4 在 v1–v3 的 33,953 条 master 侧译文基础上完成独立下载剧情脚本 143 批 / 56,677 条翻译，并新增第 5 个原生 hook（`GameEventScriptCommandList.SetCommandList`）；v5 按用户要求完全移除拼音 ruby 注音（保留一处原文强调点），v6 完成全量剧情文案风格润色（信达雅、角色口吻、中文标点规范化）、角色语音气泡换行整理与剧本多行块智能合并（上一行以句末标点 `。！？…` 结束时保留换行，句中硬断行移除）。最终译文包共 **90,630 条**（72,508 display + 18,122 template；含 15,831 条 UI/内容/元数据与 56,677 条剧情台词/角色名），1,040 条受保护专有名词保持原文；全量严格审计 0 errors（594 条告警均为受保护短假名子串/共有汉字的良性误报）。最终包已通过字形审计（1,498,930 个去重码点，缺字 0）、KZTP（9,909,438 B，`source_set_id` `13650252762148322182`）/bundle v0.6.0 与真实原版 APK 重签验证（APK 115,926,192 B），并在 Android 14 模拟器覆盖安装（保留 UID 10196 / 约 3.0G 数据）；启动日志 `entries=90630`、5 hooks ACTIVE，标题/菜单/主线剧情开场均显示简体中文且无拼音重叠，气泡/对白换行符合新规则，完整 logcat 无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。图片内嵌字、服务器动态公告与 WebView 不在范围；Stage 5 GUI、跨平台构建与 Stage 6 加固未开始。详见 `docs/STAGE4_PRODUCTION_REPORT.md` §12–§13。
 > 当前仓库为私有仓库。
 
 ## 核心目标

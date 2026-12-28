@@ -15,6 +15,8 @@ if str(TOOLS) not in sys.path:
 import audit_story_results as audit  # noqa: E402
 import extract_story as extract  # noqa: E402
 import merge_story as merge  # noqa: E402
+import normalize_style_punctuation as style_punct  # noqa: E402
+import prepare_style_workbench as style_wb  # noqa: E402
 import story_result_lib as lib  # noqa: E402
 
 
@@ -145,6 +147,15 @@ class ValidateResultTests(unittest.TestCase):
         self.assertEqual(len(report["errors"]), 3)
         self.assertEqual(report["done"], 0)
 
+    def test_pinyin_ruby_dropped_but_not_allowed(self):
+        source = "<size=2em>「後戸<style=p2>うしろど</style>の国へ」</size>"
+        batch = self._batch(source)
+        report = lib.validate_story_result(batch, {"translations": ["<size=2em>「后户之国」</size>"]}, [])
+        self.assertEqual(report["errors"], [])
+        bad = lib.validate_story_result(
+            batch, {"translations": ["<size=2em>「后户<style=p2>hòu hù</style>之国」</size>"]}, [])
+        self.assertTrue(any("pinyin" in e["error"] for e in bad["errors"]))
+
     def test_warnings_and_protected(self):
         batch = self._batch("\u3000あ", "あ", "保護語")
         result = {"translations": ["啊", "あ", "保护词"]}
@@ -252,6 +263,93 @@ class MergeAndAuditTests(unittest.TestCase):
             })
             with self.assertRaises(merge.StoryMergeError):
                 merge.merge_story(work, work / "results", base, root / "out.json")
+
+
+class StyleWorkbenchTests(unittest.TestCase):
+    def test_style_workbench_adds_current_and_requires_force(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work, _base = _make_workbench(root, [("storyline_001", "こんにちは"), ("storyline_001", "ありがとう")])
+            write_json(work / "results" / "storyline_001.json", {
+                "schema": lib.RESULT_SCHEMA, "batch": "storyline_001",
+                "translations": ["你好", "谢谢"],
+            })
+            out = root / "style"
+            rep = style_wb.prepare(work, out)
+            self.assertEqual((rep["batches"], rep["items"]), (1, 2))
+            batch = json.loads((out / "batches" / "storyline_001.json").read_text(encoding="utf-8"))
+            self.assertEqual(batch["mode"], "story_style_pass")
+            self.assertEqual([i["current"] for i in batch["items"]], ["你好", "谢谢"])
+            self.assertEqual([i["source"] for i in batch["items"]], ["こんにちは", "ありがとう"])
+            with self.assertRaises(style_wb.StyleWorkbenchError):
+                style_wb.prepare(work, out)
+            self.assertTrue(style_wb.prepare(work, out, force=True)["items"] == 2)
+
+    def test_forbid_style_tags_in_validator_and_merge(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work, base = _make_workbench(root, [("storyline_001", "好<style=p1>・</style>东西")])
+            result = {"schema": lib.RESULT_SCHEMA, "batch": "storyline_001",
+                      "translations": ["好<style=p1>·</style>东西"]}
+            self.assertEqual(lib.validate_story_result(
+                json.loads((work / "batches" / "storyline_001.json").read_text(encoding="utf-8")),
+                result, [], forbid_style_tags=True)["errors"][0]["error"],
+                "style tags are not allowed in story style-pass output")
+            write_json(work / "results" / "storyline_001.json", result)
+            with self.assertRaises(merge.StoryMergeError):
+                merge.merge_story(work, work / "results", base, root / "out.json", forbid_style_tags=True)
+            audit_rep, audit_rc = audit.audit(work, forbid_style_tags=True)
+            self.assertEqual(audit_rc, 1)
+            self.assertEqual(audit_rep["error_count"], 1)
+            write_json(work / "results" / "storyline_001.json", {
+                "schema": lib.RESULT_SCHEMA, "batch": "storyline_001", "translations": ["好·东西"],
+            })
+            rep = merge.merge_story(work, work / "results", base, root / "out.json", forbid_style_tags=True)
+            self.assertEqual(rep["new_display_entries"], 1)
+
+
+class StylePunctuationTests(unittest.TestCase):
+    def test_normalizes_only_ellipsis_fullstop_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            results = root / "results"
+            write_json(results / "storyline_001.json", {
+                "schema": lib.RESULT_SCHEMA, "batch": "storyline_001",
+                "translations": [
+                    "真的吗……。", "等等…………。", "正常……？", "……已经……。",
+                    "“真的吗？\u3000好啊！”", "<size=2em>“坏掉了啦。\u3000</size>",
+                    "<size=2em>\u3000就算是我，</size>", "结尾。\u3000", "\u3000开头。\u3000",
+                ],
+            })
+            write_json(results / "storyline_002.json", {
+                "schema": lib.RESULT_SCHEMA, "batch": "storyline_002",
+                "translations": ["没有变化。"],
+            })
+            rep = style_punct.normalize_results_dir(root)
+            self.assertEqual(rep["files_scanned"], 2)
+            self.assertEqual(rep["files_changed"], 1)
+            self.assertEqual(rep["items_changed"], 5)
+            self.assertEqual(rep["ellipsis_fullstops_removed"], 3)
+            self.assertEqual(rep["punctuation_spaces_removed"], 2)
+            self.assertEqual(rep["changed_batches"], ["storyline_001"])
+            first = json.loads((results / "storyline_001.json").read_text(encoding="utf-8"))
+            self.assertEqual(first["translations"], [
+                "真的吗……", "等等…………", "正常……？", "……已经……",
+                "“真的吗？好啊！”", "<size=2em>“坏掉了啦。</size>",
+                "<size=2em>\u3000就算是我，</size>", "结尾。\u3000", "\u3000开头。\u3000",
+            ])
+            self.assertEqual(first["batch"], "storyline_001")
+            second = json.loads((results / "storyline_002.json").read_text(encoding="utf-8"))
+            self.assertEqual(second["translations"], ["没有变化。"])
+            again = style_punct.normalize_results_dir(root)
+            self.assertEqual((again["files_changed"], again["items_changed"]), (0, 0))
+
+    def test_rejects_wrong_schema(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            write_json(root / "results" / "bad.json", {"schema": "other", "translations": []})
+            with self.assertRaises(style_punct.StylePunctuationError):
+                style_punct.normalize_results_dir(root)
 
 
 if __name__ == "__main__":

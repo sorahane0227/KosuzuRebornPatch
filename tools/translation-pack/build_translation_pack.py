@@ -39,6 +39,8 @@ FNV_PRIME = 1099511628211
 MASK64 = (1 << 64) - 1
 MAX_TOKENS = 128
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+STYLE_SPAN_RE = re.compile(r"<style=p\d+>[^<]*</style>")
+PINYIN_STYLE_RE = re.compile(r"<style=p\d+>[^<]*[A-Za-z\u00C0-\u024F][^<]*</style>")
 
 
 class PackBuildError(ValueError):
@@ -223,10 +225,27 @@ def _syntax_ok(units: tuple[int, ...]) -> bool:
     return True
 
 
+def strip_pinyin_ruby(text: str) -> str:
+    """Remove pinyin ruby annotations (<style=pN>latin reading</style>).
+
+    The source text uses <style=pN> spans for Japanese readings and a few
+    emphasis dots. Pinyin annotations caused overlapping layout, so
+    translations drop Latin-letter ruby spans while preserving other text
+    and non-pinyin annotations.
+    """
+    return PINYIN_STYLE_RE.sub("", text)
+
+
+def _without_style_spans(text: str) -> str:
+    return STYLE_SPAN_RE.sub("", text)
+
+
 def validate_template_syntax(text: str, what: str) -> None:
     units = utf16_units(text, what)
     if not units or not any(u not in (0x20, 0x09, 0x0A, 0x0D) for u in units):
         raise PackBuildError(f"{what}: translation must not be empty/whitespace")
+    if PINYIN_STYLE_RE.search(text):
+        raise PackBuildError(f"{what}: pinyin ruby annotations are not allowed")
     _collect_composite(units)
     _collect_printf(units)
 
@@ -238,7 +257,13 @@ def validate_display_pair(source: str, translation: str, what: str) -> None:
         raise PackBuildError(f"{what}: source syntax is invalid")
     if not _syntax_ok(tu):
         raise PackBuildError(f"{what}: translation syntax is invalid")
-    if _collect_tags(su) != _collect_tags(tu):
+    if PINYIN_STYLE_RE.search(translation):
+        raise PackBuildError(f"{what}: pinyin ruby annotations are not allowed")
+    # Ruby <style=pN> spans are optional in translations: dropping the
+    # Japanese reading / pinyin annotation must not count as a tag mismatch.
+    src_tags = _collect_tags(utf16_units(_without_style_spans(source), f"{what}.source"))
+    dst_tags = _collect_tags(utf16_units(_without_style_spans(translation), f"{what}.translation"))
+    if src_tags != dst_tags:
         raise PackBuildError(f"{what}: TMP tag tokens differ")
     if Counter(_collect_composite(su)) != Counter(_collect_composite(tu)):
         raise PackBuildError(f"{what}: composite placeholder multiset differs")

@@ -20,6 +20,9 @@ import prepare_inventory as prep  # noqa: E402
 import replace_terms as repl  # noqa: E402
 import rules  # noqa: E402
 import validate_result as vr  # noqa: E402
+import strip_pinyin_ruby as strip  # noqa: E402
+import reflow_bubble_newlines as bubble  # noqa: E402
+import build_translation_pack as pack  # noqa: E402
 
 
 def sha(text: str) -> str:
@@ -430,6 +433,137 @@ class MusicPartAuditTests(unittest.TestCase):
             with self.assertRaises(mpa.MusicPartAuditError):
                 mpa.audit(path)
 
+
+class PinyinRubyTests(unittest.TestCase):
+    def test_strip_pinyin_ruby_keeps_plain_text_and_emphasis(self):
+        self.assertEqual(
+            pack.strip_pinyin_ruby("那无数<style=p2>wú shù</style>的幻想"),
+            "那无数的幻想",
+        )
+        self.assertEqual(
+            pack.strip_pinyin_ruby("丁礼田<style=p3>dīng lǐ tián</style> 舞<style=p1>wǔ</style>"),
+            "丁礼田 舞",
+        )
+        emphasis = "好<style=p1>·</style>东<style=p1>·</style>西<style=p1>·</style>"
+        self.assertEqual(pack.strip_pinyin_ruby(emphasis), emphasis)
+        self.assertEqual(
+            pack.strip_pinyin_ruby("<size=2em>「后户<style=p2>hòu hù</style>之国」</size>"),
+            "<size=2em>「后户之国」</size>",
+        )
+
+    def test_display_pair_allows_dropped_ruby_and_rejects_pinyin(self):
+        source = "<size=2em>「後戸<style=p2>うしろど</style>の国へ」</size>"
+        pack.validate_display_pair(source, "<size=2em>「后户之国」</size>", "dropped")
+        with self.assertRaises(pack.PackBuildError):
+            pack.validate_display_pair(
+                source, "<size=2em>「后户<style=p2>hòu hù</style>之国」</size>", "pinyin")
+        with self.assertRaises(pack.PackBuildError):
+            pack.validate_display_pair(source, "<size=3em>「后户之国」</size>", "size")
+
+    def test_emphasis_style_still_allowed_in_display_pair(self):
+        source = "ま<style=p1>・</style>と<style=p1>・</style>も<style=p1>・</style>"
+        trans = "好<style=p1>·</style>东<style=p1>·</style>西<style=p1>·</style>"
+        pack.validate_display_pair(source, trans, "emphasis")
+        with self.assertRaises(pack.PackBuildError):
+            pack.validate_template_syntax("名字<style=p1>míng zi</style>", "tmpl")
+
+    def test_strip_document_schemas(self):
+        payload = {"schema": "kosuzu.translations.v1", "entries": [
+            {"layer": "display", "source_sha256": "0" * 64,
+             "translation": "后户<style=p2>hòu hù</style>之国", "status": "approved"},
+            {"layer": "template", "label": "Character_NameDispText_1",
+             "translation": "好<style=p1>·</style>", "status": "approved"},
+        ]}
+        doc, scanned, changed = strip.strip_document(payload)
+        self.assertEqual((scanned, changed), (2, 1))
+        self.assertEqual(doc["entries"][0]["translation"], "后户之国")
+        story = {"schema": "kosuzu.story_batch_result.v1", "batch": "x",
+                 "translations": ["那<style=p2>nà</style>里", "你好"]}
+        doc, scanned, changed = strip.strip_document(story)
+        self.assertEqual((scanned, changed), (2, 1))
+        self.assertEqual(doc["translations"][0], "那里")
+        master = {"schema": "kosuzu.translation_batch_result.v1", "batch": "ruby_001",
+                  "translations": {"d:a": "丁<style=p1>dīng</style>礼田"}}
+        doc, scanned, changed = strip.strip_document(master)
+        self.assertEqual((scanned, changed), (1, 1))
+        self.assertEqual(doc["translations"]["d:a"], "丁礼田")
+
+
+
+class BubbleReflowTests(unittest.TestCase):
+    def test_join_bubble_lines_keeps_sentence_breaks_and_joins_mid_sentence(self):
+        self.assertEqual(
+            bubble.join_bubble_lines("已经过去100天了啊。\n看来异变还会继续下去呢。"),
+            ("已经过去100天了啊。\n看来异变还会继续下去呢。", 0, 1),
+        )
+        self.assertEqual(
+            bubble.join_bubble_lines("（已经过100天了呢。\n\u3000对前往地上这件事\n\u3000也完全习惯了）"),
+            ("（已经过100天了呢。\n对前往地上这件事也完全习惯了）", 1, 1),
+        )
+        self.assertEqual(
+            bubble.join_bubble_lines("盾牌？\u3000奖杯？\u3000\n用土捏的木雕熊之类？"),
+            ("盾牌？奖杯？\n用土捏的木雕熊之类？", 0, 1),
+        )
+        self.assertEqual(
+            bubble.join_bubble_lines("这个是，\n很重要的东西。"),
+            ("这个是，很重要的东西。", 1, 0),
+        )
+        self.assertEqual(
+            bubble.join_bubble_lines("他说：“走吧。”\n于是我们出发了。"),
+            ("他说：“走吧。”\n于是我们出发了。", 0, 1),
+        )
+        self.assertEqual(
+            bubble.join_bubble_lines("带<size=100%>标签。</size>\n下一句。"),
+            ("带<size=100%>标签。</size>\n下一句。", 0, 1),
+        )
+        self.assertEqual(bubble.join_bubble_lines("单行<b>保留</b>"), ("单行<b>保留</b>", 0, 0))
+
+    def test_normalize_bubble_punctuation_only_removes_redundant_fullstop(self):
+        self.assertEqual(bubble.normalize_bubble_punctuation("等等……。真的吗……？"),
+                         ("等等……真的吗……？", 1))
+        self.assertEqual(bubble.normalize_bubble_punctuation("……。……。"), ("…………", 2))
+        self.assertEqual(bubble.normalize_bubble_punctuation("好……"), ("好……", 0))
+
+    def test_reflow_only_touches_bubble_origin_entries(self):
+        src_b = "一行目\n二行目"
+        src_ui = "注意一\n注意二"
+        inv = {"schema": "kosuzu.translation_inventory.v1", "items": [
+            {"id": "d:b", "source_sha256": sha(src_b), "source": src_b,
+             "origins": ["raw:CharacterVoiceMotionText-2.raw"]},
+            {"id": "d:u", "source_sha256": sha(src_ui), "source": src_ui,
+             "origins": ["MessageMap.value"]},
+            {"id": "d:p", "source_sha256": sha("一行目"),
+             "source": "一行目", "origins": ["raw:CharacterParameter.raw"]},
+            {"id": "d:k", "source_sha256": sha("一行目。\n二行目"),
+             "source": "一行目。\n二行目", "origins": ["raw:CharacterVoiceMotionText-2.raw"]},
+        ]}
+        payload = {"schema": "kosuzu.translations.v1", "language": "zh-Hans", "entries": [
+            {"layer": "display", "source_sha256": sha(src_b),
+             "translation": "第一行\n第二行……。", "status": "approved"},
+            {"layer": "display", "source_sha256": sha(src_ui),
+             "translation": "注意一\n注意二……。", "status": "approved"},
+            {"layer": "display", "source_sha256": sha("一行目"),
+             "translation": "第一行……。", "status": "approved"},
+            {"layer": "display", "source_sha256": sha("一行目。\n二行目"),
+             "translation": "第一句。\n第二行……。", "status": "approved"},
+        ]}
+        out, report = bubble.reflow_payload(payload, inv)
+        self.assertEqual(out["entries"][0]["translation"], "第一行第二行……")
+        self.assertEqual(out["entries"][1]["translation"], "注意一\n注意二……。")
+        self.assertEqual(out["entries"][2]["translation"], "第一行……")
+        self.assertEqual(out["entries"][3]["translation"], "第一句。\n第二行……")
+        self.assertEqual(report["changed_entries"], 3)
+        self.assertEqual(report["line_breaks_removed"], 1)
+        self.assertEqual(report["line_breaks_kept"], 1)
+        self.assertEqual(report["ellipsis_fullstops_removed"], 3)
+        self.assertEqual(report["remaining_translation_newlines"], 1)
+        # Input document is not mutated.
+        self.assertEqual(payload["entries"][0]["translation"], "第一行\n第二行……。")
+
+    def test_bad_schema_rejected(self):
+        with self.assertRaises(ValueError):
+            bubble.reflow_payload({"schema": "wrong", "entries": []},
+                                  {"schema": "kosuzu.translation_inventory.v1", "items": []})
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -138,6 +138,24 @@ static void test_validator() {
     CHECK(!validate_pair(u"%%", u"%d"));              // no token in source
     CHECK(validate_pair(u"%-05.2f", u"%-05.2f"));     // long flags/width/precision
     CHECK(!validate_pair(u"%-05.2f", u"%5.2f"));
+    // Ruby <style=pN> spans: Japanese readings may be dropped in translation;
+    // pinyin style spans are rejected; emphasis dots remain allowed; other
+    // TMP tags must still match exactly.
+    CHECK(validate_pair(u"<size=2em>「後戸<style=p2>うしろど</style>の国へ」</size>",
+                        u"<size=2em>「后户之国」</size>"));
+    CHECK(!validate_pair(u"<size=2em>「後戸<style=p2>うしろど</style>の国へ」</size>",
+                         u"<size=2em>「后户<style=p2>hòu hù</style>之国」</size>"));
+    CHECK(!validate_pair(u"<size=2em>「後戸<style=p2>うしろど</style>の国へ」</size>",
+                         u"<size=3em>「后户之国」</size>"));
+    CHECK(validate_pair(u"ま<style=p1>・</style>と<style=p1>・</style>も<style=p1>・</style>",
+                        u"好<style=p1>·</style>东<style=p1>·</style>西<style=p1>·</style>"));
+    const uint16_t* pinyin_tmpl = U(u"名字<style=p1>míng zi</style>", &l);
+    CHECK(!kosuzu::validate_template_syntax(pinyin_tmpl, l));
+    const uint16_t* dot_tmpl = U(u"名字<style=p1>·</style>", &l);
+    CHECK(kosuzu::validate_template_syntax(dot_tmpl, l));
+    const uint16_t* ruby_orig = U(u"後戸<style=p2>うしろど</style>", &l);
+    const uint16_t* ruby_tmpl = U(u"后户", &l);
+    CHECK(kosuzu::validate_template_binding(ruby_orig, l, ruby_tmpl, l));
     // Syntax rules.
     CHECK(!kosuzu::validate_template_syntax(nullptr, 0));
     const uint16_t* ws = U(u"   ", &l);

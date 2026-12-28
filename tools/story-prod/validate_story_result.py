@@ -23,6 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--batch", required=True)
     parser.add_argument("--result", required=True)
     parser.add_argument("--protected")
+    parser.add_argument("--forbid-style-tags", action="store_true")
     args = parser.parse_args(argv)
     try:
         batch = lib.load_json(args.batch)
@@ -34,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"errors": [{"index": None, "error": "batch id mismatch"}], "warnings": []}, indent=2))
             return 1
         protected = lib.pack.load_protected(args.protected) if args.protected else None
-        report = lib.validate_story_result(batch, result, protected)
+        report = lib.validate_story_result(batch, result, protected, args.forbid_style_tags)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if not report["errors"] else 1
     except (OSError, json.JSONDecodeError, lib.pack.PackBuildError) as exc:

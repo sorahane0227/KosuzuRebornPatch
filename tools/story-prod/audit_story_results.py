@@ -25,7 +25,7 @@ import story_result_lib as lib  # noqa: E402
 REPORT_SCHEMA = "kosuzu.story_audit.v1"
 
 
-def audit(work_dir: Path, allow_incomplete: bool = False) -> tuple[dict, int]:
+def audit(work_dir: Path, allow_incomplete: bool = False, forbid_style_tags: bool = False) -> tuple[dict, int]:
     work_dir = Path(work_dir)
     protected_path = work_dir / "protected_terms.json"
     protected = lib.pack.load_protected(str(protected_path)) if protected_path.exists() else []
@@ -68,7 +68,7 @@ def audit(work_dir: Path, allow_incomplete: bool = False) -> tuple[dict, int]:
             invalid.append({"batch": name, "error": "translations must be an aligned array"})
             error_count += 1
             continue
-        report = lib.validate_story_result(batch, result, protected)
+        report = lib.validate_story_result(batch, result, protected, forbid_style_tags)
         for error in report["errors"]:
             error_count += 1
             if len(invalid) < 60:
@@ -105,10 +105,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-dir", required=True)
     parser.add_argument("--allow-incomplete", action="store_true")
+    parser.add_argument("--forbid-style-tags", action="store_true")
     parser.add_argument("--report")
     args = parser.parse_args(argv)
     try:
-        report, rc = audit(Path(args.work_dir), args.allow_incomplete)
+        report, rc = audit(Path(args.work_dir), args.allow_incomplete, args.forbid_style_tags)
     except (lib.StoryResultError, lib.pack.PackBuildError, OSError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

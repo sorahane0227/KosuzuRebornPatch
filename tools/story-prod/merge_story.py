@@ -93,7 +93,7 @@ def _summarize_warnings(warnings: list[dict]) -> dict[str, int]:
 
 def merge_story(work_dir: Path, results_dir: Path, base_path: Path,
                 out_path: Path, report_path: Path | None = None,
-                allow_partial: bool = False) -> dict:
+                allow_partial: bool = False, forbid_style_tags: bool = False) -> dict:
     inventory = _load_json(work_dir / "inventory.json")
     if not isinstance(inventory, dict) or inventory.get("schema") != INVENTORY_SCHEMA:
         raise StoryMergeError(f"inventory schema must be {INVENTORY_SCHEMA}")
@@ -147,7 +147,7 @@ def merge_story(work_dir: Path, results_dir: Path, base_path: Path,
             raise StoryMergeError(f"{result_path.name}: wrong result schema")
         if result.get("batch") != name:
             raise StoryMergeError(f"{result_path.name}: batch id mismatch ({result.get('batch')})")
-        report = lib.validate_story_result(batch, result, protected)
+        report = lib.validate_story_result(batch, result, protected, forbid_style_tags)
         if report["errors"]:
             first = report["errors"][0]
             raise StoryMergeError(
@@ -233,12 +233,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--results-dir")
     parser.add_argument("--report")
     parser.add_argument("--allow-partial", action="store_true")
+    parser.add_argument("--forbid-style-tags", action="store_true")
     args = parser.parse_args(argv)
     work_dir = Path(args.work_dir)
     results_dir = Path(args.results_dir) if args.results_dir else work_dir / "results"
     try:
         report = merge_story(work_dir, results_dir, Path(args.base), Path(args.out),
-                             Path(args.report) if args.report else None, args.allow_partial)
+                             Path(args.report) if args.report else None, args.allow_partial,
+                             args.forbid_style_tags)
     except (StoryMergeError, pack.PackBuildError, OSError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

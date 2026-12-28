@@ -32,7 +32,8 @@ def translation_unchanged_jp(source: str, value: str) -> bool:
     return source == value and JP_RE.search(source) is not None
 
 
-def validate_story_result(batch: dict, result: dict, protected: list[str] | None = None) -> dict:
+def validate_story_result(batch: dict, result: dict, protected: list[str] | None = None,
+                          forbid_style_tags: bool = False) -> dict:
     errors: list[dict] = []
     warnings: list[dict] = []
     items = batch.get("items", [])
@@ -60,6 +61,9 @@ def validate_story_result(batch: dict, result: dict, protected: list[str] | None
             continue
         if "\n" in value or "\r" in value:
             errors.append({"index": index, "error": "newline characters are not allowed in a single story line"})
+            continue
+        if forbid_style_tags and "<style=" in value:
+            errors.append({"index": index, "error": "style tags are not allowed in story style-pass output"})
             continue
         if KANA_RE.search(value):
             kept = [t for t in protected_set if t and t in source and t in value]

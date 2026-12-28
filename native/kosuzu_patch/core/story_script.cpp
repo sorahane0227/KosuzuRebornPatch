@@ -9,6 +9,7 @@ namespace {
 constexpr uint32_t kMaxExpansionFactor = 4;
 constexpr uint32_t kSlackUnits = 1024;
 constexpr uint32_t kMaxCountDigits = 7;
+constexpr uint32_t kMaxMergeLines = 16;
 
 struct Span {
     const uint16_t* data;
@@ -106,7 +107,8 @@ bool is_marker_line(const uint16_t* line, uint32_t len) {
 }
 
 // Reads the last non-empty comma-separated field as an unsigned decimal count.
-bool parse_tail_count(const uint16_t* line, uint32_t len, uint32_t* count) {
+bool parse_tail_count(const uint16_t* line, uint32_t len, uint32_t* count,
+                      uint32_t* count_begin_out = nullptr, uint32_t* count_end_out = nullptr) {
     uint32_t end = len;
     while (end > 0) {
         // Skip any trailing run of empty fields (commas).
@@ -128,7 +130,60 @@ bool parse_tail_count(const uint16_t* line, uint32_t len, uint32_t* count) {
     }
     if (value > 1000000u) return false;
     *count = value;
+    if (count_begin_out) *count_begin_out = begin;
+    if (count_end_out) *count_end_out = end;
     return true;
+}
+
+bool has_line_break(const uint16_t* data, uint32_t len) {
+    if (!data) return false;
+    for (uint32_t i = 0; i < len; ++i) {
+        if (data[i] == '\r' || data[i] == '\n') return true;
+    }
+    return false;
+}
+
+bool is_sentence_end(uint16_t c) {
+    return c == 0x3002u || c == 0xFF01u || c == 0xFF1Fu || c == 0x2026u;
+}
+
+bool is_closing_quote(uint16_t c) {
+    return c == 0x201Du || c == 0x2019u || c == 0x300Du || c == 0x300Fu ||
+           c == 0xFF09u || c == ')' || c == 0x3011u || c == ']';
+}
+
+// True when the last visible character of a translated line ends a sentence
+// (。！？…), ignoring trailing spaces, closing quotes and TMP tags.
+bool ends_sentence(const uint16_t* data, uint32_t len) {
+    if (!data) return false;
+    uint32_t e = len;
+    while (true) {
+        while (e > 0 && (data[e - 1] == ' ' || data[e - 1] == '\t' || data[e - 1] == 0x3000u)) --e;
+        if (e > 0 && data[e - 1] == '>') {
+            uint32_t i = e - 1;
+            while (i > 0 && data[i - 1] != '<') --i;
+            if (i > 0) {
+                e = i - 1;
+                continue;
+            }
+        }
+        if (e > 0 && is_closing_quote(data[e - 1])) {
+            --e;
+            continue;
+        }
+        break;
+    }
+    return e > 0 && is_sentence_end(data[e - 1]);
+}
+
+void append_decimal(Writer& w, uint32_t value) {
+    uint16_t digits[10];
+    uint32_t n = 0;
+    do {
+        digits[n++] = static_cast<uint16_t>('0' + value % 10);
+        value /= 10;
+    } while (value != 0);
+    while (n > 0) w.append_u16(digits[--n]);
 }
 
 bool lookup_into(const uint16_t* key, uint32_t key_len, StoryLookupFn lookup,
@@ -213,6 +268,120 @@ bool translate_story_script(const uint16_t* source, uint32_t source_len,
             }
         } else if (has_command) {
             ++st.commands;
+
+            // Multiline dialogue blocks (TALK / TALK_SD / SET_TALK_POPUP) are
+            // hard-wrapped to the Japanese source layout.  When every line in
+            // the block has a single-line Chinese replacement, remove breaks
+            // that split a sentence in the middle, keep the break when the
+            // preceding line ends a sentence (。！？…), and rewrite the block
+            // count to the resulting number of text lines so the engine's text
+            // widget can wrap the joined Chinese naturally.  If any line is
+            // not translated, fall back to the original line-by-line behavior.
+            bool merged_block = false;
+            uint32_t tail_count = 0;
+            uint32_t count_begin = 0;
+            uint32_t count_end = 0;
+            const bool has_tail = parse_tail_count(line, line_len, &tail_count,
+                                                   &count_begin, &count_end);
+            const bool mergeable = span_eq(command, "TALK") || span_eq(command, "TALK_SD") ||
+                                   span_eq(command, "SET_TALK_POPUP");
+            if (mergeable && has_tail && tail_count >= 2 && tail_count <= kMaxMergeLines) {
+                uint32_t line_starts[kMaxMergeLines];
+                uint32_t line_lens[kMaxMergeLines];
+                uint32_t term_starts[kMaxMergeLines];
+                uint32_t term_lens[kMaxMergeLines];
+                const uint16_t* value_ptrs[kMaxMergeLines];
+                uint32_t value_lens[kMaxMergeLines];
+                uint32_t cursor = next;
+                bool block_ok = true;
+                for (uint32_t k = 0; k < tail_count; ++k) {
+                    if (cursor >= source_len) {
+                        block_ok = false;
+                        break;
+                    }
+                    uint32_t end = cursor;
+                    while (end < source_len && source[end] != '\r' && source[end] != '\n') ++end;
+                    if (end == cursor) {
+                        block_ok = false;
+                        break;
+                    }
+                    uint32_t after = end;
+                    if (after < source_len) {
+                        if (source[after] == '\r' && after + 1 < source_len && source[after + 1] == '\n') {
+                            after += 2;
+                        } else {
+                            after += 1;
+                        }
+                    }
+                    const uint16_t* value = nullptr;
+                    uint32_t value_len = 0;
+                    if (!lookup_into(source + cursor, end - cursor, lookup, ctx, &value, &value_len) ||
+                        has_line_break(value, value_len)) {
+                        block_ok = false;
+                        break;
+                    }
+                    line_starts[k] = cursor;
+                    line_lens[k] = end - cursor;
+                    term_starts[k] = end;
+                    term_lens[k] = after - end;
+                    value_ptrs[k] = value;
+                    value_lens[k] = value_len;
+                    cursor = after;
+                }
+                if (block_ok) {
+                    uint32_t out_lines = 1;
+                    for (uint32_t k = 0; k + 1 < tail_count; ++k) {
+                        if (ends_sentence(value_ptrs[k], value_lens[k])) ++out_lines;
+                    }
+                    bool speaker_replaced = false;
+                    if (span_eq(command, "TALK")) {
+                        uint32_t speaker_begin = comma + 1;
+                        uint32_t speaker_end = speaker_begin;
+                        while (speaker_end < line_len && line[speaker_end] != ',') ++speaker_end;
+                        if (speaker_end > speaker_begin) {
+                            const uint16_t* value = nullptr;
+                            uint32_t value_len = 0;
+                            if (lookup_into(line + speaker_begin, speaker_end - speaker_begin, lookup,
+                                            ctx, &value, &value_len)) {
+                                w.append(line, speaker_begin);
+                                w.append(value, value_len);
+                                w.append(line + speaker_end, count_begin - speaker_end);
+                                speaker_replaced = true;
+                                ++st.translated_speakers;
+                            }
+                        }
+                    }
+                    if (!speaker_replaced) w.append(line, count_begin);
+                    append_decimal(w, out_lines);
+                    w.append(line + count_end, line_len - count_end);
+                    // Command line terminator.
+                    w.append(source + line_end, next - line_end);
+                    for (uint32_t k = 0; k < tail_count; ++k) {
+                        w.append(value_ptrs[k], value_lens[k]);
+                        ++st.translated_lines;
+                        if (k + 1 < tail_count) {
+                            // Keep the original line ending only at a sentence
+                            // boundary; drop mid-sentence hard wraps.
+                            if (ends_sentence(value_ptrs[k], value_lens[k])) {
+                                w.append(source + term_starts[k], term_lens[k]);
+                            }
+                        } else {
+                            // Terminator of the last original text line.
+                            w.append(source + term_starts[k], term_lens[k]);
+                        }
+                    }
+                    if (w.overflow) {
+                        free(buf);
+                        return false;
+                    }
+                    pos = cursor;
+                    mode = Mode::kMarker;
+                    remaining = 0;
+                    merged_block = true;
+                }
+            }
+            if (merged_block) continue;
+
             mode = Mode::kNone;
             remaining = 0;
             if (span_eq(command, "TALK")) {
