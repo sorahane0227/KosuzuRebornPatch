@@ -112,6 +112,7 @@ class Stage3CliTests(unittest.TestCase):
         self.assertEqual(r["manifest"]["min_sdk"], 23)
         self.assertEqual(r["manifest"]["target_sdk"], 31)
         self.assertTrue(r["manifest"]["extract_native_libs"])
+        self.assertEqual(r["manifest"]["app_label"], "Fixture App")
         self.assertEqual(r["abi"], ["arm64-v8a"])
         self.assertEqual(r["native_libs"]["lib/arm64-v8a/libil2cpp.so"]["build_id"],
                          self.fs.libil2cpp_build_id.hex())
@@ -286,6 +287,7 @@ class Stage3CliTests(unittest.TestCase):
         self.assertEqual(r["output_size"], out.stat().st_size)
         self.assertEqual(len(r["key_id"]), 64)
         self.assertTrue(r["verification"]["valid"])
+        self.assertEqual(r["verification"]["app_label"], "东方弹幕神乐 Reborn")
         self.assertEqual(r["verification"]["signatures"], {"v1": True, "v2": True, "v3": True})
         self.assertEqual(r["verification"]["files_verified"], 5)
         self.assertEqual(r["verification"]["translation"]["entry_count"], 3)
@@ -297,6 +299,7 @@ class Stage3CliTests(unittest.TestCase):
         # Standalone verify + external bundle verification.
         v1 = self.cli("verify", str(out))["result"]
         self.assertTrue(v1["valid"])
+        self.assertEqual(v1["app_label"], "东方弹幕神乐 Reborn")
         self.assertEqual(v1["signatures"], {"v1": True, "v2": True, "v3": True})
         self.assertEqual(v1["bundle"]["bundle_id"], "fixture-bundle")
         v2 = self.cli("verify", str(out), "--bundle", str(bundle))["result"]
@@ -341,6 +344,7 @@ class Stage3CliTests(unittest.TestCase):
             self.assertGreaterEqual(len(names), len(orig_names))
 
         inspect = self.cli("inspect", str(out), "--adapter", str(self.fs.adapter_path))["result"]
+        self.assertEqual(inspect["manifest"]["app_label"], "东方弹幕神乐 Reborn")
         markers = inspect["patched_markers"]
         self.assertTrue(markers["bundle_manifest"])
         self.assertTrue(markers["adapter_asset"])

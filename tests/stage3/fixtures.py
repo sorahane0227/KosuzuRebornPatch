@@ -294,6 +294,7 @@ def build_axml(
     min_sdk: int = 23,
     target_sdk: int = 31,
     extract_native_libs: bool = True,
+    app_label: str = "Fixture App",
 ) -> bytes:
     pool = _StringPool()
 
@@ -351,12 +352,10 @@ def build_axml(
             ],
         )
     )
-    elements.extend(
-        start_element(
-            "application",
-            [("extractNativeLibs", T_BOOL, 0xFFFFFFFF if extract_native_libs else 0)],
-        )
-    )
+    app_attrs = [("extractNativeLibs", T_BOOL, 0xFFFFFFFF if extract_native_libs else 0)]
+    if app_label:
+        app_attrs.append(("label", T_STRING, pool.add(app_label)))
+    elements.extend(start_element("application", app_attrs))
     pool_chunk = pool.encode()
     total = 8 + len(pool_chunk) + len(elements)
     root = struct.pack("<HHI", 0x0003, 8, total)
@@ -377,6 +376,7 @@ def build_apk(
     min_sdk: int = 23,
     target_sdk: int = 31,
     extract_native_libs: bool = True,
+    app_label: str = "Fixture App",
     libil2cpp: bytes,
     libunity: bytes,
     libmain: bytes,
@@ -390,6 +390,7 @@ def build_apk(
         min_sdk=min_sdk,
         target_sdk=target_sdk,
         extract_native_libs=extract_native_libs,
+        app_label=app_label,
     )
 
     def add(zf: zipfile.ZipFile, name: str, data: bytes, stored: bool = False) -> None:

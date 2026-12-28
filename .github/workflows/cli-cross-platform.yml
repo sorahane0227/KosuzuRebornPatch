@@ -12,7 +12,7 @@ permissions:
 env:
   PYTHONUTF8: "1"
   CARGO_TERM_COLOR: always
-  RELEASE_VERSION: "0.10.0"
+  RELEASE_VERSION: "0.11.0"
 
 jobs:
   cli-build-test:

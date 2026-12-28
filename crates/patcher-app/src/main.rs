@@ -547,18 +547,20 @@ fn print_human(command: &str, result: &Value) {
     match command {
         "patch" => {
             println!(
-                "已生成 patched APK：{}\nSHA-256：{}\n大小：{}\n密钥 ID：{}\n校验通过：true\n提示：请立即离线备份签名密钥（key export --out <文件>）；后续覆盖安装或升级 patched APK 必须使用同一密钥。",
+                "已生成 patched APK：{}\nSHA-256：{}\n应用名称：{}\n大小：{}\n密钥 ID：{}\n校验通过：true\n提示：请立即离线备份签名密钥（key export --out <文件>）；后续覆盖安装或升级 patched APK 必须使用同一密钥。",
                 result["output"].as_str().unwrap_or("?"),
                 result["output_sha256"].as_str().unwrap_or("?"),
+                result["verification"]["app_label"].as_str().unwrap_or("（未设置）"),
                 result["output_size"].as_u64().unwrap_or(0),
                 result["key_id"].as_str().unwrap_or("?"),
             );
         }
         "verify" => {
             println!(
-                "已校验 patched APK：{}\nSHA-256：{}\n补丁包：{} {}\n签名：v1={} v2={} v3={}",
+                "已校验 patched APK：{}\nSHA-256：{}\n应用名称：{}\n补丁包：{} {}\n签名：v1={} v2={} v3={}",
                 result["valid"].as_bool().unwrap_or(false),
                 result["apk_sha256"].as_str().unwrap_or("?"),
+                result["app_label"].as_str().unwrap_or("（未设置）"),
                 result["bundle"]["bundle_id"].as_str().unwrap_or("?"),
                 result["bundle"]["version"].as_str().unwrap_or("?"),
                 result["signatures"]["v1"].as_bool().unwrap_or(false),

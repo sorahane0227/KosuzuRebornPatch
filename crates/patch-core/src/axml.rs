@@ -10,6 +10,7 @@ const TYPE_STRING: u8 = 0x03;
 const TYPE_INT_DEC: u8 = 0x10;
 const TYPE_INT_HEX: u8 = 0x11;
 const TYPE_INT_BOOLEAN: u8 = 0x12;
+const ANDROID_NS: &str = "http://schemas.android.com/apk/res/android";
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ManifestInfo {
@@ -21,6 +22,9 @@ pub struct ManifestInfo {
     pub extract_native_libs: Option<bool>,
     pub debuggable: Option<bool>,
     pub split: Option<String>,
+    /// Literal `android:label` on `<application>`, when present. Resource
+    /// references (the stock APK) are reported as `None`.
+    pub app_label: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -165,6 +169,7 @@ pub fn parse_manifest(data: &[u8]) -> Result<ManifestInfo> {
     let mut extract_native_libs: Option<bool> = None;
     let mut debuggable: Option<bool> = None;
     let mut split: Option<String> = None;
+    let mut app_label: Option<String> = None;
     let mut saw_manifest = false;
     while pos + 8 <= root_size {
         let ctype = read_u16(data, pos)?;
@@ -262,6 +267,9 @@ pub fn parse_manifest(data: &[u8]) -> Result<ManifestInfo> {
                         if let Some(a) = find("debuggable") {
                             debuggable = Some(a.as_bool().ok_or_else(|| PatchError::invalid("invalid debuggable"))?);
                         }
+                        if let Some(a) = find("label") {
+                            app_label = a.as_str().map(|s| s.to_string());
+                        }
                     }
                     _ => {}
                 }
@@ -283,7 +291,217 @@ pub fn parse_manifest(data: &[u8]) -> Result<ManifestInfo> {
         extract_native_libs,
         debuggable,
         split,
+        app_label,
     })
+}
+
+fn intern_string(strings: &mut Vec<String>, value: &str) -> usize {
+    if let Some(pos) = strings.iter().position(|s| s == value) {
+        return pos;
+    }
+    strings.push(value.to_string());
+    strings.len() - 1
+}
+
+fn push_u16(out: &mut Vec<u8>, value: u16) {
+    out.extend_from_slice(&value.to_le_bytes());
+}
+
+fn push_u32(out: &mut Vec<u8>, value: u32) {
+    out.extend_from_slice(&value.to_le_bytes());
+}
+
+fn build_string_pool(strings: &[String]) -> Result<Vec<u8>> {
+    let header_size: usize = 28;
+    let offsets_bytes = strings.len().checked_mul(4).ok_or_else(|| PatchError::invalid("string pool too large"))?;
+    let strings_start = header_size.checked_add(offsets_bytes).ok_or_else(|| PatchError::invalid("string pool too large"))?;
+    let mut offsets: Vec<u32> = Vec::with_capacity(strings.len());
+    let mut str_data: Vec<u8> = Vec::new();
+    for s in strings {
+        let off = u32::try_from(str_data.len()).map_err(|_| PatchError::invalid("string pool too large"))?;
+        offsets.push(off);
+        let units: Vec<u16> = s.encode_utf16().collect();
+        if units.len() > 0x7fff_ffff {
+            return Err(PatchError::invalid("string too long for AXML string pool"));
+        }
+        if units.len() > 0x7fff {
+            push_u16(&mut str_data, 0x8000 | (((units.len() >> 16) & 0x7fff) as u16));
+            push_u16(&mut str_data, (units.len() & 0xffff) as u16);
+        } else {
+            push_u16(&mut str_data, units.len() as u16);
+        }
+        for unit in &units {
+            str_data.extend_from_slice(&unit.to_le_bytes());
+        }
+        push_u16(&mut str_data, 0);
+    }
+    while str_data.len() % 4 != 0 {
+        str_data.push(0);
+    }
+    let total = strings_start.checked_add(str_data.len()).ok_or_else(|| PatchError::invalid("string pool too large"))?;
+    let total_u32 = u32::try_from(total).map_err(|_| PatchError::invalid("string pool too large"))?;
+    let count_u32 = u32::try_from(strings.len()).map_err(|_| PatchError::invalid("string pool too large"))?;
+    let strings_start_u32 = u32::try_from(strings_start).map_err(|_| PatchError::invalid("string pool too large"))?;
+    let mut pool = Vec::with_capacity(total);
+    push_u16(&mut pool, RES_STRING_POOL_TYPE);
+    push_u16(&mut pool, header_size as u16);
+    push_u32(&mut pool, total_u32);
+    push_u32(&mut pool, count_u32);
+    push_u32(&mut pool, 0); // styleCount
+    push_u32(&mut pool, 0); // flags: UTF-16
+    push_u32(&mut pool, strings_start_u32);
+    push_u32(&mut pool, 0); // stylesStart
+    for off in offsets {
+        push_u32(&mut pool, off);
+    }
+    pool.extend_from_slice(&str_data);
+    Ok(pool)
+}
+
+/// Rewrites a binary AndroidManifest.xml so `<application android:label>`
+/// is a literal string (`label`). All other manifest bytes, permissions,
+/// components and resource references are preserved. The existing compiled
+/// attribute keeps its resource-map entry; when a synthetic manifest has no
+/// label attribute, one is appended to the application element.
+pub fn set_application_label(data: &[u8], label: &str) -> Result<Vec<u8>> {
+    if data.len() < 8 {
+        return Err(PatchError::invalid("AndroidManifest.xml too small"));
+    }
+    let root_type = read_u16(data, 0)?;
+    let root_header = read_u16(data, 2)? as usize;
+    let root_size = read_u32(data, 4)? as usize;
+    if root_type != RES_XML_TYPE || root_header != 8 || root_size != data.len() {
+        return Err(PatchError::invalid("not a binary AndroidManifest.xml"));
+    }
+    let mut chunks: Vec<(u16, usize, usize)> = Vec::new();
+    let mut pool_span: Option<(usize, usize, usize)> = None;
+    let mut pos = root_header;
+    while pos < root_size {
+        if pos + 8 > root_size {
+            return Err(PatchError::invalid("truncated XML chunk header"));
+        }
+        let ctype = read_u16(data, pos)?;
+        let chsz = read_u16(data, pos + 2)? as usize;
+        let csize = read_u32(data, pos + 4)? as usize;
+        if chsz < 8 || csize < chsz || pos.checked_add(csize).map(|e| e > root_size).unwrap_or(true) {
+            return Err(PatchError::invalid("malformed XML chunk"));
+        }
+        if ctype == RES_STRING_POOL_TYPE {
+            if pool_span.is_some() {
+                return Err(PatchError::invalid("duplicate string pool"));
+            }
+            pool_span = Some((pos, chsz, csize));
+        }
+        chunks.push((ctype, pos, chsz));
+        pos += csize;
+    }
+    let (pool_pos, pool_hsz, pool_size) = pool_span.ok_or_else(|| PatchError::invalid("XML string pool not found"))?;
+    let mut strings = parse_string_pool(data, pool_pos, pool_hsz, pool_size)?;
+    let mut rendered: Vec<Option<Vec<u8>>> = Vec::with_capacity(chunks.len());
+    let mut saw_application = false;
+    for &(ctype, start, chsz) in &chunks {
+        if ctype == RES_STRING_POOL_TYPE {
+            rendered.push(None);
+            continue;
+        }
+        let csize = read_u32(data, start + 4)? as usize;
+        let mut chunk = data[start..start + csize].to_vec();
+        if ctype == RES_XML_START_ELEMENT_TYPE {
+            if chsz < 16 || chsz + 20 > chunk.len() {
+                return Err(PatchError::invalid("malformed start element chunk"));
+            }
+            let ext = chsz;
+            let tag_idx = read_u32(&chunk, ext + 4)?;
+            let tag = strings.get(tag_idx as usize).ok_or_else(|| PatchError::invalid("string pool index out of bounds"))?.clone();
+            if tag == "application" {
+                if saw_application {
+                    return Err(PatchError::invalid("duplicate application element"));
+                }
+                saw_application = true;
+                let attr_start = read_u16(&chunk, ext + 8)? as usize;
+                let attr_size = read_u16(&chunk, ext + 10)? as usize;
+                let attr_count = read_u16(&chunk, ext + 12)? as usize;
+                let attrs_base = ext.checked_add(attr_start).ok_or_else(|| PatchError::invalid("attribute overflow"))?;
+                if attr_size < 20 {
+                    return Err(PatchError::invalid("invalid attribute size"));
+                }
+                let attrs_end = attr_count.checked_mul(attr_size).and_then(|n| attrs_base.checked_add(n))
+                    .ok_or_else(|| PatchError::invalid("attribute overflow"))?;
+                if attrs_end > chunk.len() {
+                    return Err(PatchError::invalid("attributes exceed element chunk"));
+                }
+                let mut label_attr: Option<usize> = None;
+                for i in 0..attr_count {
+                    let a = attrs_base + i * attr_size;
+                    let name_idx = read_u32(&chunk, a + 4)?;
+                    let name = strings.get(name_idx as usize).ok_or_else(|| PatchError::invalid("string pool index out of bounds"))?;
+                    let short = name.rsplit(':').next().unwrap_or(name);
+                    if short == "label" {
+                        label_attr = Some(a);
+                        break;
+                    }
+                }
+                let label_idx = intern_string(&mut strings, label);
+                if let Some(a) = label_attr {
+                    chunk[a + 8..a + 12].copy_from_slice(&(label_idx as u32).to_le_bytes());
+                    chunk[a + 15] = TYPE_STRING;
+                    chunk[a + 16..a + 20].copy_from_slice(&(label_idx as u32).to_le_bytes());
+                } else {
+                    if attrs_end != chunk.len() {
+                        return Err(PatchError::invalid("application attributes are not at chunk end"));
+                    }
+                    if attr_count >= u16::MAX as usize {
+                        return Err(PatchError::invalid("too many application attributes"));
+                    }
+                    let ns_idx = intern_string(&mut strings, ANDROID_NS);
+                    let name_idx = intern_string(&mut strings, "label");
+                    let mut attr = vec![0u8; attr_size];
+                    attr[0..4].copy_from_slice(&(ns_idx as u32).to_le_bytes());
+                    attr[4..8].copy_from_slice(&(name_idx as u32).to_le_bytes());
+                    attr[8..12].copy_from_slice(&(label_idx as u32).to_le_bytes());
+                    attr[12..14].copy_from_slice(&8u16.to_le_bytes());
+                    attr[15] = TYPE_STRING;
+                    attr[16..20].copy_from_slice(&(label_idx as u32).to_le_bytes());
+                    chunk.extend_from_slice(&attr);
+                    let new_count = (attr_count + 1) as u16;
+                    chunk[ext + 12..ext + 14].copy_from_slice(&new_count.to_le_bytes());
+                    let new_size = u32::try_from(chunk.len()).map_err(|_| PatchError::invalid("element too large"))?;
+                    chunk[4..8].copy_from_slice(&new_size.to_le_bytes());
+                }
+            }
+        }
+        rendered.push(Some(chunk));
+    }
+    if !saw_application {
+        return Err(PatchError::invalid("application element not found"));
+    }
+    let new_pool = build_string_pool(&strings)?;
+    let body_len: usize = rendered.iter().map(|c| c.as_ref().map(|v| v.len()).unwrap_or(new_pool.len())).sum();
+    let total = 8usize.checked_add(body_len).ok_or_else(|| PatchError::invalid("manifest too large"))?;
+    let total_u32 = u32::try_from(total).map_err(|_| PatchError::invalid("manifest too large"))?;
+    let mut out = Vec::with_capacity(total);
+    push_u16(&mut out, RES_XML_TYPE);
+    push_u16(&mut out, 8);
+    push_u32(&mut out, total_u32);
+    let mut pool_used = false;
+    for item in rendered {
+        match item {
+            Some(chunk) => out.extend_from_slice(&chunk),
+            None => {
+                out.extend_from_slice(&new_pool);
+                pool_used = true;
+            }
+        }
+    }
+    if !pool_used || out.len() != total {
+        return Err(PatchError::invalid("manifest rewrite size mismatch"));
+    }
+    // Self-check: the rewritten manifest must parse and expose the literal label.
+    let parsed = parse_manifest(&out)?;
+    if parsed.app_label.as_deref() != Some(label) {
+        return Err(PatchError::invalid("manifest label rewrite did not take effect"));
+    }
+    Ok(out)
 }
 
 const RES_XML_START_NAMESPACE: u16 = 0x0100;

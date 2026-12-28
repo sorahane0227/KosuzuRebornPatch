@@ -17,6 +17,8 @@ use std::collections::{BTreeMap, BTreeSet};
 const ANDROID_MANIFEST_PATH: &str = "AndroidManifest.xml";
 const ABI_LIB_PREFIX: &str = "lib/arm64-v8a/";
 const LIBORIG_PATH: &str = "lib/arm64-v8a/liborig.so";
+/// Launcher / system application name written to the patched APK manifest.
+pub const PATCHED_APP_LABEL: &str = "东方弹幕神乐 Reborn";
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SignaturePresence {
@@ -279,6 +281,7 @@ pub struct VerifyReport {
     pub package: String,
     pub version_code: u64,
     pub version_name: String,
+    pub app_label: Option<String>,
     pub min_sdk: u32,
     pub signatures: signing::SignatureReport,
     pub bundle: bundle::BundleSummary,
@@ -321,6 +324,9 @@ pub fn verify_patched_apk_bytes(bytes: &[u8], bundle: Option<&PatchBundle>) -> R
     }
     if facts.manifest.extract_native_libs != Some(true) {
         return Err(PatchError::integrity("patched APK manifest does not declare extractNativeLibs=true"));
+    }
+    if facts.manifest.app_label.as_deref() != Some(PATCHED_APP_LABEL) {
+        return Err(PatchError::integrity("patched APK application label does not match the expected localized name"));
     }
 
     let embedded_bytes = find_entry(&zip, EMBEDDED_MANIFEST_PATH)
@@ -385,6 +391,7 @@ pub fn verify_patched_apk_bytes(bytes: &[u8], bundle: Option<&PatchBundle>) -> R
         package: facts.manifest.package,
         version_code: facts.manifest.version_code as u64,
         version_name: facts.manifest.version_name,
+        app_label: facts.manifest.app_label,
         min_sdk: facts.manifest.min_sdk,
         signatures,
         bundle: embedded_manifest.summary(),
@@ -437,6 +444,10 @@ pub fn patch_apk_bytes(original: &[u8], bundle: &PatchBundle, key: &KeyMaterial)
         .ok_or_else(|| PatchError::unsupported("input libmain.so could not be decoded"))?;
     let liborig_data = elf::replace_unique_bytes(libmain_data, b"libmain.so\0", b"liborig.so\0")
         .map_err(|e| PatchError::unsupported(format!("cannot prepare liborig.so: {}", e.message)))?;
+    let manifest_data = find_entry(&zip, ANDROID_MANIFEST_PATH)
+        .ok_or_else(|| PatchError::invalid("APK is missing AndroidManifest.xml"))?
+        .read_data()?;
+    let patched_manifest = axml::set_application_label(&manifest_data, PATCHED_APP_LABEL)?;
 
     // Optional localized UI image bundles replace matching APK entries in place
     // or are appended when (as with hako/img.xab) the stock APK lacks them.
@@ -453,7 +464,9 @@ pub fn patch_apk_bytes(original: &[u8], bundle: &PatchBundle, key: &KeyMaterial)
         if signing::is_v1_signature_entry(&raw.name) {
             continue;
         }
-        if raw.name == WRAPPER_APK_PATH {
+        if raw.name == ANDROID_MANIFEST_PATH {
+            content_entries.push(OutEntry::new_deflated(ANDROID_MANIFEST_PATH, &patched_manifest)?);
+        } else if raw.name == WRAPPER_APK_PATH {
             content_entries.push(OutEntry::new_deflated(WRAPPER_APK_PATH, bundle.role(BundleRole::Wrapper))?);
         } else if raw.name == FONT_APK_PATH {
             content_entries.push(OutEntry::new_deflated(FONT_APK_PATH, bundle.role(BundleRole::Font))?);
