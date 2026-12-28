@@ -30,7 +30,7 @@ SECRET_PATTERNS = (
     re.compile(r'"private_key_pem"\s*:'),
 )
 SENSITIVE_NAMES = ("private_key", "private_key_pem", "keystore.json")
-REQUIRED_FILES = ("THIRD_PARTY_NOTICES.md", "licenses/OFL-NotoSansCJKsc.txt",
+REQUIRED_FILES = ("LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/OFL-NotoSansCJKsc.txt",
                   "scripts/release/README-INSTALL.md")
 
 
@@ -82,6 +82,21 @@ def _audit_archive(path: Path) -> dict:
     issues: list[str] = []
     entries = 0
     bundle_manifest = None
+    has_mit_license = False
+    release_archive = path.name.startswith(("patch-bundle-", "KosuzuRebornPatch-"))
+
+    def inspect_member(name: str, data: bytes | None) -> None:
+        nonlocal bundle_manifest, has_mit_license
+        if any(name.lower().endswith(s) for s in FORBIDDEN_ARCHIVE_SUFFIXES):
+            issues.append(f"forbidden archive member: {name}")
+        if data is None:
+            return
+        issues.extend(_scan_text_for_secrets(name, data))
+        if name.rsplit("/", 1)[-1] == "LICENSE" and b"MIT License" in data:
+            has_mit_license = True
+        if name.endswith("/PAYLOAD_MANIFEST.json"):
+            bundle_manifest = json.loads(data.decode("utf-8"))
+
     try:
         if path.suffix == ".zip":
             with zipfile.ZipFile(path) as zf:
@@ -89,27 +104,20 @@ def _audit_archive(path: Path) -> dict:
                     if info.is_dir():
                         continue
                     entries += 1
-                    name = info.filename
-                    if any(name.lower().endswith(s) for s in FORBIDDEN_ARCHIVE_SUFFIXES):
-                        issues.append(f"forbidden archive member: {name}")
-                    if info.file_size <= 4 * 1024 * 1024:
-                        data = zf.read(info)
-                        issues.extend(_scan_text_for_secrets(name, data))
-                        if name.endswith("/PAYLOAD_MANIFEST.json"):
-                            bundle_manifest = json.loads(data.decode("utf-8"))
+                    data = zf.read(info) if info.file_size <= 4 * 1024 * 1024 else None
+                    inspect_member(info.filename, data)
         elif path.name.endswith(".tar.gz") or path.suffix in (".tgz", ".tar"):
             with tarfile.open(path, "r:*") as tf:
                 for member in tf.getmembers():
                     if not member.isfile():
                         continue
                     entries += 1
-                    name = member.name
-                    if any(name.lower().endswith(s) for s in FORBIDDEN_ARCHIVE_SUFFIXES):
-                        issues.append(f"forbidden archive member: {name}")
+                    data = None
                     if member.size <= 4 * 1024 * 1024:
                         fh = tf.extractfile(member)
                         if fh is not None:
-                            issues.extend(_scan_text_for_secrets(name, fh.read()))
+                            data = fh.read()
+                    inspect_member(member.name, data)
         else:
             issues.append("unsupported archive type")
     except (OSError, zipfile.BadZipFile, tarfile.TarError, ValueError) as exc:
@@ -119,6 +127,8 @@ def _audit_archive(path: Path) -> dict:
             issues.append("PAYLOAD_MANIFEST.json does not declare apk_included=false")
     if path.name.startswith("patch-bundle-") and bundle_manifest is None:
         issues.append("patch-bundle archive is missing PAYLOAD_MANIFEST.json")
+    if release_archive and not has_mit_license:
+        issues.append("release archive is missing MIT LICENSE")
     return {"archive": path.name, "entries": entries, "issues": issues}
 
 

@@ -31,6 +31,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_NOTICES = ROOT / "THIRD_PARTY_NOTICES.md"
 DEFAULT_OFL = ROOT / "licenses" / "OFL-NotoSansCJKsc.txt"
 DEFAULT_INSTALL = SCRIPT_DIR / "README-INSTALL.md"
+DEFAULT_LICENSE = ROOT / "LICENSE"
 
 VERSION_RE_BYTES = set("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ._-")
 FIXED_DATETIME = (2026, 1, 1, 0, 0, 0)
@@ -106,10 +107,12 @@ def write_tar_gz(path: Path, root_name: str, files: list[tuple[str, bytes, int]]
     os.replace(tmp, path)
 
 
-def read_release_docs(notices: Path, ofl: Path, install: Path) -> list[tuple[str, bytes, int]]:
+def read_release_docs(notices: Path, ofl: Path, install: Path,
+                      license_file: Path | None = None) -> list[tuple[str, bytes, int]]:
     docs: list[tuple[str, bytes, int]] = []
     for rel, src in (
         ("README-INSTALL.md", install),
+        ("LICENSE", license_file or DEFAULT_LICENSE),
         ("THIRD_PARTY_NOTICES.md", notices),
         ("licenses/OFL-NotoSansCJKsc.txt", ofl),
     ):
@@ -133,7 +136,8 @@ def cmd_cli(args: argparse.Namespace) -> dict[str, Any]:
     files: list[tuple[str, bytes, int]] = [
         (spec["binary"], binary.read_bytes(), spec["mode"]),
     ]
-    files.extend(read_release_docs(Path(args.notices), Path(args.ofl), Path(args.install)))
+    files.extend(read_release_docs(Path(args.notices), Path(args.ofl), Path(args.install),
+                                   Path(args.license)))
     if spec["archive"] == "zip":
         archive = out_dir / f"{root_name}.zip"
         write_zip(archive, root_name, files)
@@ -221,7 +225,8 @@ def cmd_bundle(args: argparse.Namespace) -> dict[str, Any]:
             0o644,
         )
     )
-    files.extend(read_release_docs(Path(args.notices), Path(args.ofl), Path(args.install)))
+    files.extend(read_release_docs(Path(args.notices), Path(args.ofl), Path(args.install),
+                                   Path(args.license)))
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     root_name = f"patch-bundle-{version}"
@@ -265,6 +270,7 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--notices", type=Path, default=DEFAULT_NOTICES)
         p.add_argument("--ofl", type=Path, default=DEFAULT_OFL)
         p.add_argument("--install", type=Path, default=DEFAULT_INSTALL)
+        p.add_argument("--license", type=Path, default=DEFAULT_LICENSE)
 
     cli = sub.add_parser("cli", help="package one platform CLI binary")
     cli.add_argument("--binary", type=Path, required=True)

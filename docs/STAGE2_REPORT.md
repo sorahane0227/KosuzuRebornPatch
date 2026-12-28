@@ -16,7 +16,7 @@ Stage 2 将 Stage 1 的固定 RVA spike 整理为可版本化、fail-safe 的运
 - 运行时在 patch 任何代码前校验 `libil2cpp.so`/`libunity.so` build-id、`il2cpp_string_new_utf16` 导出地址、全部目标 prologue，再加载并完整校验 KZTP 翻译包；任一失败不安装 hook；
 - KZTP v1 翻译引擎实现显示层精确匹配 + message label 模板层双层替换、TMP 富文本标签/占位符校验、受保护原文拦截、零分配 O(1) 查询；
 - 字体管线 `tools/font-baker/bake_font_xab.py` 按 `font_profile.json` 重建 `common.xab`：主 TMP 字体改为 Dynamic Noto Sans CJK SC，图集内联可读并清零（避免旧日文字形像素残留），保留原日文字体 fallback；
-- 合成夹具测试 `74 checks passed`；负向指纹测试正确拒绝安装 hook；Android 14 模拟器与 Android 16 物理真机（PKX110，4 KB 页）均成功加载并显示中文 `版本 2.1.0`；
+- 合成夹具测试 `74 checks passed`；负向指纹测试正确拒绝安装 hook；Android 14 模拟器与 Android 16 物理真机（4 KB 页）均成功加载并显示中文 `版本 2.1.0`；
 - 当前翻译包只有 **10 条验证译文**（display 8 + template 2），不是全量汉化；分类覆盖与全部文案翻译属于 Stage 4。
 
 ## 2. 任务对照
@@ -138,7 +138,7 @@ logcat tag `KosuzuPatch`。`log_init()` 读取系统属性 `debug.kosuzu_patch.l
 
 ### 5.4 Android 16 物理真机
 
-设备：OPPO PKX110，Android 16（SDK 36），arm64-v8a，页面大小 4096 B；APK 版本 2.1.0/2092（Stage 2 包，调试签名）。
+设备：Android 16（SDK 36）物理真机，arm64-v8a，页面大小 4096 B（公开文档不记录具体机型/序列号）；APK 版本 2.1.0/2092（Stage 2 包，调试签名）。
 
 - 启动日志：wrapper begin → original JNI_OnLoad 0x10006 → init 返回 1 → module start → 两库 build-id ok → pack ok → 4 hooks → ACTIVE；从 wrapper begin 到 ACTIVE 共 **约 26 ms**（模块 start 至 ACTIVE 约 19 ms）。`am start -W` 冷启动 Activity 报告 142 ms（仅 Activity 启动，不是 Unity 完整首帧）。
 - 界面：标题画面右上角 `版本 2.1.0` 中文显示；登录账号选择对话框正常（`ログインアカウントの選択` 等尚未翻译，属内容管线），无崩溃/无 TLS 错误。标签/模板日志显示 `apply template: 下一步`、`追踪选择`、`版本 {0}` 与通知译文。

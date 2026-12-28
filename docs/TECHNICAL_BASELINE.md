@@ -92,7 +92,7 @@
 - 离线 `common.xab` 动态中文字体路线定稿：主 TMP 字体 `path_id -7746764781936930980` 设 `m_AtlasPopulationMode=1`、`m_SourceFontFile` 指向替换 OTF 的 legacy Font `8532019825240129219`（Noto Sans CJK SC）、清空 glyph/字符表、`m_FreeGlyphRects=(0,0,4096,4096)`；atlas `-4547251761660863194` 设 `m_IsReadable=True` 并内联 16,777,216 B **清零** Alpha8 像素、清空 `m_StreamData`。结果 `common.xab` 21,996,998 B，字体烘焙脚本与 profile 入库、字体文件不入库。
 - 4 个 hook 运行时守卫：`libil2cpp.so` build-id `023521ffd0783295d8623955988431ac6db03820`、`libunity.so` build-id `a06894828cdbc9ef7d5123e46b12058f1eb5503c`、`il2cpp_string_new_utf16` 导出地址 `base+0x1471D18`、4 个目标 prologue 4 字逐一比对；任一不符不安装 hook。`GetMessageByLabel` 模板替换对原消息做 TMP 标签/复合占位符/printf 占位符绑定校验，失败保留原文。
 - 运行时诊断：属性 `debug.kosuzu_patch.log`（0 off/1 error/2 warn/3 info 默认/4 verbose），logcat tag `KosuzuPatch`。
-- 实测平台：Android 14 arm64 模拟器（swiftshader）、Android 16 物理 PKX110（页面 4096 B）。物理机 wrapper begin→ACTIVE 约 26 ms；启动后 PSS 530,781 KB、RSS 689,600 KB（Android 16；无原版对照基线）。完整数据见 `docs/STAGE2_REPORT.md`。
+- 实测平台：Android 14 arm64 模拟器（swiftshader）、Android 16 物理真机（页面 4096 B）。物理机 wrapper begin→ACTIVE 约 26 ms；启动后 PSS 530,781 KB、RSS 689,600 KB（Android 16；无原版对照基线）。完整数据见 `docs/STAGE2_REPORT.md`。
 - 运行时当前仍以“精确构建指纹 + 缓存 RVA + 锚点/prologue 校验”定位，IL2CPP 反射/元数据符号定位与 `mprotect(RWX)` 的 W^X 加固尚未实现；16 KB 页设备未实测。
 
 ## Stage 4 远程文本普查补充（2026-12-27）

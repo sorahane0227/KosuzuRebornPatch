@@ -9,7 +9,7 @@
 
 用户在本阶段明确的约束（延续此前决定）：
 
-- 2026-12-28 用户 m16668：停止运行模拟器（电脑在用电池，模拟器功耗高）；物理真机 `3B158U003C500000` 已连接但不未经明确同意不得操作。
+- 2026-12-28 用户 m16668：停止运行模拟器（电脑在用电池，模拟器功耗高）；物理真机虽已连接，但未经用户明确同意不得操作（公开文档不记录设备序列号）。
 - 用户 m16861：确认游戏专有名词翻译一致性；将补丁器输出的 App 名称改为“东方弹幕神乐 Reborn”；然后开始 Stage 6。
 - 用户 m16950：“网卡了，继续”。
 - 项目总体约束不变：仅简体中文本地化，不破坏联网/登录/master tar/`CheckSchemaHash`；受保护专有名词保留原文；不随发布包分发 APK；仓库不提交原版 APK、原版字体、解密资源、真实密钥或原始日文全文；仅跨平台 CLI（GUI 已取消）；`_local/` 下内容全部 gitignored。
@@ -34,7 +34,7 @@
 
 新增 `scripts/release/audit_release.py`（纯标准库，报告 schema `kosuzu.release_audit.v1`）：
 
-- 仓库检查：扫描 `git ls-files`，拒绝 `_local/`、`target/` 跟踪路径，拒绝 `.apk/.aab/.jar/.so/.dll/.dylib/.exe/.bin/.xab/.otf/.ttf/.ttc` 等禁止二进制/归档扩展名，检查疑似私钥文件名与私钥文本特征（PEM 私钥头、含私钥字段的 JSON 文本等），检查必需发布文件（`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`、`scripts/release/README-INSTALL.md`）。
+- 仓库检查：扫描 `git ls-files`，拒绝 `_local/`、`target/` 跟踪路径，拒绝 `.apk/.aab/.jar/.so/.dll/.dylib/.exe/.bin/.xab/.otf/.ttf/.ttc` 等禁止二进制/归档扩展名，检查疑似私钥文件名与私钥文本特征（PEM 私钥头、含私钥字段的 JSON 文本等），检查必需发布文件（`LICENSE`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`、`scripts/release/README-INSTALL.md`；`LICENSE` 为 2026-12-29 公开准备时新增并纳入必查）。
 - 归档检查：遍历发布目录中每个归档成员，拒绝任何 `.apk/.xapk/.apks/.aab/.jar`，扫描成员内私钥特征；`patch-bundle-*.zip` 必须包含 `bundle/PAYLOAD_MANIFEST.json` 且 `apk_included` 必须为 `false`；校验 `SHA256SUMS` 行格式、缺失文件、哈希不一致与未列入校验和的文件；归档内部问题会汇总到顶层 `issues` 并使退出码非零。
 - 测试：`tests/release/test_package_release.py` 新增 `ReleaseAuditTests` 3 项，覆盖拦截 APK、拦截私钥材料、校验 `apk_included=false` 与未列入文件；总计 9 项通过。
 
@@ -47,6 +47,7 @@
 
 - `THIRD_PARTY_NOTICES.md` 列出 86 个 Rust 依赖与 Noto Sans CJK SC OFL 1.1 声明；`licenses/OFL-NotoSansCJKsc.txt` 包含 OFL 1.1 全文与版权/保留字体名声明。
 - 发布归档（CLI 三端与补丁载荷）均包含 `README-INSTALL.md`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`；载荷归档另含 `PAYLOAD_MANIFEST.json`。
+- **许可证历史说明**：v0.11.0 发布时项目许可证尚未确定，因此已发布的 v0.11.0 归档**不含 `LICENSE`**。2026-12-29 公开准备已确定 **MIT License** 并加入 `LICENSE`、`Cargo.toml`、第三方声明生成、发布打包与合规审计/测试；历史 v0.11.0 归档与 Release 资产不重写，下一次发布起归档包含 `LICENSE`。
 
 ### 3.3 原生库 16 KB 页对齐（静态检查）
 
@@ -99,7 +100,7 @@
 | `patch-bundle-0.11.0.zip` | 32,096,449 | `03f94d992dae21202caa5ffaf6f7456526fb1c7be7f5f391598e53a3a3f4039a` |
 | `SHA256SUMS` | 416 | `9080164795bd0e247861a12674116d1107bc529e0049089a1b3b77a75484165d` |
 
-- 归档内容：CLI 归档各 4 个成员（二进制、`README-INSTALL.md`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`）；`patch-bundle-0.11.0.zip` 13 个成员（8 个 bundle 文件 + `PAYLOAD_MANIFEST.json` + 3 个文档/许可 + OFL），`PAYLOAD_MANIFEST.json` 的 `apk_included=false`、无任何 APK。
+- 归档内容：CLI 归档各 4 个成员（二进制、`README-INSTALL.md`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`）；`patch-bundle-0.11.0.zip` 13 个成员（8 个 bundle 文件 + `PAYLOAD_MANIFEST.json` + 3 个文档/许可 + OFL），`PAYLOAD_MANIFEST.json` 的 `apk_included=false`、无任何 APK。**（历史记录：v0.11.0 归档不含 `LICENSE`；MIT 许可证与 `LICENSE` 成员在随后公开准备提交中加入，见 §9。）**
 - 最终发布目录运行 `audit_release.py --repo . --dist _local/stage6/dist --out _local/stage6/release_audit.json`：`ok=true`，仓库 126 个跟踪文件 0 问题，4 个归档 0 问题（`KosuzuRebornPatch-0.11.0-linux-x64.tar.gz` 4 项、`KosuzuRebornPatch-0.11.0-macos-universal.zip` 4 项、`KosuzuRebornPatch-0.11.0-windows-x64.zip` 4 项、`patch-bundle-0.11.0.zip` 13 项），`SHA256SUMS` 全部匹配。（首次把报告提交后重跑时，报告里对审计规则的说明文字触发了私钥文本特征误报，已改写该句并复核通过。）
 - 解包冒烟：解压 macOS CLI 归档执行 `kosuzu-reborn-patch --version` 输出 `kosuzu-reborn-patch 0.11.0`；解压载荷归档执行 `bundle verify` 输出 `valid=true`、bundle `0.11.0`、8 个文件、`entry_count=90660`、`display_count=72524`、`template_count=18136`、`protected_count=1040`、`crc32=2898047230`、`source_set_id=2951952190501079516`；`PAYLOAD_MANIFEST.json` 的 `apk_included=false`。
 - 可复现性说明沿用 Stage 5 结论：Linux/macOS 归档可复现；Windows 可执行文件不逐字节可复现（链接器时间戳等），以最终 `SHA256SUMS` 为准。
@@ -141,7 +142,7 @@
 | 完整网络回归（登录、公告、master 下载/更新、`CheckSchemaHash`、账号引继、商店/退款入口） | 待验收；本轮未改联网/签名校验逻辑；此前 v10 在 Android 14 模拟器已通过联网与覆盖安装（保留 UID 10196 / 约 3.0G 数据），但 v0.11.0（仅应用名改写）尚未实机联网复测 |
 | 性能回归（帧率、启动、内存/显存、首字显示、无逐帧开销） | 待验收；本轮未改运行时模块（模块哈希与 v10 相同） |
 | 16 KB 页真机运行 | 静态 ELF 对齐已确认（`Align 0x4000`），真机运行待测 |
-| 物理 OPPO PKX110（Android 16）安装/联调 | 未操作；需用户明确同意并先备份/迁移签名密钥 |
+| 物理 Android 16 真机（4 KB 页）安装/联调 | 未操作；需用户明确同意并先备份/迁移签名密钥 |
 | 逐界面全量截图复核、长时字体 atlas 压力测试 | 待用户确认后进行 |
 | W^X 收紧 | **未完成/已知残余**：原生 hook 当前对代码页执行 `mprotect(RWX)` 写入并保持 RWX（Android 14 SELinux 拒绝写后恢复 RX 的 execmod 路径）；不影响功能与联网，但属于后续可加固项 |
 | 反射符号定位 | **未实现**：当前适配器仍使用精确 build-id/anchor/prologue + 缓存 RVA 的严格版本锁定；未匹配版本拒绝输出 |
@@ -172,3 +173,16 @@
 - 仓库历史记录与文档中出现的 `_local/...` 路径仅为本地工作目录说明，仓库中不存在这些文件。
 - 本轮没有修改翻译或原生模块；v8–v10 的既定边界不变：仅用户指定图片烘焙文字已本地化，其他图片字、服务器动态公告、WebView 页面不在范围。
 - 设备实测项完成前，不应把 Stage 6 标记为“全矩阵验收通过”；首个 GitHub Release 是“主机侧验证完成、设备实测待验收”的公开版本。
+
+## 9. 公开仓库准备（2026-12-29）
+
+- **许可证**：项目代码、脚本、文档与翻译数据采用 **MIT License**，新增根目录 `LICENSE`（Copyright (c) 2026 KosuzuRebornPatch contributors）；`Cargo.toml` 的 license 字段改为 `MIT`；`scripts/release/generate_notices.py` 与 `THIRD_PARTY_NOTICES.md` 说明 MIT + 游戏版权归属；Noto Sans CJK SC 保持 OFL-1.1。
+- **发布管线**：`scripts/release/package_release.py` 的 CLI 与 bundle 归档均加入 `LICENSE`（`--license` 可覆盖来源）；`scripts/release/audit_release.py` 将 `LICENSE` 列入仓库必查文件，并要求以 `KosuzuRebornPatch-` / `patch-bundle-` 开头的发布归档包含含 `MIT License` 文本的 `LICENSE` 成员。`tests/release/test_package_release.py` 同步断言归档含 `LICENSE`、缺失时审计报错（9 项通过）。
+- **说明文档**：
+  - `README.md` 重写为项目简介（已译全部字符串 + 部分预烘焙贴图文字、仍欢迎贡献）、技术实现方案、详细使用教程、版权与许可四部分；明确**项目目前仅支持 Android 平台**、**应作者要求不二次分发任何游戏文件**、**原版→汉化包必须先卸载且卸载前创建/记录引继 ID**、**旧版补丁→新版补丁同密钥无须卸载**；版权归上海アリス幻樂団、Unknown X/AQUASTYLE、DeNA、xeen，项目与其无关联。
+  - `scripts/release/README-INSTALL.md` 同步平台说明、再分发边界、引继 ID 提醒、LICENSE 与 MIT 许可说明。
+  - 新增 `CONTRIBUTING.md`（翻译贡献与代码贡献详细指南、术语/格式规则、测试命令、Issue/PR 模板、隐私边界）与 `AGENTS.md`（AI/自动化贡献者强制规则）；`CLAUDE.md` 精简为快速入口并指向 `AGENTS.md`。
+  - 更新 `docs/DEVELOPMENT_PLAN.md`（0.16，MIT、公开准备、Android-only 与未完成项）、`docs/STAGE3_REPORT.md` 许可项、`docs/STAGE5_REPORT.md` 归档许可说明、`docs/TRANSLATION_WORKFLOW.md` 顶部状态与 ruby 规则。
+- **脱敏**：移除公开文档中的开发者本机绝对路径、物理真机序列号与具体机型（`docs/DEV_WORKFLOW.md`、`docs/STAGE6_REPORT.md`、`docs/STAGE4_PRODUCTION_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/TECHNICAL_BASELINE.md`）；测试用模拟器串口 `emulator-5554` 与历史 UID 仅作为测试环境标识保留。
+- **历史归档说明**：已发布的 v0.11.0 Release 资产与归档生成于许可证确定前，**不含 `LICENSE`**，不重写历史资产；下一次发布起归档包含 `LICENSE`。
+- **验证**：`python3 -I tests/release/test_package_release.py` 9 项通过；`python3 -I scripts/release/audit_release.py` 仓库审计 0 问题；`python3 -I tests/translation-prod/test_translation_prod.py` 35 项、`tests/story-prod` 16 项、`tests/census` 9 项通过；未运行模拟器或操作物理真机。

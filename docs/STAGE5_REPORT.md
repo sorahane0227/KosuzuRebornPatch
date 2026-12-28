@@ -16,7 +16,7 @@
 | 字体许可 | `licenses/OFL-NotoSansCJKsc.txt` | OFL 1.1 全文与版权/保留字体名声明 |
 | 安装说明 | `scripts/release/README-INSTALL.md` | 中文安装、命令用法、密钥备份、退出码、Windows SmartScreen / macOS quarantine / Linux musl 说明 |
 | 发布打包脚本 | `scripts/release/package_release.py` | 纯标准库、确定性归档（固定 2026-01-01 时间戳/uid/gid 0/排序/原子 `.part`）；`cli`、`bundle`、`sums` 三个子命令；`SHA256SUMS` 强制 LF |
-| 发布包内容 | `scripts/release/package_release.py` 生成的归档 | 每个 CLI 归档根目录包含可执行文件、`README-INSTALL.md`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`；载荷归档包含 `PAYLOAD_MANIFEST.json`、`bundle/…`、说明与许可证，校验并拒绝任何 `.apk` |
+| 发布包内容 | `scripts/release/package_release.py` 生成的归档 | 每个 CLI 归档根目录包含可执行文件、`README-INSTALL.md`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`；载荷归档包含 `PAYLOAD_MANIFEST.json`、`bundle/…`、说明与许可证，校验并拒绝任何 `.apk`。**历史说明：v0.10.0 归档形成于许可证确定前，未含 `LICENSE`；2026-12-29 公开准备已新增 MIT `LICENSE` 成员与审计要求，下次发布生效。** |
 | 自动化 CI | `.github/workflows/cli-cross-platform.yml` | 触发：push `main`、pull_request、workflow_dispatch；权限仅 `contents: read`；`PYTHONUTF8=1`、`RELEASE_VERSION=0.10.0` |
 
 ### 1.1 发布归档命名

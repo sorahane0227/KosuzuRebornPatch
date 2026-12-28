@@ -24,8 +24,8 @@ def generate_notices(snapshot_path: Path = SNAPSHOT) -> str:
     lines: list[str] = [
         "# Third-Party Notices",
         "",
-        "KosuzuRebornPatch（`kosuzu-reborn-patch` 补丁器本体）源代码许可证尚未确定（`LicenseRef-KosuzuRebornPatch-Undecided`）。",
-        "本文件列出发行二进制中使用的第三方 Rust crate 与内嵌字体声明；各第三方组件仍适用其自身许可证。",
+        "KosuzuRebornPatch（含 `kosuzu-reborn-patch` 补丁器、原生补丁模块、翻译数据与构建脚本）源代码采用 MIT License，全文见仓库根目录 `LICENSE`。",
+        "本文件列出发行二进制中使用的第三方 Rust crate 与内嵌字体声明；各第三方组件仍适用其自身许可证，游戏原作及其素材版权归各自权利人所有（详见 `README.md` 版权说明）。",
         "",
         "## Rust crates",
         "",

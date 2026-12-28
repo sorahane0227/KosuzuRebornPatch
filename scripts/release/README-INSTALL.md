@@ -2,12 +2,23 @@
 
 本工具用于为 Android 游戏《弹幕神乐 Reborn》（包名 `com.dena.a12026801`，版本 2.1.0 / versionCode 2092，arm64-v8a）的**原版 APK**离线生成简体中文版 patched APK。补丁器只做本地重打包与重新签名，不修改联网协议、登录流程、master tar、缓存或完整性校验逻辑；**发布包不包含游戏 APK**。
 
+> **平台说明：本项目目前仅支持 Android 平台**（游戏仅提供 arm64-v8a APK；补丁器可在 Windows / macOS / Linux 电脑上运行）。不支持 iOS 或其他游戏版本。
+
+## 应作者要求与再分发边界
+
+- **本项目的开发者和发布者不会二次分发任何游戏文件**（包括原版 APK、patched APK、原版字体、解包资源或解密数据）。请自行从官方渠道合法取得原版 APK，并在自己的电脑上离线打补丁。
+- 请勿上传、分享或公开传播 patched APK；如需帮助他人，请只分享本项目的补丁器、补丁载荷与校验和，由对方自行处理其合法持有的原版 APK。
+- 本项目与游戏原作公司、发行方及《ダンカグ Reborn》项目无任何关联；游戏及相关素材版权归其权利人所有（详见仓库 `README.md` 的版权说明）。
+
 ## 发布包内容
 
 - `kosuzu-reborn-patch`（Windows 为 `kosuzu-reborn-patch.exe`）：单文件 CLI 补丁器
 - `README-INSTALL.md`：本说明
+- `LICENSE`：本项目 MIT License
 - `THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`：第三方与字体声明
 - 补丁载荷另见 `patch-bundle-<版本>.zip`（包含版本适配器、原生补丁模块、翻译载荷、本地化字体与界面图标 bundle；不含 APK）
+
+> 历史说明：已发布的 v0.11.0 归档形成于许可证确定之前，不含 `LICENSE`；下一次发布起的归档包含 `LICENSE`。
 
 ## 使用步骤
 
@@ -51,8 +62,8 @@
    adb install -r patched.apk
    ```
 
-   - 后续升级 patched 版本时，请使用**同一签名密钥**生成新的 patched APK 再 `install -r`，以保留应用数据。
-   - 从官方原版切换到 patched 版时签名不同，通常需要先卸载原版（可能清除本地数据）；部分账号登录依赖 Android Keystore，卸载后可能需要重新登录或引继账号。请先自行确认账号与备份。
+   - **旧版补丁 → 新版补丁**：使用**同一签名密钥**生成新的 patched APK 后直接执行 `adb install -r patched.apk` 覆盖安装即可，**无须卸载**，应用数据与登录状态会保留。
+   - **原版 → 汉化包（首次切换）**：官方原版与 patched 版签名不同，**必须卸载原版后再安装 patched APK**。**卸载前请务必先创建/确认游戏账号的引继 ID 并妥善记录**（同时确认已绑定账号、按需备份本地数据）；卸载会清除应用数据，且部分登录密钥存于 Android Keystore，卸载后可能无法自动恢复登录，需要重新登录或使用引继 ID 引继账号。未创建引继 ID 就卸载可能导致账号与本地进度无法找回。
    - 模拟器调试可用 `adb -s <设备序列号>`；不要误操作其他设备。
 
 ## 密钥备份（重要）
@@ -97,10 +108,10 @@ kosuzu-reborn-patch export-logs --out diagnostics.json --input <原版APK> --bun
 
 ## 安装、升级与回退
 
-- **升级 patched 版本**：使用同一份本机签名密钥（可用 `key show` 查看 key ID）生成新的 patched APK，然后执行 `adb install -r patched.apk`。本补丁器对同一游戏版本输出的 versionCode 均为 2092，Android 允许同 versionCode 覆盖安装；请勿在覆盖安装前卸载，否则会删除应用数据与 Android Keystore 中的 SDK 登录密钥。
-- **原版 → patched**：官方原版与 patched 版签名不同，不能直接覆盖。请先绑定/记下游戏账号并自行备份需要的本地数据；卸载原版会清空 `/data/data/<包名>`、外部数据目录及与 UID 绑定的 Keystore 别名，卸载后可能要重新游客注册或引继账号。再安装 patched APK。
-- **patched → 原版（回退）**：同样因为签名不同，需先卸载 patched 版再安装原版 APK，会清空本地数据并可能要求重新登录；原版 APK 需由你自行合法持有。回退后请重新验证登录、公告与下载。
-- **备份提醒**：本工具不备份账号或应用数据。模拟器/调试设备可自行在稳定界面备份数据与 Keystore；普通用户请优先依赖官方账号绑定/引继。
+- **旧版补丁 → 新版补丁（覆盖升级）**：使用同一份本机签名密钥（可用 `key show` 查看 key ID）生成新的 patched APK，然后执行 `adb install -r patched.apk`。**无须卸载**（卸载会丢失数据）；本补丁器对同一游戏版本输出的 versionCode 均为 2092，Android 允许同 versionCode 覆盖安装；请勿在覆盖安装前卸载，否则会删除应用数据与 Android Keystore 中的 SDK 登录密钥。
+- **原版 → 汉化包（首次切换，必须卸载原版）**：官方原版与 patched 版签名不同，不能直接覆盖安装，**必须先卸载原版，再安装 patched APK**。**卸载前请先在游戏内创建并记录引继 ID**（`引继 ID` / 继承 ID；请同时确认账号绑定状态并按需备份本地数据）。卸载原版会清空 `/data/data/<包名>`、外部数据目录及与 UID 绑定的 Keystore 别名；若未提前创建引继 ID，卸载后可能无法找回原账号与本地进度，只能重新游客注册或引继已记录的账号。
+- **patched → 原版（回退）**：同样因为签名不同，需先卸载 patched 版再安装原版 APK，会清空本地数据并可能要求重新登录；原版 APK 需由你自行合法持有。回退前同样请先确认已记录引继 ID；回退后请重新验证登录、公告与下载。
+- **备份提醒**：本工具不备份账号或应用数据。普通用户请务必在卸载前完成官方账号绑定并创建/记录引继 ID；模拟器/调试设备可自行在稳定界面备份数据与 Keystore。
 
 ## 常见问题（FAQ）
 
@@ -110,7 +121,7 @@ kosuzu-reborn-patch export-logs --out diagnostics.json --input <原版APK> --bun
 - **补丁器提示“不支持的目标”或完整性失败？** 请核对原版 APK 的 SHA-256 是否为受支持的 2.1.0/2092 arm64-v8a 版本；不要修改补丁包内任何文件。校验失败时工具会拒绝输出，不会生成半成品。
 - **如何使用私有输出目录 / 防止覆盖？** 用 `--output` 指定输出路径；已存在时须显式加 `--force`，输入与输出不能是同一文件。
 - **游戏无法联网或登录失败？** 本工具不修改联网协议、TLS 校验、登录鉴权、master tar、缓存或 `CheckSchemaHash`。请先确认原版/网络环境正常（网络可达、系统时间/证书正确、无代理或 VPN 干扰），再查看 `adb logcat -s KosuzuPatch` 与 `export-logs` 输出定位；不要通过关闭 TLS 校验排查。
-- **补丁器生成的 APK 可以分享吗？** 不建议且发布包不包含 APK；请只分发补丁器、补丁载荷与校验和，由每位用户对自行合法持有的原版 APK 在本地打补丁。分发 patched APK 可能违反游戏条款。
+- **补丁器生成的 APK 可以分享吗？** 不可以。**应作者要求，本项目不会二次分发任何游戏文件**；请只分发补丁器、补丁载荷与校验和，由每位用户对自行合法持有的原版 APK 在本地打补丁。分发 patched APK 可能违反游戏条款。
 - **为什么补丁包不含原版 APK/字体？** 为遵守版权与再分发边界，载荷只包含自写代码、译文、OFL 字体及修改后的界面图标 bundle；原版 APK 与原版字体不入库、不随发布包分发。
 
 ## 故障排查
@@ -125,7 +136,7 @@ kosuzu-reborn-patch export-logs --out diagnostics.json --input <原版APK> --bun
 
 - **patched APK 签名**：CLI 在本机生成/保存 ECDSA P-256 密钥，对所有注入后的 APK 做 v1（JAR）/v2/v3 签名；同一密钥与同一输入生成结果确定。密钥文件权限在 Unix 为 `0600`，请离线备份并勿提交或上传；丢失密钥后无法为已安装 patched APK 生成可覆盖升级的新包。
 - **发布归档本身**：当前发布的三端 CLI 二进制与载荷归档未做 Windows Authenticode 或 Apple 公证/开发者签名；请以随附 `SHA256SUMS` 校验完整性，SmartScreen/Gatekeeper 提示处理见“平台说明”。
-- **许可**：CLI 源码许可待项目作者决定；中文字体为 Noto Sans CJK SC（OFL 1.1），声明见 `THIRD_PARTY_NOTICES.md` 与 `licenses/OFL-NotoSansCJKsc.txt`。
+- **许可**：本项目源代码（含 CLI、原生模块、脚本与翻译数据）采用 MIT License，全文见归档内 `LICENSE`；中文字体为 Noto Sans CJK SC（OFL 1.1），第三方组件声明见 `THIRD_PARTY_NOTICES.md` 与 `licenses/OFL-NotoSansCJKsc.txt`。游戏原作及相关素材不适用本项目许可证，版权归各自权利人所有。
 
 ## 开发者构建（摘要）
 
@@ -135,6 +146,6 @@ kosuzu-reborn-patch export-logs --out diagnostics.json --input <原版APK> --bun
 
 ## 已知边界
 
-- 仅支持 `com.dena.a12026801` 2.1.0/2092 arm64-v8a 原版 APK；其他版本需要重新生成适配器并验证。
+- **本项目目前仅支持 Android 平台**，且仅支持 `com.dena.a12026801` 2.1.0/2092 arm64-v8a 原版 APK；其他版本或其他平台需要另行适配。
 - 文本翻译经运行时 hook 生效；少量未纳入范围的图片烘焙文字、服务器动态公告、WebView 页面可能仍为原文。
 - 使用本工具即表示你已合法持有游戏 APK，并自行承担修改、重签与安装风险；请遵守当地法律与游戏服务条款。

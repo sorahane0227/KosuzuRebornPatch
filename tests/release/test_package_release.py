@@ -62,6 +62,8 @@ class PackageReleaseTests(unittest.TestCase):
             names = set(zf.namelist())
             self.assertIn("KosuzuRebornPatch-0.1.0-macos-universal/kosuzu-reborn-patch", names)
             self.assertIn("KosuzuRebornPatch-0.1.0-macos-universal/README-INSTALL.md", names)
+            self.assertIn("KosuzuRebornPatch-0.1.0-macos-universal/LICENSE", names)
+            self.assertIn("MIT License", zf.read("KosuzuRebornPatch-0.1.0-macos-universal/LICENSE").decode("utf-8"))
             self.assertIn("KosuzuRebornPatch-0.1.0-macos-universal/THIRD_PARTY_NOTICES.md", names)
             self.assertIn("KosuzuRebornPatch-0.1.0-macos-universal/licenses/OFL-NotoSansCJKsc.txt", names)
             info = zf.getinfo("KosuzuRebornPatch-0.1.0-macos-universal/kosuzu-reborn-patch")
@@ -113,6 +115,8 @@ class PackageReleaseTests(unittest.TestCase):
             self.assertIn("patch-bundle-0.10.0/bundle/manifest.json", names)
             self.assertIn("patch-bundle-0.10.0/bundle/assets/kosuzu_zh_hans.bin", names)
             self.assertIn("patch-bundle-0.10.0/PAYLOAD_MANIFEST.json", names)
+            self.assertIn("patch-bundle-0.10.0/LICENSE", names)
+            self.assertIn("MIT License", zf.read("patch-bundle-0.10.0/LICENSE").decode("utf-8"))
             self.assertFalse(any(n.lower().endswith(".apk") for n in names))
             pm = json.loads(zf.read("patch-bundle-0.10.0/PAYLOAD_MANIFEST.json"))
             self.assertEqual(pm["schema"], "kosuzu.payload_manifest.v1")
@@ -183,6 +187,12 @@ class ReleaseAuditTests(unittest.TestCase):
         clean = root / "clean.zip"
         self.make_zip(clean, {"pkg/README.md": b"ok"})
         self.assertEqual(audit._audit_archive(clean)["issues"], [])
+        release = root / "KosuzuRebornPatch-0.11.0-linux-x64.zip"
+        self.make_zip(release, {"pkg/README.md": b"ok"})
+        self.assertTrue(any("LICENSE" in i for i in audit._audit_archive(release)["issues"]))
+        licensed = root / "patch-bundle-0.11.0.zip"
+        self.make_zip(licensed, {"pkg/LICENSE": b"MIT License\n", "pkg/PAYLOAD_MANIFEST.json": b'{"apk_included": false}'})
+        self.assertEqual(audit._audit_archive(licensed)["issues"], [])
         apk = root / "apk.zip"
         self.make_zip(apk, {"pkg/base.apk": b"PK"})
         self.assertTrue(any("base.apk" in i for i in audit._audit_archive(apk)["issues"]))
@@ -200,7 +210,8 @@ class ReleaseAuditTests(unittest.TestCase):
         (dist / "SHA256SUMS").write_text(
             f"{sha(bundle.read_bytes())}  {bundle.name}\n", encoding="utf-8")
         self.assertTrue(any("apk_included" in i for i in audit.audit_dist(dist)["issues"]))
-        self.make_zip(bundle, {"bundle/PAYLOAD_MANIFEST.json": b'{"apk_included": false}'})
+        self.make_zip(bundle, {"bundle/PAYLOAD_MANIFEST.json": b'{"apk_included": false}',
+                               "bundle/LICENSE": b"MIT License\n"})
         (dist / "SHA256SUMS").write_text(
             f"{sha(bundle.read_bytes())}  {bundle.name}\n", encoding="utf-8")
         self.assertEqual(audit.audit_dist(dist)["issues"], [])

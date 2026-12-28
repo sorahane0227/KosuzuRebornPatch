@@ -127,7 +127,7 @@ kosuzu-reborn-patch [--json] export-logs --out <json> [...]
 4. **设备覆盖**：Stage 3 真实产物只在 Android 14 模拟器（4 KB 页）验证；Android 16 物理机此前验证的是 Stage 2 同源原生模块与旧测试打包脚本，16 KB 页设备未测试。
 5. **翻译内容**：仅 10 条验证译文；全类别 UI/公告/错误/剧情/动态内容翻译与富文本/占位符回归属于 Stage 4。当前大量界面仍显示原文属预期。
 6. **网络完整回归**：Stage 3 已验证启动/标题/服务器内容获取/下载确认；全新 185 MB 或 695.61 MB 完整下载、登录/引继/退款/公告全流程仍待后续专项测试。
-7. **许可**：代码许可证未定；Noto Sans CJK SC 为 OFL；发布前补第三方声明。
+7. **许可**：代码许可证已于 2026-12-29 确定为 **MIT License**（根目录 `LICENSE`）；Noto Sans CJK SC 为 OFL-1.1，第三方声明见 `THIRD_PARTY_NOTICES.md`。
 
 ## 6. 下一步
 

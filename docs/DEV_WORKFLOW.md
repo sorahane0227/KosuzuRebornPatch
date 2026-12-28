@@ -5,7 +5,7 @@
 ## 环境前提
 
 - AVD：`kosuzu_api34`（Pixel 6，Android 14 arm64-v8a，Google APIs userdebug），支持 `adb root`。
-- 模拟器串口：`emulator-5554`。**机器上还连着物理手机，所有 adb 命令必须带 `ANDROID_SERIAL=emulator-5554`（脚本已默认设置）；绝不要裸用 `adb`。**
+- 模拟器串口：`emulator-5554`。**若宿主机同时连接其他 Android 设备，所有 adb 命令必须带 `ANDROID_SERIAL=emulator-5554`（脚本已默认设置）；绝不要裸用 `adb`，以免误操作其他设备。**
 - 开发测试期间关闭宿主机 VPN/代理：游戏服务面向中国大陆网络，VPN 开着时模拟器会 DNS 超时或 TLS 失败；需要向 GitHub 推送时再由用户开启 VPN。
 - 游戏服务端地址、账号与抓取到的数据均属于用户个人数据。`_local/dev_backups/` 下的备份（tar、`.keystore.sqlite`、`.uid`）在 `.gitignore` 中，**禁止提交、上传或发给他人**。
 
@@ -53,7 +53,7 @@
 ### 推荐流程
 
 ```bash
-cd /Users/hakujinsorahane/DevelopmentStuff/KosuzuRebornPatch
+cd <仓库目录>
 export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"
 export ANDROID_SERIAL=emulator-5554
 
