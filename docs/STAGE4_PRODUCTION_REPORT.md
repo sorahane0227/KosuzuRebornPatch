@@ -196,3 +196,15 @@
 
 - 无占位符纯代码拼接的运行时字面量（例如队伍名中的片假名名词加数字 1..4、带点省略号变体等）仍未覆盖；`GetMessageByLabel` 全量模板已覆盖走 label 的动态文本。
 - 160 条 `protected_substring_changed` 与 13 条 `kana_remaining` 复核结论同 v1（受保护歌名/版权/角度标签 token/短词巧合）；新增中文译文里“俱乐部”替换后无残留“社团”误用（仅 Circle 精确源 1 条为“社团”）。
+
+
+## 11. 2026-12-28 v3 术语修订：Heroine 由“女主角”改译为“少女”
+
+用户指出“女主角”译法不自然，确认其原文为片假名 Heroine，并选定统一改译为“少女”（如少女养成、少女碎片、少女列表、少女升华）。
+
+- 规则：`payload/translations/term_replacements_zh_Hans.json` 新增 `heroine_term_to_shaonu`（`女主角`→`少女`，display/template 两层）；**仅对 v2 payload 应用本次新增规则**（避免重放既有的 Club/Circle 非幂等规则），并使用 `_local/stage4/prod_v2/inventory.json`（含全量 label 源映射）。替换报告 `_local/stage4/prod_v3/replace_report.json`：33,953 条扫描，487 条变更（display 215、template 272）、567 处（display 255、template 312），变更后残留“女主角”为 0，且每条均经 `validate_display_pair` + `validate_extra_tokens` + template 语法校验。
+- 样式文档 `docs/TRANSLATION_STYLE_GUIDE.md` 同步改为“少女：可培养的东方角色（Heroine，源词 `ヒロイン`）；少女碎片、少女养成”；相关条目“少女升华分解”“召唤少女”已同步。`docs/TRANSLATION_WORKFLOW.md` 补充规则非幂等提示。
+- 当前载荷 `payload/translations/zh_Hans.json`：33,953 条（15,831 display + 18,122 template），6,916,810 B，SHA-256 `c07283e63d97b44945df18e2e4ac0c46a0938e49fffb975fc8b0d6998c7030a2`；字形审计（Noto Sans CJK SC Regular）：33,953 条 / 597,303 去重码点 / 缺字 0（`_local/stage4/prod_v3/glyph_audit.json`）。
+- KZTP v1 `_local/stage4/prod_v3/payload/kosuzu_zh_hans.bin`：3,981,688 B，SHA-256 `41f5935b4f26a5f0767730fc1a27933089d62e1d0616dd94716978793ff6063a`，source_set_id `1260360269448448028`，CRC32 `2154911610`，display 15,831 / template 18,122 / protected 1,040。
+- Bundle `_local/stage4/prod_v3/bundle`：id `dankagu-zh-hans-2092`，version `0.3.0`，`bundle create`/`bundle verify` 通过；本地补丁 APK `_local/stage4/prod_v3/patched_stage4_v3.apk`：113,067,904 B，SHA-256 `9b06649f05ddd740099ab33e22eefb45b9707c381becf8787509b3f0e29c6cfd`，CLI `verify`：`valid=true`、5 files、v1/v2/v3 签名 true；使用同一本机密钥（key_id `168b87d6…`）。
+- Android 14 模拟器 `emulator-5554`：`adb install -r` 成功（10:39:01），UID 仍为 **10196**，`/data/media/0/Android/data/com.dena.a12026801` 约 1.1G 数据保留；启动日志 `pack ok: entries=33953 display=15831 template=18122 protected=1040 source_set=1260360269448448028`、4 hooks installed、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=4 translation=enabled`；完整 logcat 扫描无 `Curl error`/`UNITYTLS`/`FATAL EXCEPTION`/`SIGSEGV`/`10017`；日志显示“少女碎片”等新译名已应用，启动后进入个人资料页/首页弹窗，界面中文正常（个人资料页显示“个人资料”“称号”“更改”“队伍确认”等；首页“连奏大奖赛指南”弹窗中文）。图片内嵌字与尚未实现的剧情脚本对话不在本次修订范围。

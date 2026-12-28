@@ -120,6 +120,8 @@ v2 修订最终产物：`payload/translations/zh_Hans.json` 33,953 条（15,831 
 
 用户反馈术语/连接词问题后，使用 `tools/translation-prod/replace_terms.py` 与规则文件 `payload/translations/term_replacements_zh_Hans.json`（`kosuzu.term_replacement_rules.v1`，按规则顺序 `replace`，可限定层与源串包含/精确匹配）批量修订译文。每次改动都经 `validate_display_pair` + `validate_extra_tokens` 复核，并重新合并、审计字形、重建 KZTP。v2 修订内容：Club（片假名原文）→“俱乐部”、Circle（片假名原文）→“社团”、`女主角培养`→`女主角养成`，以及 6 条道具名统一加“的”。旧工作台结果同步改写后重新合并，`merge_translations.py` 会为既有 display 条目也展开 label 模板。
 
+> 规则按修订顺序叠加在既有 payload 上，可能非幂等（例如 Circle→“社团”与 Club→“俱乐部”不能对已改写后的 payload 重放）。每次只对上一版 payload 应用**本次新增规则**（可生成仅含新增规则的临时 rules 文件，例如 v3 的 `heroine_term_to_shaonu`）；若需全量重建，则从对应基线 payload 依次运行各版规则，并在 `_local/` 留存替换报告。
+
 ## 6. 热更新增量
 
 下次热更新后：

@@ -5,19 +5,28 @@
       "id": "club_katakana_to_julebu",
       "replace": "社团",
       "with": "俱乐部",
-      "layers": ["display", "template"]
+      "layers": [
+        "display",
+        "template"
+      ]
     },
     {
       "id": "circle_to_shetuan",
       "replace": "同好会",
       "with": "社团",
-      "layers": ["display", "template"]
+      "layers": [
+        "display",
+        "template"
+      ]
     },
     {
       "id": "heroine_training_to_yangcheng",
       "replace": "女主角培养",
       "with": "女主角养成",
-      "layers": ["display", "template"]
+      "layers": [
+        "display",
+        "template"
+      ]
     },
     {
       "id": "item_purple_bell_de",
@@ -48,6 +57,15 @@
       "id": "item_elegant_treasure_de",
       "replace": "潇洒开花至宝",
       "with": "潇洒开花的至宝"
+    },
+    {
+      "id": "heroine_term_to_shaonu",
+      "replace": "女主角",
+      "with": "少女",
+      "layers": [
+        "display",
+        "template"
+      ]
     }
   ]
 }
