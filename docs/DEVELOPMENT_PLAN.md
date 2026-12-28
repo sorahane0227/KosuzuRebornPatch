@@ -1,6 +1,6 @@
 # KosuzuRebornPatch 完整开发计划
 
-- 状态：Stage 1 技术 Spike、Stage 2 运行时 MVP、**Stage 3 正式补丁器 CLI/适配工具**、Stage 4 远程文本普查（只读）与 **Stage 4 正式翻译生产（含 v2/v3 修订）**均已完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE3_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`、`docs/STAGE4_PRODUCTION_REPORT.md`）；普查分类与范围已确认（报告 §8）。v3 修订后共 33,953 条译文（15,831 display + 18,122 template；Heroine 术语统一为“少女”），已完成模拟器覆盖安装（保留原账号/数据）与启动/联网初步回归；**剧情脚本对话是独立下载资源，尚未提取/翻译（见报告 §10.6）**。Stage 5 GUI、完整跨平台/加固与发布尚未开始，待用户确认后推进
+- 状态：Stage 1 技术 Spike、Stage 2 运行时 MVP、**Stage 3 正式补丁器 CLI/适配工具**、Stage 4 远程文本普查（只读）与 **Stage 4 正式翻译生产（v1–v3 修订 + v4 全量剧情对话）**均已完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE3_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`、`docs/STAGE4_PRODUCTION_REPORT.md`）；普查分类与范围已确认（报告 §8）。最终 v4 共 **90,630 条**译文（display 72,508 + template 18,122；含剧情脚本 143 批 / 56,677 条），字形审计 1,525,046 个去重码点 / 缺字 0，KZTP 9,973,866 B、bundle v0.4.0 与重签 APK 已在 Android 14 模拟器覆盖安装（保留原 UID 10196 / 约 3.0G 数据）并验证 5 hooks ACTIVE、标题/菜单/主线剧情开场中文与联网正常（报告 §12）。图片内嵌字、服务器动态公告、WebView 不在范围。Stage 5 GUI、完整跨平台/加固与发布尚未开始，待用户确认后推进
 - 版本：0.10（2026-12-28）
 - 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏，v1）
 - 远期扩展：iOS IPA 后端（不属于 v1，见 §12）
@@ -511,11 +511,11 @@ inspect 原版 APK
 
 任务：
 
-1. **先做远程文本普查（决策门）**：**只读普查已完成（2026-12-27）**——`tools/census/master_census.py` + `docs/STAGE4_CENSUS_REPORT.md` 已产出 589 个 raw 表、17,484 条唯一日文值、15,617 条可翻译候选、受保护字段与碰撞统计；原始文本/快照仅存 gitignored `_local/`。用户已确认报告 §8/§9 的分类与范围；已有普查工具可作为后续热更新快照/差异基线。**正式翻译生产（含 v2/v3 修订）已完成（2026-12-27 首轮，2026-12-28 v2/v3）**：83 批 / 15,823 条新增译文全部校验通过；v2 为全部可译 label 生成模板（18,122 条 template，总 33,953 条），修订 Club/Circle 术语、道具名“的”连接与“女主角养成”，v3 将 Heroine 术语统一为“少女”；1,040 条受保护值保留原文，`Music_Part` 审核前缀规则仅运行时按 label 生效，Noto 字形审计缺字 0，当前 v3 载荷 KZTP v1 3,981,688 B、bundle v0.3.0 与本地重签 APK 已生成并安装模拟器验证（原 UID/数据保留，启动/联网初步回归通过），见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§11。未完成：独立下载的剧情脚本对话。
+1. **先做远程文本普查（决策门）**：**只读普查已完成（2026-12-27）**——`tools/census/master_census.py` + `docs/STAGE4_CENSUS_REPORT.md` 已产出 589 个 raw 表、17,484 条唯一日文值、15,617 条可翻译候选、受保护字段与碰撞统计；原始文本/快照仅存 gitignored `_local/`。用户已确认报告 §8/§9 的分类与范围；已有普查工具可作为后续热更新快照/差异基线。**正式翻译生产（v1 首轮、v2/v3 修订、v4 全量剧情）已完成**：master 侧 83 批 / 15,823 条 + v2/v3 模板与术语修订共 33,953 条；v4 新增独立下载剧情脚本 143 批 / 56,677 条并新增第 5 个原生 hook；最终 90,630 条（display 72,508 / template 18,122），1,040 条受保护值保留原文，`Music_Part` 审核前缀规则仅运行时按 label 生效，Noto 字形审计缺字 0，最终 KZTP 9,973,866 B、bundle v0.4.0 与本地重签 APK 已生成并安装模拟器验证（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，标题/菜单/主线剧情中文与联网正常），见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§12。剩余未覆盖：图片内嵌字、服务器动态公告、WebView、少量无占位符运行时字面量。
 2. 建立翻译工作流：**已完成**——`tools/translation-prod/*`（清单/校验/合并/审计/Music_Part/字形）、`docs/TRANSLATION_STYLE_GUIDE.md`、`docs/TRANSLATION_WORKFLOW.md`；工作台、原文缓存与批次结果仅存 `_local/stage4/prod/`。
 3. 覆盖主界面、菜单、抽卡/角色/装备/任务/商店等主要界面、公告、错误提示、账号/引继/退款：**主机侧全量清单与译文已完成**（UI/系统/帮助 2,424、内容元数据 4,859、剧情 6,271、推文 1,960、声优/演员名 89、活动 bot 125、Ruby 95）；设备侧逐界面截图复核待执行。
 4. 处理富文本标签、动态占位符和长度敏感字段；建立禁翻/术语白名单：**已实现**——TMP 标签/数字与命名 `{}`/printf/`@N`/`?N`/`$` 指令/URL 结构校验、1,040 条受保护原文保护、`Music_Part` 39 条审核前缀白名单、三端校验器同步（含 Rust 命名占位符与 `as u8` 截断修复）。
-5. 字体字符集覆盖验证与截图回归；补足生僻字策略：**主机侧字形审计已通过**（v2 33,953 条 / 597,870 去重码点 / 缺字 0）；Android 14 模拟器已完成安装/启动/部分界面截图回归。
+5. 字体字符集覆盖验证与截图回归；补足生僻字策略：**主机侧字形审计已通过**（v4 90,630 条 / 1,525,046 去重码点 / 缺字 0）；Android 14 模拟器已完成覆盖安装、启动、标题/菜单/主线剧情开场截图与联网回归，逐界面全量截图与物理 Android 16 复测待补。
 6. 建立覆盖率报告（按 label、按界面、按文本来源）：**脱敏分类统计已产出**（`docs/STAGE4_PRODUCTION_REPORT.md`、`docs/TRANSLATION_WORKFLOW.md`）；运行时界面级未覆盖项/长时 atlas 行为需设备回归后补齐。
 
 **Exit criteria：** 主线界面无未翻译日文；公告/错误提示可读；自动化标签/占位符/glyph 检查全绿；已知未覆盖项列入发行说明。**当前状态：主机侧自动化校验全绿；主线界面/公告/错误提示的真实设备显示与联网回归尚未执行（待用户确认模拟器下载结束后进行）。**
@@ -607,7 +607,7 @@ inspect 原版 APK
 
 ## 10. 开放问题与决策门
 
-1. **文本覆盖范围（范围已确认，主机侧生产完成）：** 2026-12-27 只读普查已完成（见 `docs/STAGE4_CENSUS_REPORT.md`）：589 个 raw 表、17,484 条唯一日文值；用户确认范围后正式候选 **15,831 条 / 380,667 全字符 / 302,265 日文字符**（含声优/演员名 89 与活动 bot 展示名 125；社交推文 1,960 翻译但降优先级）；保留原文 Yomi 606、排除内部/非展示 7；Ruby 注音 95 单独批次；Music_Part 仅翻译审核前缀；WebView/服务器动态公告/图片字不纳入。顺序：先 UI/系统/内容元数据，后剧情/配音台词。**结果：** 15,823 条待译 + 8 条既有试点在 v2 修订后合并为 33,953 条译文（display 15,831 / template 18,122，所有可译 label 均生成模板）；见 `docs/STAGE4_PRODUCTION_REPORT.md`。**剧情脚本对话**不在 master 快照中，由独立下载脚本驱动 `ComMesDisp.InitDispStart` 逐字显示，尚未提取与翻译；热更新后的增量覆盖仍需按 `docs/TRANSLATION_WORKFLOW.md` §6 运行快照差异。
+1. **文本覆盖范围（范围已确认，主机侧生产完成）：** 2026-12-27 只读普查已完成（见 `docs/STAGE4_CENSUS_REPORT.md`）：589 个 raw 表、17,484 条唯一日文值；用户确认范围后正式候选 **15,831 条 / 380,667 全字符 / 302,265 日文字符**（含声优/演员名 89 与活动 bot 展示名 125；社交推文 1,960 翻译但降优先级）；保留原文 Yomi 606、排除内部/非展示 7；Ruby 注音 95 单独批次；Music_Part 仅翻译审核前缀；WebView/服务器动态公告/图片字不纳入。顺序：先 UI/系统/内容元数据，后剧情/配音台词。**结果：** master 侧在 v2 修订后为 33,953 条译文（display 15,831 / template 18,122）；v4 已将独立下载剧情脚本 143 批 / 56,677 条并入，最终 90,630 条（display 72,508 / template 18,122）；见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§12。剧情运行时通过第 5 个 hook `GameEventScriptCommandList.SetCommandList` 替换脚本文本；热更新后的增量覆盖仍需按 `docs/TRANSLATION_WORKFLOW.md` §6–§7 运行快照/语料差异。
 2. **字体方案（已定）：** 离线烘焙 `common.xab`（主 TMP 字体动态 Noto Sans CJK SC、atlas 清零可读内联）并由补丁器替换；运行时字体注入草稿未采用。
 3. **服务端是否校验签名：** Stage 3 新签名 APK 在模拟器已成功获取服务器内容/下载确认，未见签名拒绝；登录/引继/退款/完整下载流程仍须继续真机回归。若发现强制校验，免 root 改包路线不可行，应转向 root 运行时方案。
 4. **macOS 签名/notarization：** 是否有 Apple Developer ID；没有时提供未签名构建与明确安装说明。
@@ -627,9 +627,9 @@ inspect 原版 APK
 3. ~~若通过，进入 Stage 2 原生模块与翻译引擎实现~~（Stage 2 运行时 MVP 已完成，见 `docs/STAGE2_REPORT.md`）。
 4. ~~完成 Stage 4 远程文本只读普查并确认范围~~（`docs/STAGE4_CENSUS_REPORT.md`，范围已由用户确认）。
 5. ~~实现 Stage 3 正式补丁器 CLI、bundle 与 adapter-gen~~（已完成，见 `docs/STAGE3_REPORT.md`）。
-6. ~~完成 Stage 4 正式翻译生产（主机侧）~~（已完成 83 批 / 15,823 条新增译文；v3 修订后 33,953 条，字形审计 0 缺字，KZTP 与本地重签 APK 通过校验并已在模拟器安装验证；见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§11）。**新增待办：剧情脚本对话提取/翻译与 `ComMesDisp.InitDispStart` 运行时覆盖。**
+6. ~~完成 Stage 4 正式翻译生产（主机侧）与全量剧情对话实装~~（v1–v3 共 33,953 条；v4 并入剧情脚本 143 批 / 56,677 条后总计 90,630 条，字形审计 1,525,046 去重码点 / 缺字 0，KZTP、bundle v0.4.0 与本地重签 APK 通过校验，并在 Android 14 模拟器覆盖安装验证 5 hooks ACTIVE、标题/菜单/主线剧情开场中文与联网正常；见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§12）。
 
-当前下一步（待用户确认模拟器下载已完成后再执行设备操作）：备份模拟器全量游戏数据与 AVD 快照 → 安装/覆盖同签名 Stage 4 本地 APK → 做启动、中文显示、字体、网络/下载与已知业务回归（模拟器 Android 14 + 物理 Android 16）→ 记录覆盖率/未覆盖项并补文本或修复。Stage 5 GUI、Stage 6 加固/跨平台发布，以及 Stage 3 遗留（反射符号定位、W^X、16 KB 页、完整业务/下载联网回归）随后安排；未经用户同意不开始。
+当前下一步：完善设备侧逐界面截图复核与长时字体 atlas 压测 → 物理 Android 16 真机复测（需备份/迁移签名密钥并确认用户同意）→ 按用户确认启动 Stage 5 GUI、Stage 6 加固/跨平台发布，以及 Stage 3 遗留（反射符号定位、W^X、16 KB 页、完整业务/下载联网回归）。未经用户同意不修改物理设备、不开始后续阶段。
 
 ---
 

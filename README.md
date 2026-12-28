@@ -2,7 +2,7 @@
 
 面向《Dankagu Reborn》的**本地化补丁工具链**：在用户自己的电脑上读取用户合法持有的原版 APK，生成经过重新签名、带简体中文补丁的 Android APK。
 
-> 当前状态：**Stage 1–4 主机侧均已完成**，Stage 4 在完成 83 批 / 15,823 条新增翻译后，又根据用户试用反馈完成 v2 与 v3 修订：全部可译 `GetMessageByLabel` label 生成模板（共 33,953 条译文：15,831 display + 18,122 template）、统一 Club/Circle 术语与道具名“的”连接、修正“女主角养成”；v3 将 Heroine 术语全局改译为“少女”（`少女养成`、`少女碎片` 等，共 487 条译文/567 处）。v3 译文包已通过字形审计（0 缺字）、KZTP/真实原版 APK 重签验证，并在 Android 14 模拟器上覆盖安装、保留原账号数据完成初步启动/联网回归。剧情脚本对话属于独立下载资源，尚未纳入翻译流水线（见 `docs/STAGE4_PRODUCTION_REPORT.md` §10）。Stage 5 GUI、跨平台构建与 Stage 6 加固未开始。
+> 当前状态：**Stage 1–4 主机侧均已完成，全量剧情对话已并入最终载荷**。Stage 4 在 v1 的 83 批 / 15,823 条新增翻译与 v2/v3 修订基础上，完成独立下载剧情脚本的提取、143 批翻译与运行时第 5 个 hook（`GameEventScriptCommandList.SetCommandList`）；v4 译文包共 **90,630 条**（72,508 display + 18,122 template；含 15,831 条 UI/内容/元数据与 56,677 条剧情台词/角色名），1,040 条受保护专有名词保持原文。最终包已通过字形审计（1,525,046 个去重码点，缺字 0）、KZTP（9,973,866 B，`source_set_id` `17615590073396698752`）/bundle v0.4.0 与真实原版 APK 重签验证，并在 Android 14 模拟器覆盖安装（保留 UID 10196 / 约 3.0G 数据）；启动日志 `entries=90630`、5 hooks ACTIVE，标题/菜单/主线剧情开场均显示简体中文，完整 logcat 无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。图片内嵌字、服务器动态公告与 WebView 不在范围；Stage 5 GUI、跨平台构建与 Stage 6 加固未开始。详见 `docs/STAGE4_PRODUCTION_REPORT.md` §12。
 > 当前仓库为私有仓库。
 
 ## 核心目标

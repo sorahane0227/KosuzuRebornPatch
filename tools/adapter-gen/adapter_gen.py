@@ -30,8 +30,16 @@ KNOWN_HOOKS = {
     "populate_stringbuilder": 1,
     "populate_chararray": 2,
     "getmessage_by_label": 3,
+    "set_command_list": 4,
 }
-REQUIRED_HOOKS = set(KNOWN_HOOKS)
+# The original four hooks remain mandatory so older fixtures stay valid; the
+# story script hook is optional until an adapter enables it.
+REQUIRED_HOOKS = {
+    "populate_string",
+    "populate_stringbuilder",
+    "populate_chararray",
+    "getmessage_by_label",
+}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 HEX32 = re.compile(r"^(?:0x)?[0-9a-fA-F]{1,8}$")

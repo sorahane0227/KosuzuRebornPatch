@@ -9,7 +9,7 @@
 - 如需实验性改动，也直接在当前 `main` 工作树修改并提交；保持提交可构建、可回退。
 - 不要改用其他仓库结构：本项目是单仓库 `KosuzuRebornPatch`。
 - 补丁器形态已定：Rust `egui/eframe` GUI + 同二进制 CLI；不新增独立 TUI 实现。
-- 当前阶段：**Stage 1 技术 Spike、Stage 2 运行时 MVP、Stage 4 远程文本普查（范围已确认）、Stage 3 正式补丁器 CLI 与 Stage 4 正式简体中文翻译生产（含 v2/v3 修订）均已完成**；v3 修订后共 33,953 条译文（15,831 display + 18,122 template；Heroine 术语统一为“少女”），已在 Android 14 模拟器上覆盖安装并验证原账号/数据保留与启动/联网正常（见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§11）。**未完成项**：剧情脚本对话是独立下载资源，尚未提取翻译（已定位 `ComMesDisp.InitDispStart` 渲染入口，方案待实施）；图片内嵌字/服务器动态公告/WebView 不在范围；Stage 5 GUI、跨平台发布/加固未开始。Stage 1 Spike 保留在 `native/kosuzu_patch/src`、`scripts/spike/`；Stage 3 成果见 `docs/STAGE3_REPORT.md`；普查及范围确认见 `docs/STAGE4_CENSUS_REPORT.md` §8；工作流与风格见 `docs/TRANSLATION_WORKFLOW.md`、`docs/TRANSLATION_STYLE_GUIDE.md`。未经用户明确同意，不开始 Stage 5 GUI、跨平台发布/加固；修改/重装用户设备前须确认。Stage 2 成果见 `docs/STAGE2_REPORT.md`，翻译包格式见 `docs/TRANSLATION_PACK.md`。
+- 当前阶段：**Stage 1 技术 Spike、Stage 2 运行时 MVP、Stage 4 远程文本普查（范围已确认）、Stage 3 正式补丁器 CLI、Stage 4 正式简体中文翻译生产（v1–v3 修订）与 v4 全量剧情对话翻译/实装均已完成**。v4 共 90,630 条译文（72,508 display + 18,122 template），含独立下载剧情脚本的 143 批 / 56,677 条台词与角色名；新增第 5 个原生 hook（`GameEventScriptCommandList.SetCommandList`）。最终 KZTP、bundle v0.4.0 与重签 APK 已通过校验，并在 Android 14 模拟器覆盖安装（原 UID 10196 / 约 3.0G 数据保留）验证 5 hooks ACTIVE、标题/菜单/剧情中文显示与联网正常（见 `docs/STAGE4_PRODUCTION_REPORT.md` §12）。**未完成项**：图片内嵌字、服务器动态公告与 WebView 不在范围；设备侧逐界面截图复核、长时字体 atlas/业务回归仍待补；Stage 5 GUI、跨平台发布/加固未开始。Stage 1 Spike 保留在 `native/kosuzu_patch/src`、`scripts/spike/`；Stage 3 成果见 `docs/STAGE3_REPORT.md`；普查及范围确认见 `docs/STAGE4_CENSUS_REPORT.md` §8；工作流与风格见 `docs/TRANSLATION_WORKFLOW.md`、`docs/TRANSLATION_STYLE_GUIDE.md`。未经用户明确同意，不开始 Stage 5 GUI、跨平台发布/加固；修改/重装用户设备前须确认。Stage 2 成果见 `docs/STAGE2_REPORT.md`，翻译包格式见 `docs/TRANSLATION_PACK.md`。
 
 ## 内容边界
 

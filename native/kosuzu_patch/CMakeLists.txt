@@ -12,6 +12,7 @@ endif()
 
 set(KOSUZU_CORE_SOURCES
   core/music_part.cpp
+  core/story_script.cpp
   core/text_validator.cpp
   core/translation_pack.cpp
   core/utf16.cpp

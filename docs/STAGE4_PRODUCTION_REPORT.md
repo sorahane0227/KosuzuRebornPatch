@@ -1,7 +1,7 @@
 # Stage 4 报告：简体中文正式翻译生产（主机侧完成）
 
-- 日期：2026-12-27
-- 状态：**v2 修订已完成并安装 Android 14 模拟器验证（原 UID/数据保留，启动/联网正常）；剧情脚本对话待专项（见 §10.6）**
+- 日期：2026-12-27（v2/v3/v4 更新至 2026-12-28）
+- 状态：**v4 全量剧情对话已翻译并实装；Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，标题/菜单/主线剧情中文，无网络/崩溃错误，见 §12）**
 - 目标版本：`com.dena.a12026801` 2.1.0 / versionCode 2092 / arm64-v8a
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
@@ -208,3 +208,34 @@
 - KZTP v1 `_local/stage4/prod_v3/payload/kosuzu_zh_hans.bin`：3,981,688 B，SHA-256 `41f5935b4f26a5f0767730fc1a27933089d62e1d0616dd94716978793ff6063a`，source_set_id `1260360269448448028`，CRC32 `2154911610`，display 15,831 / template 18,122 / protected 1,040。
 - Bundle `_local/stage4/prod_v3/bundle`：id `dankagu-zh-hans-2092`，version `0.3.0`，`bundle create`/`bundle verify` 通过；本地补丁 APK `_local/stage4/prod_v3/patched_stage4_v3.apk`：113,067,904 B，SHA-256 `9b06649f05ddd740099ab33e22eefb45b9707c381becf8787509b3f0e29c6cfd`，CLI `verify`：`valid=true`、5 files、v1/v2/v3 签名 true；使用同一本机密钥（key_id `168b87d6…`）。
 - Android 14 模拟器 `emulator-5554`：`adb install -r` 成功（10:39:01），UID 仍为 **10196**，`/data/media/0/Android/data/com.dena.a12026801` 约 1.1G 数据保留；启动日志 `pack ok: entries=33953 display=15831 template=18122 protected=1040 source_set=1260360269448448028`、4 hooks installed、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=4 translation=enabled`；完整 logcat 扫描无 `Curl error`/`UNITYTLS`/`FATAL EXCEPTION`/`SIGSEGV`/`10017`；日志显示“少女碎片”等新译名已应用，启动后进入个人资料页/首页弹窗，界面中文正常（个人资料页显示“个人资料”“称号”“更改”“队伍确认”等；首页“连奏大奖赛指南”弹窗中文）。图片内嵌字与尚未实现的剧情脚本对话不在本次修订范围。
+
+## 12. 2026-12-28 v4：全量剧情脚本对话翻译与运行时实装
+
+### 12.1 剧情语料与工作台
+
+- 剧情脚本并非 master tar 成员，而是独立下载的加密资源：共定位并解密 **1,543** 个脚本（`/common/scenario/**`）；排除 `evtest*` 与 `_999_` 后纳入 **1,398** 个脚本 / 67,706 文本行 / 56,467 条唯一日文行 / 22,376 个 TALK、1,445 个 TALK_SD、21,985 个 SET_CARD_TEXT、1,072 个 INFO_BOARD 等块；317 个唯一说话人（86 个已有译文，231 个待译）。原始/解密脚本仅保存在 gitignored `_local/stage4/story/`。
+- 解密：资源 `DownloadOption` bit `0x10` 选择 XorShift 注册表（clear→2002，set→1003），salt=`DownloadOption & 0xfff`，seed=`salt & 0x7fffffff` spin 13 生成 512 字节表，`Coef=(Next()&0xf)+3`、`Offset=(Next()&0x1f)+1`，`data[i]^=table[((salt+i)*Coef+Offset)&511]`；gzip→tar 内为单个 `<name>.bytes`。
+- 工具 `tools/story-prod/`：`extract_story.py`（工作台 `_local/stage4/story_prod/`：inventory、`batches/storyline_001..142` 共 56,446 条 + `storyspeaker_001` 231 条 = **143 批 / 56,677 条**，每批≤400 条，schema 与 Stage 4 批次兼容）、`validate_story_result.py`（对齐数组 schema `kosuzu.story_batch_result.v1`，复用 `pack.validate_display_pair` 与额外替换符校验，保护专有名词精确原文）、`audit_story_results.py`、`merge_story.py`。Ruby 注音按既有规则转小写带调号拼音；TMP 标签、换行与边缘空白必须原样保留。
+
+### 12.2 翻译与合并结果
+
+- 143/143 批、**56,677** 条全部完成并严格校验 **0 errors**；警告 597 条全部人工复核为良性误报：`protected_substring_changed` 559（多为 2–4 假名短受保护词如 つか/つね/ごくう/にもし/あいに/ともー/により 出现在普通词中）+ `unchanged_jp_source` 38（共有汉字/短词）。
+- `merge_story.py --work-dir _local/stage4/story_prod --base payload/translations/zh_Hans.json --out _local/stage4/prod_v4/payload/zh_Hans.json --report ...`：新增 display **56,677**，base display 33,953，总条目 **90,630**（display **72,508** + template **18,122**）；protected **1,040**；0 冲突。
+- 仓库 `payload/translations/zh_Hans.json`：18,239,251 B，SHA-256 `06bbc17646713ebc67d68bc7883693ce8f48555117f49eeb32ddee70f32df35f`，90,630 条；合并用 source cache `_local/stage4/prod_v4/source_cache.json` 共 74,161 个源哈希（prod 17,484 全部包含在剧情缓存中，0 冲突）。
+- 字形审计（Noto Sans CJK SC Regular）：**90,630 条 / 1,525,046 个去重码点 / 缺字 0**（`_local/stage4/prod_v4/glyph_audit.json`）。
+- KZTP v1 `_local/stage4/prod_v4/payload/kosuzu_zh_hans.bin`：**9,973,866 B**，SHA-256 `b6fa5e10d8df6f2182619fc9824ba51d83849c14c4cdf1f5f45c362e14ba5a70`，`source_set_id` `17615590073396698752`，CRC32 `3687335123`，display 72,508 / template 18,122 / protected 1,040，`skipped_protected` 为空。
+
+### 12.3 第 5 个原生 hook：`SetCommandList`
+
+- 实际采用入口：`XeApp.Game.GameEventScriptCommandList.SetCommandList(XeSys.Net.StringDownloadFile)`，RVA **`0x2efbaa0`**，prologue `d10343ff a9077bfd a9086ffc a90967fa`；adapter hook id `set_command_list`（kind 4，`kHandlerSetCommandList`），`KNOWN_HOOKS` 扩展为 5 项，`REQUIRED_HOOKS` 仍为原 4 项以兼容旧 adapter。运行时修改 `StringDownloadFile.mStringData`（`file+0x10`）为 `il2cpp_string_new_utf16` 新串并用 `il2cpp_gc_wbarrier_set_field` 写屏障；成功日志 `apply story: lines=%u speakers=%u bytes=%u`（kind 0x84），缺失导出时告警并禁用该 hook（不破坏原 4 个 hook）。
+- `native/kosuzu_patch/core/story_script.{h,cpp}`：按行扫描整份脚本、保留 CRLF/指令与未知行，仅替换 TALK 说话人与文本块（display 精确哈希查找），容量上限 source×4+1024，无变更或溢出返回 false。`tests/host/test_story_script.cpp` 13 checks；clang/Python 交叉校验 1,398 脚本 / 67,706 行 / 22,376 speakers **0 mismatch**。
+- 原生模块 `_local/stage2/build_native/libkosuzu_patch.so`：**225,536 B**，SHA-256 `7bc256e88cf3a83575bcd0e439a8bf89abc268e25dab814c339b24cec306d3a7`；wrapper 15,040 B/`7473eab2…` 未变；adapter `payload/adapters/dankagu_android_2.1.0_2092_arm64.json` 3,543 B，SHA-256 `11d169b6cd45d1fbefad679745c5d85e89bcb11295b0c31517a683a73079ec71`。
+
+### 12.4 Bundle、APK 与模拟器验收
+
+- Bundle `_local/stage4/prod_v4/bundle`：id `dankagu-zh-hans-2092`，version **`0.4.0`**，5 个角色文件（adapter 3,543 B / module 225,536 B / wrapper 15,040 B / translation 9,973,866 B / font 21,996,998 B SHA-256 `681263c5…`）；`bundle create` 与 `bundle verify` 通过（90,630 条，CRC32 `3687335123`）。
+- 本地补丁 APK `_local/stage4/prod_v4/patched_stage4_v4.apk`：**115,917,639 B**，SHA-256 `6be9d6df680ace01ee075c7aafc75234a7809fd3b7ed78608aef4ebf48230fef`；使用同一本机密钥（key_id `168b87d6…`）；CLI `verify` 与 `apksigner` 均确认 v1/v2/v3 签名、5 files、`valid=true`。
+- Android 14 模拟器 `emulator-5554`（AVD `kosuzu_api34`）：实装前已做全量备份（`stage4_full_v3_3g.tar`，2.9G / 30,340 entries）与快照 `stage4_full_v3_3g`；`adb install -r` 覆盖安装成功，**UID 仍为 10196**，`/data/media/0/Android/data/com.dena.a12026801` **3.0G** 数据保留。启动方式使用 `am start -n com.dena.a12026801/jp.co.xeen.xeapp2.CustomPlayerActivity`（`monkey -p` 返回 -5 无效）。
+- 启动日志：`pack ok: entries=90630 display=72508 template=18122 protected=1040 source_set=17615590073396698752`；`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=5 translation=enabled`；完整 logcat 无 `Curl error` / `UNITYTLS_X509` / `FATAL EXCEPTION` / `SIGSEGV` / `10017`，联网、玩家数据与活动信息加载正常。
+- 界面验收：标题「版本 2.1.0」；首页/教程「幻想乡是什么？」中文；剧情列表标题「剧情／选择剧情吧」、章节「第1章／第2章」、状态「已解锁」「已读数量」、主线标题「被托付的幻想乡」、剧情对话旁白「也不着急。慢慢来吧。」「我的爱好就是收集道具。」；阅读弹窗「阅读主线故事／稍后／无语音阅读／带语音阅读」。进入第 1 章开场 `apply story: lines=11 speakers=0 bytes=2034`，画面显示简体中文「哎呀……？是从哪里迷路进来的呢？」「这种地方居然会有猫来。」→「好像没那个时间了。你看。」；随后切入另一脚本 `apply story: lines=47 speakers=25 bytes=9746`，证明说话人与文本块替换均可运行。首页/章节大图按钮等**图片内嵌字仍为日文**（不在范围）。
+- 测试合计：host 82 + music-part 113 + story-script 13；translation-prod 19；story-prod 11；census 9；stage3 11 + adapter-gen 7；Rust 1；全部通过。未做逐条母语人工审校与长时 atlas 压测；v4 之后的剩余未覆盖项为图片内嵌字、服务器动态公告、WebView、少量无占位符运行时字面量。

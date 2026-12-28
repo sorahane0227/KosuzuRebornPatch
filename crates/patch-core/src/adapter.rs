@@ -10,6 +10,13 @@ pub const REQUIRED_HOOKS: [&str; 4] = [
     "populate_chararray",
     "getmessage_by_label",
 ];
+pub const KNOWN_HOOKS: [&str; 5] = [
+    "populate_string",
+    "populate_stringbuilder",
+    "populate_chararray",
+    "getmessage_by_label",
+    "set_command_list",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GameIdentity {
@@ -179,7 +186,7 @@ impl Adapter {
             let where_ = format!("hooks[{}]", i);
             let hobj = hv.as_object().ok_or_else(|| err(format!("{}: expected object", where_)))?;
             let id = require_str(hobj, "id", &where_)?.to_string();
-            if !REQUIRED_HOOKS.contains(&id.as_str()) { return Err(err(format!("{}.id: unknown hook id {:?}", where_, id))); }
+            if !KNOWN_HOOKS.contains(&id.as_str()) { return Err(err(format!("{}.id: unknown hook id {:?}", where_, id))); }
             if !seen_ids.insert(id.clone()) { return Err(err(format!("{}.id: duplicate hook id {:?}", where_, id))); }
             let enabled = hobj.get("enabled").and_then(|v| v.as_bool())
                 .ok_or_else(|| err(format!("{}.enabled: expected boolean", where_)))?;

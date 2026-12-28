@@ -127,9 +127,15 @@ case "$cmd" in
       de_arg="data/user_de/0/$PKG"
     fi
     old_uid="$("$ADB" shell stat -c %u "$DATA" | tr -d '\r')"
-    "$ADB" shell "rm -f '$TMP_REMOTE' && tar -cf '$TMP_REMOTE' -C / data/data/$PKG data/media/0/Android/data/$PKG $de_arg"
-    "$ADB" pull "$TMP_REMOTE" "$out" >/dev/null
-    "$ADB" shell "rm -f '$TMP_REMOTE'"
+    # Stream the archive straight to the host: staging a 3 GB tar under
+    # /data/local/tmp on the device exhausts the emulator's userdata partition
+    # (tar: short write). `adb exec-out` keeps the stream binary-clean.
+    rm -f "$out.part"
+    if ! "$ADB" exec-out "tar -cf - -C / data/data/$PKG data/media/0/Android/data/$PKG $de_arg" > "$out.part"; then
+      rm -f "$out.part"
+      die "failed to stream backup tar from device"
+    fi
+    mv "$out.part" "$out"
     "$ADB" pull "$KEYSTORE_DB" "$keystore_out" >/dev/null
     printf '%s\n' "$old_uid" > "$uid_out"
     chmod 600 "$out" "$keystore_out" "$uid_out"

@@ -38,3 +38,11 @@ python3 -I "$ROOT/tools/translation-pack/build_translation_pack.py" \
     -o "$OUT/test_music_part"
 
 "$OUT/test_music_part"
+
+"$CXX" -std=c++17 -O2 -Wall -Wextra -Werror \
+    -I "$ROOT/native/kosuzu_patch/core" \
+    "$ROOT/native/kosuzu_patch/core/story_script.cpp" \
+    "$ROOT/tests/host/test_story_script.cpp" \
+    -o "$OUT/test_story_script"
+
+"$OUT/test_story_script"

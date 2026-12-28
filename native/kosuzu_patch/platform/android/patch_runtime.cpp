@@ -19,6 +19,7 @@
 #include "kosuzu_patch.h"
 #include "log.h"
 #include "music_part.h"
+#include "story_script.h"
 #include "text_validator.h"
 #include "translation_pack.h"
 #include "translation_pack_format.h"
@@ -33,6 +34,7 @@ enum HandlerKind : uint32_t {
     kHandlerPopulateStringBuilder = 1,
     kHandlerPopulateCharArray = 2,
     kHandlerGetMessageByLabel = 3,
+    kHandlerSetCommandList = 4,
 };
 }  // namespace generated
 }  // namespace kosuzu
@@ -42,11 +44,13 @@ extern "C" void kp_tramp_populate_string(void* self, void* text, int start, int 
 extern "C" void kp_tramp_populate_stringbuilder(void* self, void* text, int start, int length);
 extern "C" void kp_tramp_populate_chararray(void* self, void* text, int start, int length);
 extern "C" void* kp_tramp_getmessage_by_label(void* self, void* ctx, void* label);
+extern "C" bool kp_tramp_set_command_list(void* self, void* file);
 
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_string = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_stringbuilder = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_chararray = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_getmessage_by_label = nullptr;
+extern "C" __attribute__((visibility("hidden"))) void* kp_ret_set_command_list = nullptr;
 
 namespace {
 
@@ -62,8 +66,11 @@ constexpr uint32_t TMP_OFF_BACKING_ARRAY = 0x6A8;
 constexpr uint32_t TMP_OFF_BACKING_COUNT = 0x6B0;
 constexpr uint32_t MANAGED_STRING_LENGTH = 0x10;
 constexpr uint32_t MANAGED_STRING_CHARS = 0x14;
+constexpr uint32_t STRING_DOWNLOAD_M_STRING_DATA = 0x10;
+constexpr uint32_t kMaxStoryScriptUnits = 4u * 1024u * 1024u;
 
 typedef void* (*Il2CppStringNewUtf16Fn)(const uint16_t*, int32_t);
+typedef void (*Il2CppWbarrierSetFieldFn)(void*, void*, void*);
 
 JavaVM* g_vm = nullptr;
 pthread_t g_loader;
@@ -77,6 +84,7 @@ TranslationEngine* g_engine = nullptr;
 uint8_t* g_pack_bytes = nullptr;
 size_t g_pack_size = 0;
 Il2CppStringNewUtf16Fn g_string_new_utf16 = nullptr;
+Il2CppWbarrierSetFieldFn g_wbarrier_set_field = nullptr;
 kosuzu::platform::HookRecord g_records[kMaxHooks];
 int g_enabled_hook_count = 0;
 
@@ -105,6 +113,7 @@ struct DedupSet {
 
 DedupSet g_text_log_seen = {{0}, 0, 0};
 DedupSet g_apply_log_seen = {{0}, 0, 0};
+DedupSet g_story_log_seen = {{0}, 0, 0};
 
 uint64_t text_hash(uint8_t kind, const uint16_t* text, uint32_t length) {
     return kosuzu::fnv1a_u16(kind, text, length);
@@ -264,6 +273,63 @@ extern "C" void* kosuzu_hook_getmessage_by_label(void* self, void* ctx, void* la
 
 namespace {
 
+bool story_lookup_cb(void* ctx, const uint16_t* key, uint32_t key_len,
+                     const uint16_t** value, uint32_t* value_len) {
+    TranslationEngine* engine = static_cast<TranslationEngine*>(ctx);
+    if (!engine) return false;
+    return engine->lookup(false, key, key_len, value, value_len);
+}
+
+}  // namespace
+
+// SetCommandList(StringDownloadFile): translate the loaded script text before
+// the original parser runs.  All story text widgets consume the parsed
+// commands, so replacing the source string here covers every dialogue path.
+extern "C" bool kosuzu_hook_set_command_list(void* self, void* file) {
+    if (__atomic_load_n(&g_active, __ATOMIC_ACQUIRE) && file && g_engine &&
+        g_string_new_utf16 && g_wbarrier_set_field) {
+        void* managed = nullptr;
+        memcpy(&managed, static_cast<const uint8_t*>(file) + STRING_DOWNLOAD_M_STRING_DATA,
+               sizeof(managed));
+        if (managed) {
+            int32_t length = 0;
+            memcpy(&length, static_cast<const uint8_t*>(managed) + MANAGED_STRING_LENGTH,
+                   sizeof(length));
+            if (length > 0 && static_cast<uint32_t>(length) <= kMaxStoryScriptUnits) {
+                const uint16_t* source = reinterpret_cast<const uint16_t*>(
+                    static_cast<const uint8_t*>(managed) + MANAGED_STRING_CHARS);
+                const uint32_t source_len = static_cast<uint32_t>(length);
+                if (kosuzu::utf16_is_valid_units(source, source_len)) {
+                    uint16_t* translated = nullptr;
+                    uint32_t translated_len = 0;
+                    kosuzu::StoryTranslationStats st{};
+                    if (kosuzu::translate_story_script(source, source_len, &story_lookup_cb,
+                                                       g_engine, &translated, &translated_len,
+                                                       &st)) {
+                        void* out = g_string_new_utf16(translated, static_cast<int32_t>(translated_len));
+                        kosuzu::free_story_script(translated);
+                        if (out) {
+                            g_wbarrier_set_field(
+                                file, static_cast<uint8_t*>(file) + STRING_DOWNLOAD_M_STRING_DATA, out);
+                            if (kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
+                                if (g_story_log_seen.first(text_hash(0x84, source, source_len))) {
+                                    kosuzu::platform::log_printf(
+                                        ANDROID_LOG_INFO,
+                                        "apply story: lines=%u speakers=%u bytes=%u",
+                                        st.translated_lines, st.translated_speakers, translated_len);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return kp_tramp_set_command_list(self, file);
+}
+
+namespace {
+
 using namespace kosuzu;
 using namespace kosuzu::generated;
 
@@ -273,6 +339,7 @@ void* handler_for(uint32_t kind) {
         case kHandlerPopulateStringBuilder: return reinterpret_cast<void*>(&kosuzu_hook_populate_stringbuilder);
         case kHandlerPopulateCharArray: return reinterpret_cast<void*>(&kosuzu_hook_populate_chararray);
         case kHandlerGetMessageByLabel: return reinterpret_cast<void*>(&kosuzu_hook_getmessage_by_label);
+        case kHandlerSetCommandList: return reinterpret_cast<void*>(&kosuzu_hook_set_command_list);
         default: return nullptr;
     }
 }
@@ -283,6 +350,7 @@ void** return_slot_for(uint32_t kind) {
         case kHandlerPopulateStringBuilder: return &kp_ret_populate_stringbuilder;
         case kHandlerPopulateCharArray: return &kp_ret_populate_chararray;
         case kHandlerGetMessageByLabel: return &kp_ret_getmessage_by_label;
+        case kHandlerSetCommandList: return &kp_ret_set_command_list;
         default: return nullptr;
     }
 }
@@ -301,6 +369,7 @@ void rollback_hooks() {
     kp_ret_populate_stringbuilder = nullptr;
     kp_ret_populate_chararray = nullptr;
     kp_ret_getmessage_by_label = nullptr;
+    kp_ret_set_command_list = nullptr;
     g_enabled_hook_count = 0;
 }
 
@@ -315,6 +384,7 @@ void release_engine() {
         g_pack_size = 0;
     }
     g_string_new_utf16 = nullptr;
+    g_wbarrier_set_field = nullptr;
 }
 
 bool verify_library_build_id(const char* suffix, const char* expected_hex, const char* label) {
@@ -361,6 +431,7 @@ void* loader_main(void*) {
         return nullptr;
     }
     void* string_api = dlsym(il2cpp_handle, "il2cpp_string_new_utf16");
+    void* wbarrier_api = dlsym(il2cpp_handle, "il2cpp_gc_wbarrier_set_field");
     dlclose(il2cpp_handle);
     if (!string_api) {
         platform::log_printf(ANDROID_LOG_ERROR, "guard: il2cpp_string_new_utf16 export missing");
@@ -428,6 +499,10 @@ void* loader_main(void*) {
                          g_engine->protected_count(), (unsigned long long)g_engine->source_set_id());
 
     g_string_new_utf16 = reinterpret_cast<Il2CppStringNewUtf16Fn>(string_api);
+    g_wbarrier_set_field = reinterpret_cast<Il2CppWbarrierSetFieldFn>(wbarrier_api);
+    if (!wbarrier_api) {
+        platform::log_printf(ANDROID_LOG_WARN, "guard: il2cpp_gc_wbarrier_set_field export missing; story hook inactive");
+    }
 
     // Install hooks. Return slots are set before patching; any failure rolls back.
     for (uint32_t i = 0; i < kHookCount; ++i) {
@@ -491,6 +566,7 @@ extern "C" __attribute__((visibility("default"))) void kosuzu_patch_shutdown(voi
     g_vm = nullptr;
     g_text_log_seen.count = 0;
     g_apply_log_seen.count = 0;
+    g_story_log_seen.count = 0;
     __atomic_store_n(&g_init_started, 0, __ATOMIC_RELEASE);
 }
 

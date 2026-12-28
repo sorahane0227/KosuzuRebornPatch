@@ -40,52 +40,107 @@
       "id": "populate_string",
       "enabled": true,
       "rva": "0x2975bf0",
-      "prologue": ["0xd10143ff", "0xa9017bfd", "0xa9025ff8", "0xa90357f6"],
+      "prologue": [
+        "0xd10143ff",
+        "0xa9017bfd",
+        "0xa9025ff8",
+        "0xa90357f6"
+      ],
       "metadata": {
         "assembly": "Unity.TextMeshPro",
         "namespace": "TMPro",
         "type": "TMP_Text",
         "method": "PopulateTextBackingArray",
-        "params": ["System.String", "System.Int32", "System.Int32"]
+        "params": [
+          "System.String",
+          "System.Int32",
+          "System.Int32"
+        ]
       }
     },
     {
       "id": "populate_stringbuilder",
       "enabled": true,
       "rva": "0x2975d10",
-      "prologue": ["0xd10143ff", "0xa9017bfd", "0xa9025ff8", "0xa90357f6"],
+      "prologue": [
+        "0xd10143ff",
+        "0xa9017bfd",
+        "0xa9025ff8",
+        "0xa90357f6"
+      ],
       "metadata": {
         "assembly": "Unity.TextMeshPro",
         "namespace": "TMPro",
         "type": "TMP_Text",
         "method": "PopulateTextBackingArray",
-        "params": ["System.Text.StringBuilder", "System.Int32", "System.Int32"]
+        "params": [
+          "System.Text.StringBuilder",
+          "System.Int32",
+          "System.Int32"
+        ]
       }
     },
     {
       "id": "populate_chararray",
       "enabled": true,
       "rva": "0x2975e54",
-      "prologue": ["0xd10183ff", "0xa9017bfd", "0xa90267fa", "0xa9035ff8"],
+      "prologue": [
+        "0xd10183ff",
+        "0xa9017bfd",
+        "0xa90267fa",
+        "0xa9035ff8"
+      ],
       "metadata": {
         "assembly": "Unity.TextMeshPro",
         "namespace": "TMPro",
         "type": "TMP_Text",
         "method": "PopulateTextBackingArray",
-        "params": ["System.Char[]", "System.Int32", "System.Int32"]
+        "params": [
+          "System.Char[]",
+          "System.Int32",
+          "System.Int32"
+        ]
       }
     },
     {
       "id": "getmessage_by_label",
       "enabled": true,
       "rva": "0x251e3a4",
-      "prologue": ["0xd10103ff", "0xa9017bfd", "0xa90257f6", "0xa9034ff4"],
+      "prologue": [
+        "0xd10103ff",
+        "0xa9017bfd",
+        "0xa90257f6",
+        "0xa9034ff4"
+      ],
       "metadata": {
         "assembly": "Assembly-CSharp",
         "namespace": "XeApp.Game.Net",
         "type": "MessageMapAccessor",
         "method": "GetMessageByLabel",
-        "params": ["IMessageMapContext", "System.String"]
+        "params": [
+          "IMessageMapContext",
+          "System.String"
+        ]
+      }
+    },
+    {
+      "id": "set_command_list",
+      "enabled": true,
+      "rva": "0x2efbaa0",
+      "prologue": [
+        "0xd10343ff",
+        "0xa9077bfd",
+        "0xa9086ffc",
+        "0xa90967fa"
+      ],
+      "metadata": {
+        "assembly": "Assembly-CSharp",
+        "namespace": "XeApp.Game",
+        "type": "GameEventScriptCommandList",
+        "method": "SetCommandList",
+        "params": [
+          "XeSys.Net.StringDownloadFile"
+        ]
       }
     }
   ]

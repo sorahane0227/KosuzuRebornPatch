@@ -2,7 +2,7 @@
 
 本工作流把本地 master 文本快照变成可发布的简体中文翻译表与 KZTP v1 翻译包。**完整日文原文、本地 master 快照、工作台和密钥只存在于 gitignored 的 `_local/`；仓库只接收译文、原文哈希、模板 label 和脱敏报告。**
 
-> 当前状态（2026-12-28）：83 个批次 / 15,823 条已全部完成并合并；v2 修订后 `payload/translations/zh_Hans.json` 共 **33,953 条**（15,831 display + 18,122 template，所有可译 label 均生成模板），v2 KZTP、bundle 与本地补丁 APK 已生成并在 Android 14 模拟器上覆盖安装验证（原 UID/数据保留）。剧情脚本对话是独立下载资源，尚未纳入本流水线。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md`。
+> 当前状态（2026-12-28）：master 文本 83 批 / 15,823 条完成后经 v2/v3 修订，共 33,953 条（15,831 display + 18,122 template）；v4 已完成独立下载剧情脚本 143 批 / 56,677 条并入 `payload/translations/zh_Hans.json`，最终共 **90,630 条**（display 72,508 / template 18,122；1,040 条受保护原文）。字形审计 90,630 条 / 1,525,046 去重码点 / 缺字 0；最终 KZTP、bundle v0.4.0 与重签 APK 已生成并在 Android 14 模拟器覆盖安装（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文剧情实机显示）。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§12。
 
 前置：
 
@@ -130,3 +130,37 @@ v2 修订最终产物：`payload/translations/zh_Hans.json` 33,953 条（15,831 
 2. 将新快照交给 `prepare_inventory.py`，以当前 `payload/translations/zh_Hans.json` 为 existing：已有 display 源哈希自动复用，不再出现在批次中；新增/变更的源串与模板 label 进入新批次；受保护字段和碰撞重新生成 `protected_terms.json`。
 3. 按相同流程翻译增量批次、校验、合并、字形审计、重建 KZTP。
 4. 若新版本同时更新了 APK/库指纹，另用 `tools/adapter-gen/adapter_gen.py bootstrap` 生成新适配器并重跑 Stage 3 验证。
+
+## 7. 剧情脚本对话生产（v4）
+
+独立下载的剧情脚本（`/common/scenario/**`，`DownloadOption` bit `0x10` 选 XorShift 注册表 1003/2002）与 master 文本分开处理，原始/解密脚本仅保存在 gitignored `_local/stage4/story/` 与 `_local/stage4/story_prod/`。
+
+```bash
+# 1) 从解密后的 .bytes 语料生成 143 个工作台批次（storyline_001..142 + storyspeaker_001）
+python3 -I tools/story-prod/extract_story.py --scripts _local/stage4/story/plain \
+  --work-dir _local/stage4/story_prod --base-translations payload/translations/zh_Hans.json \
+  --base-source-cache _local/stage4/prod/source_cache.json \
+  --protected _local/stage4/prod/protected_terms.json
+
+# 2) 每批结果写入 _local/stage4/story_prod/results/<batch>.json（kosuzu.story_batch_result.v1，对齐数组）
+python3 -I tools/story-prod/validate_story_result.py \
+  --batch _local/stage4/story_prod/batches/<batch>.json \
+  --result _local/stage4/story_prod/results/<batch>.json \
+  --protected _local/stage4/story_prod/protected_terms.json
+
+# 3) 全量严格审计
+python3 -I tools/story-prod/audit_story_results.py \
+  --work-dir _local/stage4/story_prod --report /tmp/kp_story_audit_final.json
+
+# 4) 合并进可发布 payload（再做字形审计、KZTP、bundle、APK）
+python3 -I tools/story-prod/merge_story.py \
+  --work-dir _local/stage4/story_prod --base payload/translations/zh_Hans.json \
+  --out _local/stage4/prod_v4/payload/zh_Hans.json --report _local/stage4/prod_v4/story_merge_report.json
+```
+
+约束与实现要点：
+
+- 译文保留全部 TMP 标签、换行与边缘空白，`<style=pN>` ruby 注音转小写带调号拼音；受保护专有名词保持精确原文；规则复用 `pack.validate_display_pair` 与额外替换符检查。
+- 运行时第 5 个原生 hook 为 `GameEventScriptCommandList.SetCommandList`（RVA `0x2efbaa0`，kind 4 / `kHandlerSetCommandList`），修改 `StringDownloadFile.mStringData`；`native/kosuzu_patch/core/story_script.{h,cpp}` 按行只替换 TALK 说话人与文本块。`adapter hook id` 为 `set_command_list`。旧 4 个 hook 不可放宽，`REQUIRED_HOOKS` 仍为原 4 项。
+- v4 最终产物：90,630 条（display 72,508 / template 18,122；1,040 protected），KZTP 9,973,866 B / SHA-256 `b6fa5e10…` / source_set_id `17615590073396698752`，bundle v0.4.0，APK 115,917,639 B / SHA-256 `6be9d6df…`；完整哈希见 `docs/STAGE4_PRODUCTION_REPORT.md` §12。
+- 已知非目标/残留：图片内嵌字、服务器动态公告、WebView、少量无占位符运行时字面量。
