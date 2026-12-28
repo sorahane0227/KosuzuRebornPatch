@@ -187,7 +187,14 @@ def build_inventory(snapshot: dict, existing_translations: dict | None = None) -
         if source in protected_set:
             primary = "protected"
         else:
-            primary = min(info["categories"], key=lambda c: mc.CATEGORY_RANK.get(c, 999))
+            # A value may be used both by a reading-only label (Yomi) and by a
+            # real display label (for example item name + item name reading).
+            # The Yomi occurrence must not hide the displayable text and push
+            # the whole item into the excluded aux_reading bucket.
+            primary_categories = set(info["categories"])
+            if primary_categories - {"aux_reading"}:
+                primary_categories.discard("aux_reading")
+            primary = min(primary_categories, key=lambda c: mc.CATEGORY_RANK.get(c, 999))
         work_bucket = primary
         if primary in ("ui_system_help", "content_metadata", "story_dialogue", "tweets_narrative"):
             if "Character_NameDispText_N" in info["shapes"]:

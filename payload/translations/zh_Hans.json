@@ -142344,13 +142344,13 @@
   {
    "layer": "display",
    "source_sha256": "84613fef2d438cefa38073b451fb784b9e8fa111853e6466c57223ea8144b497",
-   "translation": "幻想回归 其三",
+   "translation": "幻想回归 叁",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Shop_ShopName_106",
-   "translation": "幻想回归 其三",
+   "translation": "幻想回归 叁",
    "status": "approved"
   },
   {
@@ -203719,6 +203719,186 @@
    "layer": "template",
    "label": "HomeBannerTimeFormatCalc",
    "translation": "～统计中～",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "8dc4e2b82ab258ae77e76067c990da5c33561b30ffc8ac8087273aebf9464a36",
+   "translation": "灯笼",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "ClubObjectItem_Name_140100",
+   "translation": "灯笼",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "ShopProduct_4_ProductName_110200",
+   "translation": "灯笼",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "ShopProduct_5_ProductName_116",
+   "translation": "灯笼",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "SpotObjectItem_Name_140100",
+   "translation": "灯笼",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "06c898b725a0813f4b8af4456ed4513dcb10ced7a4d7454680905e23729491c1",
+   "translation": "添水",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "ClubObjectItem_Name_60100",
+   "translation": "添水",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "ShopProduct_4_ProductName_105700",
+   "translation": "添水",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "ShopProduct_5_ProductName_71",
+   "translation": "添水",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "SpotObjectItem_Name_60100",
+   "translation": "添水",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "07f14110670f3297f0ccdea6ace2ad0a846e895c198161e6ce500badb628a894",
+   "translation": "灶台",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "SpotObjectItem_Name_9001200",
+   "translation": "灶台",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "27313099abf29a093e2f5e5ea55c4215289c89835a0b253011d65e21afdade9c",
+   "translation": "鲤鱼旗",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "SpotObjectItem_Name_8000100",
+   "translation": "鲤鱼旗",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "93f712a8e4ab92c059ebd138819932fad8c8246381fdbef94bfbed909931a697",
+   "translation": "暖帘",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "SpotObjectItem_Name_9001300",
+   "translation": "暖帘",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "940d0e8b08fb0571a49e7bc7302995c1ebd79bf4762aa44c1ea9be5935d1865a",
+   "translation": "黑球",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "CharacterParameter_Name_800",
+   "translation": "黑球",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "CharacterParameter_ShortName_800",
+   "translation": "黑球",
+   "status": "approved"
+  },
+  {
+   "layer": "template",
+   "label": "Heroine_Name_137",
+   "translation": "黑球",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "9ed16bdb0ff68d061e349c6c00443ac27dadf957a7567e59d0993e7e0921ba62",
+   "translation": "队伍1",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "50962703e9e165e7c20d8d2e797a1704337b109811a6c565f15b45dde8033716",
+   "translation": "队伍2",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "8922009b012e1152992387737d5591a31b4460c318d79935a928f66675d75219",
+   "translation": "队伍3",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "bf0f20818d8aa06e677e31d583aaaf4aef41a0bd3bcae2db9a0894bb51f41fc9",
+   "translation": "队伍4",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "b7cc6ce01e68353aa09fd3cc1528b44283c9e019c0197340b0df5b65d5807014",
+   "translation": "队伍5",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "3c3ccb52aa7e010419e86444cc7d30851f7c41baabd06c156b38d48955dcd766",
+   "translation": "队伍6",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "7af58f5c541eeaf127cc7a30276c80afba2130d8f7d34a14b71ac744b0094b91",
+   "translation": "队伍7",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "dcfc61e5680079074d5b0ea0f78e636d4fdb85e18c55be47f3607a93ea19abf1",
+   "translation": "队伍8",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "5dc1da1899e202f5417bf91006c794e8f4ebc64a98e3c2cb1fd2032fd8ba80a1",
+   "translation": "队伍9",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "7093ce2a9ee3f216e88c897b62462743f5276a4a888f376c3c8395c3183fc8b5",
+   "translation": "队伍10",
    "status": "approved"
   },
   {

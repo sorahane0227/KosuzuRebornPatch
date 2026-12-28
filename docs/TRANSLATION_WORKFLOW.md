@@ -2,7 +2,7 @@
 
 本工作流把本地 master 文本快照变成可发布的简体中文翻译表与 KZTP v1 翻译包。**完整日文原文、本地 master 快照、工作台和密钥只存在于 gitignored 的 `_local/`；仓库只接收译文、原文哈希、模板 label 和脱敏报告。**
 
-> 当前状态（2026-12-28）：master 文本 83 批 / 15,823 条完成后经 v2/v3 修订，共 33,953 条（15,831 display + 18,122 template）；v4 已完成独立下载剧情脚本 143 批 / 56,677 条并入 `payload/translations/zh_Hans.json`，总计 **90,630 条**（display 72,508 / template 18,122；1,040 条受保护原文）；v5 完全移除拼音 ruby；v6 完成全量剧情风格润色、标点规范化、角色语音气泡换行整理与剧本多行块智能合并（143/143 批，严格审计 0 errors，594 条良性告警）。字形审计 90,630 条 / 1,498,930 去重码点 / 缺字 0；最终 KZTP 9,909,438 B、bundle v0.6.0 与重签 APK 已生成并在 Android 14 模拟器覆盖安装（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文显示、气泡/对白排版与联网正常）。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§13，v5/v6 操作见 §8。
+> 当前状态（2026-12-28）：master 文本 83 批 / 15,823 条完成后经 v2/v3 修订，共 33,953 条（15,831 display + 18,122 template）；v4 已完成独立下载剧情脚本 143 批 / 56,677 条并入 `payload/translations/zh_Hans.json`，总计 90,630 条；v5 完全移除拼音 ruby；v6 完成全量剧情风格润色、标点规范化、角色语音气泡换行整理与剧本多行块智能合并（143/143 批，严格审计 0 errors，594 条良性告警）；**v7 最终**补译 6 个漏翻项目名、新增默认队伍名“队伍1”…“队伍10”并统一“幻想回归 壹/贰/叁”，总计 **90,660 条**（display 72,524 / template 18,136；1,040 条受保护原文）。字形审计 90,660 条 / 1,499,001 去重码点 / 缺字 0；最终 KZTP 9,911,444 B（`5488290f…`，source_set_id `17345884320347879598`）、bundle v0.7.0 与重签 APK（115,926,708 B，`c19810aa…`）已生成并在 Android 14 模拟器覆盖安装（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文显示、气泡/对白排版、“队伍1”“幻想回归 叁/贰”与联网正常）。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§14，v5/v6 操作见 §8，v7 补漏见 §9。
 
 前置：
 
@@ -202,3 +202,14 @@ python3 -I tools/story-prod/audit_story_results.py \
 - 润色完毕且审计 0 errors 后，用 master-only 基准（`_local/stage4/prod_v3/zh_Hans.replaced.json`，33,953 条；去拼音并跑气泡处理后为 `_local/stage4/prod_v6/base_master_v3.bubble_preview.json`）重建全量 payload：
   `merge_story.py --work-dir _local/stage4/story_style --results-dir _local/stage4/story_style/results --base _local/stage4/prod_v6/base_master_v3.bubble_preview.json --forbid-style-tags --out ...`；随后合并 source cache、字形审计、KZTP、bundle、APK 并模拟器覆盖安装验证。
 - v6 实际结果（2026-12-28）：143/143 批、56,677 条全部并入，0 errors、594 条良性告警；`normalize_style_punctuation.py` 处理 `……。` 144 处、中文标点后 U+3000 5,023 处（保留字面首尾空白）；气泡处理 4,693 条中变更 3,225 条（移除 4,030 处硬换行、保留 3,078 处句末换行、去除 `……。` 246 处）；合并后 90,630 条，`payload/translations/zh_Hans.json` SHA-256 `59338dcc73773a68aa504d3d4002dbd8010caf51e77348000e18dc06f8ae704c`，KZTP 9,909,438 B / `bc469644…` / source_set_id `13650252762148322182`，bundle v0.6.0，APK 115,926,192 B / `db8e6268…`；字形审计 1,498,930 去重码点 / 缺字 0；Android 14 模拟器最终实装验证见 `docs/STAGE4_PRODUCTION_REPORT.md` §13.4。注意：最终全包中仍余少量 master 基线非剧情条目的旧标点/直角引号/曲名 `...`，未做全局改动。
+
+## 9. v7 补漏：项目名、默认队伍名与数字统一（2026-12-28）
+
+- 漏翻审计：master 快照未覆盖的非保护值中，600 条为纯 Yomi、7 条为内部非显示值、6 条为可显示项目名（因同源也有 Yomi label 被误归类）。`prepare_inventory.py` 已修正：同一源值存在任何非 `aux_reading` 类别时丢弃 `aux_reading` 主分类。
+- 本地新增 `tools/translation-prod/apply_additions.py`（输入 schema `kosuzu.translation_additions.v1`，输出报告 `kosuzu.translation_additions_report.v1`）：向既有 payload 幂等追加 `{source, translation, template_labels}`；逐条校验显示对、额外占位符/标签与模板语法，遇到与现有译文冲突则报错。示例：
+  `python3 -I tools/translation-prod/apply_additions.py --translations <base.json> --additions _local/stage4/prod_v7/additions.json --out <out.json> --report <report.json>`
+- `_local/stage4/prod_v7/additions.json` 共 16 条：`ぼんぼり`→灯笼、`ししおどし`→添水、`かまど`→灶台、`こいのぼり`→鲤鱼旗、`のれん`→暖帘、`黒球`→黑球（附带对应模板 label），以及运行时默认队伍名 `パーティ1`…`パーティ10`→`队伍1`…`队伍10`（无模板 label，源缓存需补充这 10 个哈希）。
+- 数字统一：`_local/stage4/prod_v7/numeral_rules.json` 对源文 `幻想回帰 参`（display 源哈希 `84613fef2d438cefa38073b451fb784b9e8fa111853e6466c57223ea8144b497`，模板 `Shop_ShopName_106`）应用 `其三`→`叁`，经 `replace_terms.py` 修改 display/template 各 1 条；其余 `壱`/`弐` 已为“壹/贰”。
+- v7 流程：v6 master-only 基线（`_local/stage4/prod_v6/base_master_v3.bubble_preview.json`，33,953 条）→ `apply_additions.py` 得 33,983 条（+16 display / +14 template）→ `replace_terms.py` 得 33,983 条（2 条数字替换）→ 用 `_local/stage4/prod_v7/source_cache.json`（74,171 个源哈希）与 `story_style` 结果重建全量 90,660 条 → 普通 `python3 tools/translation-prod/audit_glyphs.py` 审计（90,660 条 / 1,499,001 码点 / 缺字 0）→ KZTP 9,911,444 B（`5488290f…`，source_set_id `17345884320347879598`，CRC32 `1539188213`）→ bundle v0.7.0 → APK 115,926,708 B（`c19810aa…`）→ 模拟器覆盖安装验证“队伍1”“幻想回归 叁/贰”与联网正常。
+- 注意：glyph 审计脚本依赖 fontTools，须用普通 `python3`（不要加 `-I`）；其余校验工具使用 `python3 -I`。
+

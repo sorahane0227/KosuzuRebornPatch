@@ -1,7 +1,7 @@
 # Stage 4 报告：简体中文正式翻译生产（主机侧完成）
 
-- 日期：2026-12-27（v2/v3/v4/v5/v6 更新至 2026-12-28）
-- 状态：**v6 最终版完成：v5 完全移除拼音 ruby 注音；v6 完成全量剧情风格润色、角色语音气泡换行整理与剧本多行块智能合并。Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文显示、排版与联网正常，无网络/崩溃错误，见 §12–§13）**
+- 日期：2026-12-27（v2/v3/v4/v5/v6/v7 更新至 2026-12-28）
+- 状态：**v7 为最新最终版：在 v6（去拼音 ruby、全量剧情风格润色、气泡换行整理、剧本多行块智能合并）基础上修复漏翻项目名、默认队伍名并统一“幻想回归”大写数字。Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文显示、排版与联网正常，无网络/崩溃错误，见 §12–§14）**
 - 目标版本：`com.dena.a12026801` 2.1.0 / versionCode 2092 / arm64-v8a
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
@@ -273,3 +273,28 @@
 - 模拟器 `emulator-5554`：最终 APK `adb install -r` 覆盖安装，**UID 10196** 与外部数据 **3.0G** 保留；启动日志 `pack ok: entries=90630 display=72508 template=18122 protected=1040 source_set=13650252762148322182`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=5 translation=enabled`，完整 logcat 无 Curl/UNITYTLS/FATAL/SIGSEGV/10017，活动信息加载正常。
 - 实机排版验收：首页角色气泡（庭渡久侘歌）由原先 4 行碎断变为两行自然排版（「虽说都是鸡，但我是庭渡的神。」换行「姑且也算是相当了不起的立场呢。」，首句句号后换行保留）；主线第 1 章开场显示「哎呀……？这是从哪里迷路进来的呢？」（原标点后的全角空格已去除，无拼音、无重叠）并保留句末换行「这种地方居然会有猫来。」；后续对白「复兴起来，可以吗？用你的双手。」等中文自然；story 日志 `apply story: lines=11 speakers=0 bytes=2038`、`apply story: lines=47 speakers=25 bytes=9734`。首页/章节大图内嵌按钮文字仍为日文（不在范围）。
 - 测试合计：host **89** core + **113** music-part + **18** story-script；translation-prod **27**；story-prod **16**；census **9**；stage3 **11** + adapter-gen **7**；Rust **2**，全部通过。未做逐条母语人工审校与长时 atlas 压测。
+
+## 14. 2026-12-28 v7：补漏项目名、默认队伍名与“幻想回归”数字统一
+
+### 14.1 缺失翻译审计
+
+- 依据 master 快照审计（17,484 条唯一日文值，减去 1,040 条受保护值）：v6 译文包未覆盖的非保护字符串共 613 条，其中 600 条为仅作 Yomi 读音的 aux 条目、7 条为内部非显示值、6 条为可显示项目名被同一源值上的 Yomi label 误归类为 `aux_reading` 而漏翻。
+- 补译 6 条项目名：`ぼんぼり`→灯笼、`ししおどし`→添水、`かまど`→灶台、`こいのぼり`→鲤鱼旗、`のれん`→暖帘、`黒球`→黑球；对应模板 label 一并绑定（如 `ClubObjectItem_Name_140100`、`SpotObjectItem_Name_60100`、`CharacterParameter_Name_800`、`Heroine_Name_137` 等）。
+- 默认队伍名 `パーティ1`…`パーティ10` 为运行时字面量，不在 master 快照中；v6 无对应 display 项，模拟器文本日志确认界面直接显示 `パーティ1`。v7 新增 10 条 display 译文 `队伍1`…`队伍10`，不依赖队伍创建环境或存档中的旧名字；已有自定义队名不会被改写。
+- “幻想回归”系列数字统一：源文 `幻想回帰 参`（display 源哈希 `84613fef2d438cefa38073b451fb784b9e8fa111853e6466c57223ea8144b497`，模板 label `Shop_ShopName_106`）译文由“幻想回归 其三”改为“幻想回归 叁”；`壱`/`弐` 此前已为“壹”/“贰”。
+
+### 14.2 工具与测试
+
+- 新增 `tools/translation-prod/apply_additions.py`（schema `kosuzu.translation_additions.v1`，报告 `kosuzu.translation_additions_report.v1`），以本地 additions 清单向既有 payload 幂等追加 display/template 条目；校验 `validate_display_pair`、额外 token、模板语法与重复冲突。
+- `tools/translation-prod/prepare_inventory.py` 修正主分类逻辑：同一源值存在非 `aux_reading` 类别时不再被纯 Yomi 类别遮蔽（`test_yomi_label_does_not_hide_displayable_item_name`）。
+- 本地 additions 共 16 条（6 项目名 + 10 默认队伍名），基于 v6 的 master-only 基线（33,953 条）生成 33,983 条（display 15,847 / template 18,136；新增 display 16、template 14）；再用 `replace_terms.py` 应用数字修订规则（2 条）。
+- 测试：translation-prod 30 项通过（新增 `test_yomi_label_does_not_hide_displayable_item_name`、`ApplyAdditionsTests`）；其余宿主/剧情/普查/Stage 3/Rust 测试同 v6 并全部复跑通过。
+
+### 14.3 v7 最终产物与模拟器验收
+
+- 合并：`merge_story.py --work-dir _local/stage4/story_style --results-dir _local/stage4/story_style/results --base _local/stage4/prod_v7/base_master_v3.fixed.json --out _local/stage4/prod_v7/payload/zh_Hans.json --forbid-style-tags`，143 批 / 56,677 条剧情译文全部并入，0 冲突；总计 **90,660 条**（display **72,524** / template **18,136**；protected 1,040；594 条良性告警）。
+- 仓库 `payload/translations/zh_Hans.json`：18,230,631 B，SHA-256 `ac5d5940e60d58fc691e9e064349cc9cb6d6f2c6c357de55c52e8072d8ef3351`；源缓存 `_local/stage4/prod_v7/source_cache.json` 补齐 10 条默认队伍名后共 74,171 个源哈希。
+- 字形审计（Noto Sans CJK SC Regular；需普通 `python3` 以加载 fontTools）：**90,660 条 / 1,499,001 个去重码点 / 缺字 0**（`_local/stage4/prod_v7/glyph_audit.json`）。
+- KZTP v1 `_local/stage4/prod_v7/payload/kosuzu_zh_hans.bin`：**9,911,444 B**，SHA-256 `5488290f86e388b0ce9a72ca29699498f4a27c5d6304015fc8d6c4be823de92d`，`source_set_id` `17345884320347879598`，CRC32 `1539188213`，display 72,524 / template 18,136 / protected 1,040。
+- Bundle `_local/stage4/prod_v7/bundle`：id `dankagu-zh-hans-2092`，version **`0.7.0`**，5 个角色文件；native module、wrapper、adapter、font 与 v6 相同（`802fbfab…` / `7473eab2…` / `11d169b6…` / `681263c5…`）。APK `_local/stage4/prod_v7/patched_stage4_v7.apk`：**115,926,708 B**，SHA-256 `c19810aac931f721c2269c7152caacfb1525beb2c01c4ee110f1e88ac298bdee`；CLI `verify` 为 valid=true、5 files、v1/v2/v3 均 true。
+- 模拟器 `emulator-5554`：`adb -s emulator-5554 install -r` 覆盖安装成功，UID 10196 与 3.0G 数据保留；日志 `pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=17345884320347879598`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=5 translation=enabled`，启动活动信息加载正常，无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。实机确认：队伍选择界面显示“队伍1”；商店显示“幻想回归 叁”与“幻想回归 贰”；启动加载项目名日志出现“添水”等新译名。首页顶部与底部图片内嵌按钮仍为日文（不在范围）。

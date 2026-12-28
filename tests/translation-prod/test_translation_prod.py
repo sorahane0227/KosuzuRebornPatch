@@ -22,6 +22,7 @@ import rules  # noqa: E402
 import validate_result as vr  # noqa: E402
 import strip_pinyin_ruby as strip  # noqa: E402
 import reflow_bubble_newlines as bubble  # noqa: E402
+import apply_additions as addl  # noqa: E402
 import build_translation_pack as pack  # noqa: E402
 
 
@@ -170,6 +171,21 @@ class InventoryTests(unittest.TestCase):
         self.assertIn("こんにちは {0}", batch_ids)
         for source in batch_ids:
             self.assertEqual(cache[sha(source)], source)
+
+    def test_yomi_label_does_not_hide_displayable_item_name(self):
+        snap = self.snapshot()
+        snap["maps"]["MessageMap"].extend([
+            {"label": "SpotObjectItem_Name_1", "value": "かえで"},
+            {"label": "SpotObjectItem_NameYomi_1", "value": "かえで"},
+            {"label": "SpotObjectItem_NameYomi_2", "value": "よみだけ"},
+        ])
+        inv, _, _, labels = prep.build_inventory(snap)
+        by_src = {it["source"]: it for it in inv["items"]}
+        self.assertEqual(by_src["かえで"]["bucket"], "content_metadata")
+        self.assertEqual(by_src["よみだけ"]["bucket"], "aux_reading")
+        self.assertIn("SpotObjectItem_Name_1", labels[sha("かえで")])
+        self.assertIn("かえで", {it["source"] for b in prep._split_batches(inv) for it in b["items"]})
+        self.assertNotIn("よみだけ", {it["source"] for b in prep._split_batches(inv) for it in b["items"]})
 
     def test_existing_display_excluded_and_guard(self):
         snap = self.snapshot()
@@ -564,6 +580,64 @@ class BubbleReflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bubble.reflow_payload({"schema": "wrong", "entries": []},
                                   {"schema": "kosuzu.translation_inventory.v1", "items": []})
+
+
+class ApplyAdditionsTests(unittest.TestCase):
+    def payload(self):
+        return {"schema": "kosuzu.translations.v1", "language": "zh-Hans",
+                "source_language": "ja-JP", "entries": [
+                    {"layer": "display", "source_sha256": sha("既存"), "translation": "已有",
+                     "status": "approved"}]}
+
+    def doc(self):
+        return {"schema": "kosuzu.translation_additions.v1", "additions": [
+            {"source": "ぼんぼり", "translation": "灯笼",
+             "template_labels": ["ClubObjectItem_Name_140100", "SpotObjectItem_Name_140100"]},
+            {"source": "かまど", "translation": "灶台",
+             "template_labels": ["SpotObjectItem_Name_9001200"]},
+        ]}
+
+    def test_additions_append_display_and_templates_idempotently(self):
+        additions = addl.load_additions(self.doc())
+        out, report = addl.apply_additions(self.payload(), additions)
+        self.assertEqual(report["added_display"], 2)
+        self.assertEqual(report["added_template"], 3)
+        self.assertEqual(report["entries_before"], 1)
+        self.assertEqual(report["entries_after"], 6)
+        self.assertEqual(len(out["entries"]), 6)
+        display = {e["source_sha256"]: e["translation"] for e in out["entries"] if e["layer"] == "display"}
+        template = {e["label"]: e["translation"] for e in out["entries"] if e["layer"] == "template"}
+        self.assertEqual(display[sha("ぼんぼり")], "灯笼")
+        self.assertEqual(template["SpotObjectItem_Name_140100"], "灯笼")
+        self.assertEqual(template["SpotObjectItem_Name_9001200"], "灶台")
+        again, report2 = addl.apply_additions(out, additions)
+        self.assertEqual(report2["added_display"], 0)
+        self.assertEqual(report2["added_template"], 0)
+        self.assertEqual(report2["skipped_display"], 2)
+        self.assertEqual(report2["skipped_template"], 3)
+        self.assertEqual(again, out)
+
+    def test_conflict_and_invalid_addition_rejected(self):
+        additions = addl.load_additions(self.doc())
+        out, _ = addl.apply_additions(self.payload(), additions)
+        same_sha_diff = {"schema": "kosuzu.translation_additions.v1", "additions": [
+            {"source": "ぼんぼり", "translation": "雪洞", "template_labels": []}]}
+        with self.assertRaises(addl.AdditionError):
+            addl.apply_additions(out, addl.load_additions(same_sha_diff))
+        same_label_diff = {"schema": "kosuzu.translation_additions.v1", "additions": [
+            {"source": "別の語", "translation": "另一译", "template_labels": ["SpotObjectItem_Name_140100"]}]}
+        with self.assertRaises(addl.AdditionError):
+            addl.apply_additions(out, addl.load_additions(same_label_diff))
+        bad_tag = {"schema": "kosuzu.translation_additions.v1", "additions": [
+            {"source": "<b>テスト</b>", "translation": "<b>测试", "template_labels": []}]}
+        with self.assertRaises(addl.AdditionError):
+            addl.load_additions(bad_tag)
+        dup = {"schema": "kosuzu.translation_additions.v1", "additions": [
+            {"source": "ぼんぼり", "translation": "灯笼", "template_labels": []},
+            {"source": "ぼんぼり", "translation": "灯笼", "template_labels": []}]}
+        with self.assertRaises(addl.AdditionError):
+            addl.load_additions(dup)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
