@@ -3,7 +3,7 @@
 《弹幕神乐 Reborn》（ダンカグ Reborn）Android 版简体中文本地化补丁工具与翻译数据。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Platform: Windows | macOS | Linux](https://img.shields.io/badge/patcher-Windows%20%7C%20macOS%20%7C%20Linux-blue.svg)](#三使用教程)
+[![Platform: Windows | macOS | Linux](https://img.shields.io/badge/patcher-Windows%20%7C%20macOS%20%7C%20Linux-blue.svg)](#二使用教程)
 [![Game platform: Android](https://img.shields.io/badge/game-Android%20only-3ddc84.svg)](#一项目简介)
 
 > **当前仅支持 Android 平台。** 本项目的补丁器可在 Windows、macOS、Linux 电脑上运行，但被补丁的游戏只有 Android（arm64-v8a）版本；暂不支持 iOS 或其他平台。
@@ -11,8 +11,8 @@
 ## 目录
 
 - [一、项目简介](#一项目简介)
-- [二、技术实现方案](#二技术实现方案)
-- [三、使用教程](#三使用教程)
+- [二、使用教程](#二使用教程)
+- [三、技术实现方案](#三技术实现方案)
 - [四、版权与许可](#四版权与许可)
 - [参与贡献](#参与贡献)
 - [文档索引](#文档索引)
@@ -46,46 +46,7 @@
 
 ---
 
-## 二、技术实现方案
-
-整体思路是：**不修改游戏服务器交互与校验逻辑，只在客户端侧拦截文本渲染入口，把日文字符串替换为简体中文**。所有处理在离线电脑上完成。
-
-### 1. 离线补丁器（Rust CLI）
-
-- 单仓库 Rust workspace：`crates/patch-core`（APK 解析与重打包、AXML 编辑、KZTP 翻译载荷打包与校验、ECDSA P-256 签名、密钥管理、补丁包清单校验）+ `crates/patcher-app`（跨平台 CLI，中文人类可读输出与 `--json` 机器输出）。
-- **补丁流程**：校验原版 APK（包名、versionCode、签名、原生库 build-id 等）→ 校验补丁包清单与哈希 → 替换 `lib/arm64-v8a/libmain.so` 为加载包装器并把原库改名 `liborig.so` → 注入 `libkosuzu_patch.so`、中文字体 `assets/font/common.xab`、翻译载荷、界面贴图 bundle（`c_ui`、`hako`、`m_ep`）→ 修改 `AndroidManifest.xml` 应用名 → 对齐 ZIP 条目（16 KB 页对齐）→ 使用本机 ECDSA P-256 密钥生成 v1 JAR 签名与 APK Signing Block v2/v3 签名。
-- **补丁包**：`kosuzu.bundle.v1` 清单锁定各组件哈希；包含版本适配器（hook 地址与机器码指纹）、原生模块、包装器、KZTP 翻译载荷、字体与 UI 贴图 bundle。`bundle verify` 可离线校验完整性。
-- **CLI 功能**：`inspect`（检查原版 APK）、`doctor`（环境与密钥诊断）、`patch`（生成 patched APK）、`verify`（校验 patched APK）、`bundle create/verify`、`key show/generate/export/import/rotate`、`export-logs`。
-- **可重复**：同一原版 APK、同一补丁包与同一密钥在 Linux/macOS 上产生确定输出；Windows 可执行文件本身不保证逐字节可复现。
-
-### 2. 运行时原生补丁（C++17，arm64-v8a）
-
-- `libmain.so` 被替换为极薄的包装器：先转发原版 `JNI_OnLoad`，再加载 `libkosuzu_patch.so` 并调用初始化入口。
-- 原生模块**不依赖 STL/异常/RTTI**，启动时校验自身 `libil2cpp.so`/`libunity.so` build-id、锚点符号地址、hook 函数入口机器码与 KZTP 载荷 CRC；任何校验失败即回滚，不改变游戏行为。
-- 当前共 **6 个 hook**（版本适配器按精确地址 + 入口指纹定位，不使用模糊特征扫描）：
-  1. `TMP_Text.PopulateTextBackingArray` 的 `string`、`StringBuilder`、`char[]` 三个重载：拦截 TextMeshPro 文本设置，按原文哈希查表替换为译文（显示层）。
-  2. `MessageMapAccessor.GetMessageByLabel`：按标签获取消息时返回绑定后的模板译文，并还原运行时占位符（模板层）。
-  3. `GameEventScriptCommandList.SetCommandList`：读取已下载解密的剧情脚本，逐行替换 `TALK`/`TALK_SD`/`SET_TALK_POPUP` 等命令中的文本，并按中文标点规则合并被日文排版拆开的多行块。
-  4. `AssetBundleProvider.IsEmbeddedBundle`：对本地化过的 `layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab` 返回“内嵌存在”，使 `AssetBundle.LoadFromFileAsync` 直接加载 APK 内替换后的 UnityFS 资源包，覆盖线上下载的原始贴图（不改动游戏缓存与服务器数据）。
-- 文本安全：翻译数据只替换文本；validator 强制校验占位符、TMP 标签、受保护专有名词与换行边界；含拼音的 `<style=pN>` 注音在译文与模板中被禁止。
-- 本地日志通过 `debug.kosuzu_patch.log` 属性控制（0 关闭，默认 3），不记录账号敏感信息。
-
-### 3. 翻译数据与字体管线（Python 工具）
-
-- 翻译条目保存在 [payload/translations/zh_Hans.json](payload/translations/zh_Hans.json)，构建为紧凑二进制 **KZTP v1** 载荷后随补丁包分发；原始日文文本、master 解包与缓存**不入库**，仅保存在维护者本地 `_local/`。
-- 离线字体管线把 Noto Sans CJK SC 嵌入 `common.xab` 为动态 TMP 字体（4096×4096 可读 Alpha8 图集，初始图集清零），避免缺字与动态字形缺失。
-- 贴图本地化管线解析 Unity `SpriteAtlas` 图集，用与原文一致的字重、颜色、描边与锚点位置渲染中文并只重写受影响的 ETC2 纹理块，其余字节保持不变；输出资源报告供审计。
-- 翻译流程包含：全量文本普查 → 分批翻译 → 占位符/标签/术语/保护词校验 → 剧情风格润色 → 标点规范化 → 字形覆盖审计 → 术语一致性审计 → 打包校验。
-
-### 4. 测试与发布
-
-- 测试覆盖：Rust 核心（载荷校验、签名、AXML）、原生 C++ 核心（文本校验、Music_Part 前缀、剧情块合并）、Python 工具链（翻译生产、剧情生产、普查、UI 贴图、发布打包）、Stage3 端到端补丁/验签测试，以及发布合规与术语审计。
-- GitHub Actions 在 Linux、macOS（universal）、Windows 构建 CLI 并运行测试，产出三端 CLI 归档与不含 APK 的补丁载荷归档；`SHA256SUMS` 随 Release 发布。
-- 详细技术记录见 [docs/TECHNICAL_BASELINE.md](docs/TECHNICAL_BASELINE.md)、[docs/STAGE4_PRODUCTION_REPORT.md](docs/STAGE4_PRODUCTION_REPORT.md)、[docs/STAGE5_REPORT.md](docs/STAGE5_REPORT.md)、[docs/STAGE6_REPORT.md](docs/STAGE6_REPORT.md)。
-
----
-
-## 三、使用教程
+## 二、使用教程
 
 > - **应ダンカグ Reborn作者要求，本项目不会二次分发任何游戏文件**
 > - **原版 → 汉化包：必须先卸载原版**；卸载前先在游戏内创建并记录引继 ID（继承 ID），确认账号已绑定。卸载会清空本地数据，未记录可能找不回账号与进度。
@@ -182,6 +143,21 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
 - **反馈问题**：附截图、出现位置、当前中文和建议译文；不要贴大段原始文本、APK 或密钥。详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 更多安装、回退与开发者说明见 [scripts/release/README-INSTALL.md](scripts/release/README-INSTALL.md)。
+
+---
+
+## 三、技术实现方案
+
+**思路：** 不改服务器交互与校验逻辑，只在客户端拦截文本渲染入口，把日文替换为简体中文；所有处理在离线电脑上完成。
+
+- **加载方式**：`libmain.so` 替换为薄包装器，先转发原版 `JNI_OnLoad`，再加载 `libkosuzu_patch.so`。
+- **启动校验**：原生模块不依赖 STL/异常/RTTI；启动时校验 `libil2cpp.so`/`libunity.so` build-id、锚点符号、hook 入口机器码与 KZTP 载荷 CRC，任一项失败即回滚，不改变游戏行为。
+- **6 个运行时 hook**：版本适配器按精确地址与入口指纹定位——
+  1. `TMP_Text.PopulateTextBackingArray` 三个重载：按原文哈希替换界面与内容文本（显示层）。
+  2. `MessageMapAccessor.GetMessageByLabel`：返回模板译文并还原运行时占位符（模板层）。
+  3. `GameEventScriptCommandList.SetCommandList`：替换已解密剧情脚本中的文本，并合并被日文排版拆开的多行块。
+  4. `AssetBundleProvider.IsEmbeddedBundle`：让三处本地化贴图 `layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab` 直接从 APK 加载，不改游戏缓存与服务器数据。
+- **安全与日志**：译文校验占位符、TMP 标签、受保护专有名词与换行边界，并禁止拼音 `<style=pN>` 注音；本地日志由 `debug.kosuzu_patch.log` 控制（0 关闭，默认 3），不记录账号敏感信息。
 
 ---
 
