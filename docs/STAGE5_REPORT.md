@@ -76,8 +76,8 @@
 
 ## 5. 未完成与边界
 
-- 未创建 GitHub Release、未上传归档到外部发布渠道；按项目交付决策，不随工具分发任何游戏 APK。
+- 本阶段（0.10.0）未创建 GitHub Release、未上传归档到外部发布渠道；后续 Stage 6 已发布首个公开版本 v0.11.0（2026-12-29，见 `docs/STAGE6_REPORT.md`）。按项目交付决策，不随工具分发任何游戏 APK。
 - 未对物理 Android 16 真机执行安装/联调（用户要求物理设备操作前须确认；模拟器已按用户电池要求停止）；真机/完整业务联网矩阵归入 Stage 6。
 - 未做 macOS 代码签名/公证、Windows Authenticode 签名；`README-INSTALL.md` 已说明 SmartScreen 与 macOS quarantine 处理方式。
 - 发布归档内的 CLI 为 CI 构建产物，未经独立可复现构建（reproducible builds）比对；归档本身是确定性打包脚本生成的固定格式，但 Windows 二进制当前不是位级可复现（见 §4）。
-- Stage 6 加固/正式发布（W^X、16 KB 页、反射符号定位、逐界面截图复核、长时字体 atlas 与完整联网回归）尚未开始，等待用户指令。
+- 后续 Stage 6 主机侧已完成并发布 v0.11.0（应用名称改写、合规/术语审计、16 KB ELF 对齐静态检查、三端 CI 与发布归档；见 `docs/STAGE6_REPORT.md`）；设备实测项（W^X 收紧、反射符号定位、逐界面截图复核、长时字体 atlas、完整联网回归与物理真机）仍待用户确认后验收。

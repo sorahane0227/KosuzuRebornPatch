@@ -1,6 +1,6 @@
 # KosuzuRebornPatch
 
-> 当前状态：**Stage 1–5 已完成；v10.0 为最新最终载荷，跨平台 CLI 0.11.0 三端发布打包与 CI 已通过；Stage 6 加固/发布进行中**。v9 已完成“景点”→“地标”、“箱庭”→“幻想箱庭”、剧情选择 `はい` 显示“好”、底部“弹幕神乐”字号增大一号与“幻想箱庭”同字号同位置、3 组 17 个烘焙图标中文化（`ガチャ`→“梦见签”）以及 4 张剧情入口横幅新增中文标题行（`m_ep/img.xab` 覆盖；仍为 6 个 hook）。**v10** 完成非剧情主数据标点清理（角括号 `「」『』`→`“”‘’`、`……。`→`……`、中文标点后全角空格清理，受保护专名/标签/占位符与首尾空白保留）：最终译文包 **90,660 条**（display 72,524 / template 18,136；1,040 条受保护专有名词保持原文），`payload/translations/zh_Hans.json` **18,229,737 B** SHA-256 `b430bc953bba0fc46c8485065da733ac5b23de5e8ac25a6ba1e83404b6567056`，字形审计 1,498,703 去重码点 / 缺字 0；KZTP **9,910,848 B** SHA-256 `03308cd108f1ff4c4fd60b18e9758fb55e6cd85364d16d83509556f613b4c6ce`（`source_set_id` `2951952190501079516`，CRC32 `2898047230`）；原生模块 252,648 B（`90931ac1…`，GCC 警告清零）；bundle **v0.10.0**（8 文件）与重签 APK **120,128,944 B**（`766f5a91…`，v1/v2/v3 验证通过）。**Stage 5** 仅保留跨平台 CLI（GUI 已取消）：CLI 帮助/错误提示/退出码提示中文化（版本 `0.10.0`），确定性发布打包脚本（Linux x86_64 musl 静态、Windows x86_64 静态 CRT、macOS universal lipo；补丁载荷 zip 不含 APK），`THIRD_PARTY_NOTICES.md`、OFL 声明与 `README-INSTALL.md`，GitHub Actions 三端构建 + Linux 可移植引擎测试全部通过；最终本地发布归档与 `SHA256SUMS` 位于 `_local/stage5/dist/`（仅本地）。**CLI 0.11.0**（2026-12-28）新增输出 APK 应用名称改写：`patch` 会把 `AndroidManifest.xml` 的 `application` 标签设为 `东方弹幕神乐 Reborn`（保留包名 `com.dena.a12026801`、versionCode 2092、versionName 2.1.0 及所有组件/权限，不改变签名校验与联网逻辑），`inspect`/`verify` 报告 `app_label` 且 `verify` 强制校验该名称；发布包仍不含 APK。详见 `docs/STAGE4_PRODUCTION_REPORT.md` §15–§17、`docs/STAGE5_REPORT.md`。
+> 当前状态：**Stage 1–5 已完成；Stage 6 主机侧加固、合规审计与首次发布已完成，首个公开版本 v0.11.0 已发布**（https://github.com/sorahane0227/KosuzuRebornPatch/releases/tag/v0.11.0 ；CI 运行 `52331870069` 四个 job 全部成功）。发布资产仅含三端 CLI、补丁载荷与 `SHA256SUMS`，**不含 APK/原版字体/密钥**；设备实测项（真机矩阵、完整网络回归、性能、16 KB 真机、物理 OPPO Android 16）因用户要求停止模拟器且未授权物理真机，列为待用户验收（详见 `docs/STAGE6_REPORT.md`）。**CLI 0.11.0**：`patch` 将输出 APK 的 `AndroidManifest.xml` `application@label` 设为“东方弹幕神乐 Reborn”（保留包名 `com.dena.a12026801`、versionCode 2092、versionName 2.1.0 及组件/权限，不改变联网逻辑），`verify` 强制校验 `app_label`。**载荷 v10**（bundle `0.11.0`，8 文件）：译文 **90,660 条**（display 72,524 / template 18,136；1,040 条受保护专名保持原文），`payload/translations/zh_Hans.json` 18,229,737 B SHA-256 `b430bc953bba0fc46c8485065da733ac5b23de5e8ac25a6ba1e83404b6567056`，字形审计 1,498,703 去重码点 / 缺字 0；KZTP 9,910,848 B SHA-256 `03308cd108f1ff4c4fd60b18e9758fb55e6cd85364d16d83509556f613b4c6ce`（`source_set_id` `2951952190501079516`，CRC32 `2898047230`）；原生模块 252,648 B（`90931ac1…`）；6 个 hook，UI 覆盖 `c_ui/hako/m_ep img.xab`。v9 完成“景点”→“地标”、“箱庭”→“幻想箱庭”、剧情选择 `はい`→“好”、底部“弹幕神乐”字号增大一号与“幻想箱庭”同字号同位置、17 个烘焙图标中文化（`ガチャ`→“梦见签”）、4 张剧情入口横幅新增中文标题行；v10 完成非剧情主数据标点清理（共 1,879 条）；术语审计 error 0 / warning 1（人工复核）。**跨平台 GUI 已取消，仅保留跨平台 CLI**；Stage 5 三端发布打包、第三方声明/OFL、`README-INSTALL.md`、GitHub Actions 与可复现归档见 `docs/STAGE5_REPORT.md`；Stage 4 v1–v10 详见 `docs/STAGE4_PRODUCTION_REPORT.md` §12–§17。
 
 > 当前仓库为私有仓库。
 
@@ -40,6 +40,7 @@
 ## 文档
 
 - [完整开发计划](docs/DEVELOPMENT_PLAN.md)
+- [Stage 6 加固、合规与首次发布报告](docs/STAGE6_REPORT.md)
 - [Stage 5 跨平台 CLI 发布报告](docs/STAGE5_REPORT.md)
 - [Stage 3 补丁器 CLI 报告](docs/STAGE3_REPORT.md)
 - [Stage 2 运行时 MVP 报告](docs/STAGE2_REPORT.md)
@@ -53,13 +54,13 @@
 - [模拟器开发调试与数据保留](docs/DEV_WORKFLOW.md)
 - [开发工作约定](CLAUDE.md)
 
-## 用户使用流程（规划）
+## 用户使用流程
 
 1. 用户自行准备与受支持版本一致的原版 APK，并在首次替换前确认账号已绑定、按需备份本地数据。
-2. 运行 KosuzuRebornPatch CLI（如 `inspect` / `patch`），选择原版 APK。
-3. 补丁器校验版本与哈希、注入补丁载荷、重新对齐并签名，生成 `*-patched.apk`。
-4. 首次需要卸载原版后安装 patched APK；之后用同一份本机密钥生成的 patched APK 可以在旧 patched 版本上覆盖升级。
-5. 需要回退时重新安装原版 APK；卸载重装可能清空本地数据，工具会给出明确警告。
+2. 从 GitHub Release 下载对应平台 CLI 与 `patch-bundle-0.11.0.zip`，解压得到 `bundle/`；详细步骤见归档内 `README-INSTALL.md`。
+3. 生成或导入自己的本地签名密钥（`key generate --key <你的密钥文件>`，切勿泄露），再运行 `patch <原版APK> --bundle bundle --output patched.apk --key <密钥>`；补丁器校验版本与哈希、注入补丁载荷、将应用名写为“东方弹幕神乐 Reborn”、重新对齐并签名，输出 patched APK。
+4. 首次从原版切换到 patched 时，两者签名不同，通常需要卸载原版后安装；之后用同一份本机密钥生成的 patched APK 可以在旧 patched 版本上覆盖升级并保留数据。
+5. 需要回退时重新安装原版 APK；卸载重装可能清空本地数据与 Keystore 账号，工具会给出明确警告。
 
 ## 仓库内容边界
 

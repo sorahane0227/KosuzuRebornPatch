@@ -133,4 +133,4 @@ kosuzu-reborn-patch [--json] export-logs --out <json> [...]
 
 1. 按已确认范围进入 Stage 4 翻译生产：先 UI/系统/内容元数据（含碰撞审计、保护字段、占位符/富文本），后剧情/配音台词，推文低优先级，Ruby 注音单独批次；`Music_PartN` 仅译审核通过的角色前缀。
 2. 维持 `_local/` 热更新快照与轻量 manifest；新版本先用 `adapter-gen bootstrap` 产出候选与漂移报告，再构建新 bundle。
-3. Stage 5 跨平台 CLI 发布验证已完成（见 `docs/STAGE5_REPORT.md`）；Stage 6 加固/正式发布（含 16 KB 页、W^X、物理真机与完整联网回归）由用户另行确认；跨平台 GUI 已取消。
+3. Stage 5 跨平台 CLI 发布验证已完成（见 `docs/STAGE5_REPORT.md`）；Stage 6 主机侧加固、合规审计与首次发布已完成并发布 v0.11.0（见 `docs/STAGE6_REPORT.md`）；设备实测项（含 16 KB 页真机、W^X 收紧、逐界面截图、完整联网回归与物理真机）由用户另行确认；跨平台 GUI 已取消。

@@ -1,7 +1,7 @@
 # KosuzuRebornPatch 完整开发计划
 
-- 状态：Stage 1 技术 Spike、Stage 2 运行时 MVP、**Stage 3 正式补丁器 CLI/适配工具**、Stage 4 远程文本普查（只读）、**Stage 4 正式翻译生产（v1–v10）**与 **Stage 5 跨平台 CLI 发布与三端验证**均已完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE3_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`、`docs/STAGE4_PRODUCTION_REPORT.md`、`docs/STAGE5_REPORT.md`）；普查分类与范围已确认（报告 §8）。最新 **v10（bundle v0.10.0）**共 **90,660 条**译文（display 72,524 + template 18,136；含剧情脚本 143 批 / 56,677 条），已完全移除拼音 ruby，并完成全量剧情风格润色、气泡换行整理与剧本多行块智能合并；v7 补译漏翻项目名/默认队伍名并统一“幻想回归 壹/贰/叁”；v8 全局“俱乐部”→“同好圈”（保留专名“秘封俱乐部”）与 3 组 17 个烘焙图标本地化（`ガチャ`→“梦见签”）；v9 全局“景点”→“地标”、“箱庭”→“幻想箱庭”，剧情选择“はい”显示“好”（仅 display，`btn_yes` 模板保持“是”），底部“弹幕神乐”字号增大一号、“幻想箱庭”同字号同位置，并为 4 张剧情入口横幅新增中文标题（原主/副标题保留；新增 `m_ep/img.xab` 覆盖）；v10 清理非剧情主数据标点（角括号→中文引号、`……。`→`……`、中文标点后全角空格，保护专名/标签/占位符/首尾空白保留）。字形审计 1,498,703 个去重码点 / 缺字 0，payload 18,229,737 B SHA-256 `b430bc95…`，KZTP 9,910,848 B (`03308cd1…`，`source_set_id` `2951952190501079516`)、bundle v0.10.0（8 文件）与重签 APK（120,128,944 B，`766f5a91…`）通过校验；Android 14 模拟器已验证 v10 覆盖安装（保留 UID 10196 / 约 3.0G 数据）、`hooks=6`、三处 UI 覆盖 `c_ui/hako/m_ep`、中文显示与联网正常（报告 §12–§17）；按用户电池要求已停止模拟器，物理真机未操作。图片烘焙文字仅做用户指定范围，其它图片字、服务器动态公告、WebView 不在范围。**跨平台 GUI 已按用户 2026-12-28 决定取消，只保留跨平台 CLI**；Stage 5 已完成 CLI 0.10.0 中文交互、三端构建/打包/CI 与发布归档；**Stage 6 加固/正式发布已启动**：CLI 0.11.0 输出 APK 应用名称改为“东方弹幕神乐 Reborn”（`inspect`/`verify` 报告 `app_label` 并强制校验，保留包名/版本/组件/签名与联网逻辑）；设备实测项因用户电池要求停模拟器且物理真机未授权而暂缓
-- 版本：0.14（2026-12-28；Stage 5 完成，Stage 6 启动；仅 CLI、无 GUI）
+- 状态：Stage 1 技术 Spike、Stage 2 运行时 MVP、**Stage 3 正式补丁器 CLI/适配工具**、Stage 4 远程文本普查（只读）、**Stage 4 正式翻译生产（v1–v10）**与 **Stage 5 跨平台 CLI 发布与三端验证**均已完成（Stage 1–5；见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE3_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`、`docs/STAGE4_PRODUCTION_REPORT.md`、`docs/STAGE5_REPORT.md`、`docs/STAGE6_REPORT.md`）；普查分类与范围已确认（报告 §8）。最新 **v10（bundle v0.10.0）**共 **90,660 条**译文（display 72,524 + template 18,136；含剧情脚本 143 批 / 56,677 条），已完全移除拼音 ruby，并完成全量剧情风格润色、气泡换行整理与剧本多行块智能合并；v7 补译漏翻项目名/默认队伍名并统一“幻想回归 壹/贰/叁”；v8 全局“俱乐部”→“同好圈”（保留专名“秘封俱乐部”）与 3 组 17 个烘焙图标本地化（`ガチャ`→“梦见签”）；v9 全局“景点”→“地标”、“箱庭”→“幻想箱庭”，剧情选择“はい”显示“好”（仅 display，`btn_yes` 模板保持“是”），底部“弹幕神乐”字号增大一号、“幻想箱庭”同字号同位置，并为 4 张剧情入口横幅新增中文标题（原主/副标题保留；新增 `m_ep/img.xab` 覆盖）；v10 清理非剧情主数据标点（角括号→中文引号、`……。`→`……`、中文标点后全角空格，保护专名/标签/占位符/首尾空白保留）。字形审计 1,498,703 个去重码点 / 缺字 0，payload 18,229,737 B SHA-256 `b430bc95…`，KZTP 9,910,848 B (`03308cd1…`，`source_set_id` `2951952190501079516`)、bundle v0.10.0（8 文件）与重签 APK（120,128,944 B，`766f5a91…`）通过校验；Android 14 模拟器已验证 v10 覆盖安装（保留 UID 10196 / 约 3.0G 数据）、`hooks=6`、三处 UI 覆盖 `c_ui/hako/m_ep`、中文显示与联网正常（报告 §12–§17）；按用户电池要求已停止模拟器，物理真机未操作。图片烘焙文字仅做用户指定范围，其它图片字、服务器动态公告、WebView 不在范围。**跨平台 GUI 已按用户 2026-12-28 决定取消，只保留跨平台 CLI**；Stage 5 已完成 CLI 0.10.0 中文交互、三端构建/打包/CI 与发布归档；**Stage 6 主机侧已完成并发布首个公开版本 v0.11.0**（https://github.com/sorahane0227/KosuzuRebornPatch/releases/tag/v0.11.0 ）：CLI 0.11.0 输出 APK 应用名称改为“东方弹幕神乐 Reborn”（`inspect`/`verify` 报告 `app_label` 并强制校验，保留包名/版本/组件/签名与联网逻辑）；合规审计 0 问题、术语审计 error 0 / warning 1（人工复核）、16 KB ELF 对齐静态检查通过、CI run `52331870069` 四 job 成功、最终 `SHA256SUMS` 与五资产 Release 完成；设备实测项因用户电池要求停模拟器且物理真机未授权而暂缓（待用户验收）
+- 版本：0.15（2026-12-29；Stage 5 完成，Stage 6 主机侧完成并发布 v0.11.0，设备实测待用户验收；仅 CLI、无 GUI）
 - 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏，v1）
 - 远期扩展：iOS IPA 后端（不属于 v1，见 §12）
 
@@ -421,10 +421,11 @@ inspect 原版 APK
 
 ### 6.3 发布产物（GitHub Releases）
 
-- Windows：`KosuzuRebornPatch-<ver>-windows-x64.zip`（或安装器，后续评估代码签名）。
-- macOS：`...-macos-universal.zip` / `.dmg`（评估 Developer ID 签名与 notarization；无证书时在 README 说明 Gatekeeper 处理）。
-- Linux：`...-linux-x64.AppImage` / `.tar.gz`。
-- `patch-bundle-<ver>.zip` 或内嵌进补丁器；`SHA256SUMS`、第三方声明、变更日志。
+- Windows：`KosuzuRebornPatch-<ver>-windows-x64.zip`（当前未做 Authenticode 签名，以 `SHA256SUMS` 校验）。
+- macOS：`KosuzuRebornPatch-<ver>-macos-universal.zip`（universal lipo；未做 Developer ID 签名/公证，首次运行按 `README-INSTALL.md` 处理 Gatekeeper）。
+- Linux：`KosuzuRebornPatch-<ver>-linux-x64.tar.gz`（x86_64 musl 静态）。
+- `patch-bundle-<ver>.zip`（含 `PAYLOAD_MANIFEST.json` 标注 `apk_included:false`）；`SHA256SUMS`、`README-INSTALL.md`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`。
+- 实际发布：v0.11.0 五资产（三端 CLI、`patch-bundle-0.11.0.zip`、`SHA256SUMS`）见 GitHub Release；归档清单与哈希见 `docs/STAGE6_REPORT.md` §4。
 - **绝不包含：** 原版 APK、原版解包资源、原版字体、密钥。
 - 补丁包内不包含原游戏字节码/资源全文；只含自写补丁模块、译文、OFL 字体资产和版本适配元数据。
 
@@ -529,15 +530,15 @@ inspect 原版 APK
 
 任务：
 
-1. 完整测试矩阵：三端补丁器 × 真机 Android 版本 × 原版/patched 安装升级/回退。
-2. 网络回归：登录、公告、master 下载/更新、`CheckSchemaHash`、账号/引继、商店/退款入口（不执行真实付费）。
-3. 性能回归：帧率、启动、内存/显存、首字显示；确认无逐帧开销。
-4. 安全与合规检查：仓库/发布包中无原版 APK、原版字体、密钥、敏感日志；OFL 声明齐全；载荷完整性校验。
-5. CI：三端构建、测试、release 工作流；产出校验和。
-6. 文档：用户安装/升级/回退说明、FAQ、故障排查、开发者构建指南、代码签名说明。
-7. 创建首个 GitHub Release（仅补丁器 + 补丁载荷 + 清单，不含 APK）。
+1. 完整测试矩阵：三端补丁器 × 真机 Android 版本 × 原版/patched 安装升级/回退。**（主机侧部分已完成：三端 CI 构建/测试、CLI 0.11.0 输出 APK `app_label` 与 v1/v2/v3 签名验证、bundle/APK 交叉校验；设备矩阵待用户验收：模拟器按用户要求保持关闭、物理真机未授权）**
+2. 网络回归：登录、公告、master 下载/更新、`CheckSchemaHash`、账号/引继、商店/退款入口（不执行真实付费）。**（主机侧未改联网/签名逻辑；v10 在 Android 14 模拟器已通过联网与覆盖安装保留 UID 10196/约 3.0G 数据；v0.11.0 仅改应用名，实机联网复测待用户验收）**
+3. 性能回归：帧率、启动、内存/显存、首字显示；确认无逐帧开销。**（待用户验收；运行时模块与 v10 相同，未改 per-frame 逻辑）**
+4. ~~安全与合规检查：仓库/发布包中无原版 APK、原版字体、密钥、敏感日志；OFL 声明齐全；载荷完整性校验。~~（已完成：`scripts/release/audit_release.py` 报告 `ok=true`，仓库 125 文件 / 4 归档 0 问题、`apk_included=false`、`SHA256SUMS` 匹配；16 KB ELF 对齐 `Align 0x4000`；术语审计 error 0 / warning 1 人工复核）
+5. ~~CI：三端构建、测试、release 工作流；产出校验和。~~（已完成：run `52331870069` 四个 job 全部 `success`；最终 `SHA256SUMS` 已生成并写入 Release）
+6. ~~文档：用户安装/升级/回退说明、FAQ、故障排查、开发者构建指南、代码签名说明。~~（已完成：`scripts/release/README-INSTALL.md` 随归档发布；`docs/STAGE6_REPORT.md` 记录完整结果）
+7. ~~创建首个 GitHub Release（仅补丁器 + 补丁载荷 + 清单，不含 APK）。~~（已完成：v0.11.0 发布于 https://github.com/sorahane0227/KosuzuRebornPatch/releases/tag/v0.11.0 ，5 个资产均与本地 SHA-256 一致）
 
-**Exit criteria：** 所有 Stage 1–5 验收项通过；干净机器可构建；发布包不含禁止内容；版本清单能拒绝不匹配原版 APK；发布说明与许可证齐全。
+**Exit criteria：** 所有 Stage 1–5 验收项通过；干净机器可构建；发布包不含禁止内容；版本清单能拒绝不匹配原版 APK；发布说明与许可证齐全。**当前状态：主机侧 exit criteria 已满足并发布 v0.11.0；设备实测项（任务 1–3 的实机部分）待用户确认后验收，不以模拟器替代。**
 
 ### Stage 7（未来，不属于 v1）：iOS IPA 后端评估
 
@@ -621,7 +622,7 @@ inspect 原版 APK
 5. ~~实现 Stage 3 正式补丁器 CLI、bundle 与 adapter-gen~~（已完成，见 `docs/STAGE3_REPORT.md`）。
 6. ~~完成 Stage 4 正式翻译生产（主机侧）与全量剧情对话实装~~（v1–v3 共 33,953 条；v4 并入剧情脚本 143 批 / 56,677 条后总计 90,630 条；v5 移除拼音 ruby；v6 完成全量剧情风格润色、气泡换行整理与剧本多行块合并，v7 补译漏翻项目名/默认队伍名并统一“幻想回归”数字；字形审计 1,499,001 去重码点 / 缺字 0，KZTP、bundle v0.7.0 与本地重签 APK 通过校验，并在 Android 14 模拟器覆盖安装验证 5 hooks ACTIVE、中文显示、排版、“队伍1”“幻想回归 叁/贰”与联网正常；见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§14）。
 
-当前下一步（v10 / Stage 5 后）：**Stage 6 加固/正式发布进行中**（用户 m16861 指示开始）：已完成应用名称“东方弹幕神乐 Reborn”（CLI 0.11.0），主机侧合规审计、16 KB ELF 对齐检查、三端 CI、发布归档与首个 GitHub Release 在推进；逐界面截图复核、长时字体 atlas/业务联网回归、物理 Android 16 真机复测（需备份/迁移签名密钥并确认用户同意）、反射符号定位、W^X 仍待设备/后续处理。未经用户同意不操作物理设备；模拟器按用户电池要求保持关闭。
+当前下一步（v0.11.0 发布后）：**Stage 6 主机侧已完成并发布首个公开版本 v0.11.0**。剩余待用户验收的设备实测项：三端补丁器 × 真机 Android 版本安装/覆盖升级/回退矩阵、v0.11.0 实机联网回归、性能回归、16 KB 页真机运行、物理 OPPO Android 16 真机复测（需先备份/迁移签名密钥并明确同意）；逐界面全量截图复核与长时字体 atlas 压力测试也需另行确认。反射符号定位、W^X 收紧仍为后续可加固项，未在 v0.11.0 完成。未经用户同意不操作物理设备；模拟器按用户电池要求保持关闭；Stage 7 未启动，等待用户指令。
 
 ---
 

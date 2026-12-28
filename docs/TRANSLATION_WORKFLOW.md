@@ -291,3 +291,13 @@ python3 -I tools/story-prod/audit_story_results.py \
 - 结果（`_local/stage4/prod_v10/punctuation_cleanup_report.json`）：扫描 90,660、变更 1,879；`ellipsis_fullstops_removed` 31、`corner_quotes_converted` 3,516、`punctuation_spaces_removed` 430；`protected_terms_loaded` 1,040、`protected_relevant_entries` 527、`protected_spans_preserved` 64；不改受保护曲名内 `...`（2 处）与源文首尾空白（68 处）。结果写回 `payload/translations/zh_Hans.json`（indent=1 + 末尾换行）：18,229,737 B，SHA-256 `b430bc953bba0fc46c8485065da733ac5b23de5e8ac25a6ba1e83404b6567056`。
 - 字形审计：`python3 tools/translation-prod/audit_glyphs.py --translations payload/translations/zh_Hans.json --font _local/stage1/NotoSansCJKsc-Regular.otf --report _local/stage4/prod_v10/glyph_audit.json` → 90,660 条 / 1,498,703 去重码点 / 缺字 0（须用普通 `python3`，`fontTools` 处于用户 site-packages）。
 - 测试：`tests/translation-prod/test_translation_prod.py` 34 项通过；v10 KZTP / bundle / APK 见 `docs/STAGE4_PRODUCTION_REPORT.md` §17；Stage 5 发布打包见 `docs/STAGE5_REPORT.md`。
+
+
+## 13. 术语一致性审计（Stage 6，2026-12-29）
+
+- 工具：`tools/translation-prod/audit_terminology.py`（仅标准库，只核查中文译文，不读取原始日文），报告 schema `kosuzu.terminology_audit.v1`：
+  - error：`legacy_club`（`俱乐部`，排除专名 `秘封俱乐部`）、`legacy_spot`（`景点`）、`bare_hakoniwa`（裸 `箱庭`，排除 `幻想箱庭`）；
+  - warning：`narrative_heroine`（普通叙事中的 `女主角`，需人工确认不是系统术语 Heroine=“少女”）。
+- 命令：`python3 -I tools/translation-prod/audit_terminology.py --translations payload/translations/zh_Hans.json --out _local/stage6/terminology_audit.json`（可选 `--strict-warnings` 让 warning 也返回非零；CI/发布前默认 error 必须为 0）。
+- 当前结果（`payload/translations/zh_Hans.json`，90,660 条）：error 0；warning 1 = 剧情叙事句“成为女主角”（display sha256 `1958ee0cfc2da3ae1d254173099f81562a44a07ee3f97eb2423adc3f74b824c8`），人工复核为自然叙述用法，保留；残留 `秘封俱乐部` 12 条（6 组 display/template，东方固定专名，故意保留“俱乐部”）、`社团` 3 条（来源 `サークル` 与模板 `Club/ClubName`）、`扭蛋` 47 条（普通扭蛋券/卡池文本，与底部烘焙按钮“梦见签”区分）、独立裸 `箱庭` 0 条。
+- 测试：`tests/translation-prod/test_translation_prod.py::TerminologyAuditTests`（`test_flags_deprecated_terms_but_allows_proper_names`），translation-prod 共 35 项通过；结果与发布校验见 `docs/STAGE6_REPORT.md`。
