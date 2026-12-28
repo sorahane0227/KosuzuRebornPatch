@@ -286,8 +286,6 @@ bool translate_story_script(const uint16_t* source, uint32_t source_len,
             const bool mergeable = span_eq(command, "TALK") || span_eq(command, "TALK_SD") ||
                                    span_eq(command, "SET_TALK_POPUP");
             if (mergeable && has_tail && tail_count >= 2 && tail_count <= kMaxMergeLines) {
-                uint32_t line_starts[kMaxMergeLines];
-                uint32_t line_lens[kMaxMergeLines];
                 uint32_t term_starts[kMaxMergeLines];
                 uint32_t term_lens[kMaxMergeLines];
                 const uint16_t* value_ptrs[kMaxMergeLines];
@@ -320,8 +318,6 @@ bool translate_story_script(const uint16_t* source, uint32_t source_len,
                         block_ok = false;
                         break;
                     }
-                    line_starts[k] = cursor;
-                    line_lens[k] = end - cursor;
                     term_starts[k] = end;
                     term_lens[k] = after - end;
                     value_ptrs[k] = value;

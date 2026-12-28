@@ -52,7 +52,7 @@ class Stage3CliTests(unittest.TestCase):
         proc = subprocess.run(
             [BIN, "--json", *args],
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             timeout=120,
         )
         self.assertEqual(
@@ -592,28 +592,28 @@ class Stage3CliTests(unittest.TestCase):
         proc = subprocess.run(
             [BIN, "patch", str(self.fs.original_apk), "-o", str(out),
              "--bundle", str(bundle), "--key", str(key)],
-            capture_output=True, text=True, timeout=120,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
         self.assertIn("已生成 patched APK：", proc.stdout)
         self.assertIn("校验通过：true", proc.stdout)
         self.assertIn("请立即离线备份签名密钥", proc.stdout)
         self.assertNotIn("private_key", proc.stdout)
-        proc2 = subprocess.run([BIN, "verify", str(out)], capture_output=True, text=True, timeout=120)
+        proc2 = subprocess.run([BIN, "verify", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         self.assertEqual(proc2.returncode, 0, msg=proc2.stderr + proc2.stdout)
         self.assertIn("已校验 patched APK：", proc2.stdout)
         self.assertIn("v1=true v2=true v3=true", proc2.stdout)
-        proc3 = subprocess.run([BIN, "verify", str(self.fs.original_apk)], capture_output=True, text=True, timeout=120)
+        proc3 = subprocess.run([BIN, "verify", str(self.fs.original_apk)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         self.assertNotEqual(proc3.returncode, 0)
         proc4 = subprocess.run(
             [BIN, "patch", str(self.fs.original_apk), "-o", str(out),
              "--bundle", str(bundle), "--key", str(key)],
-            capture_output=True, text=True, timeout=120,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
         )
         self.assertEqual(proc4.returncode, 5)
         self.assertIn("提示：", proc4.stderr)
         self.assertIn("--force", proc4.stderr)
-        help_proc = subprocess.run([BIN, "--help"], capture_output=True, text=True, timeout=60)
+        help_proc = subprocess.run([BIN, "--help"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         self.assertEqual(help_proc.returncode, 0)
         self.assertIn("简体中文离线补丁器", help_proc.stdout)
         self.assertIn("退出码", help_proc.stdout)
@@ -631,7 +631,7 @@ class Stage3CliTests(unittest.TestCase):
         proc = subprocess.run(
             [APKSIGNER, "verify", "--verbose", "--print-certs",
              "--min-sdk-version", "23", str(out)],
-            capture_output=True, text=True, timeout=120,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
         combined = proc.stdout + proc.stderr
