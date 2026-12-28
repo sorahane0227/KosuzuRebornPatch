@@ -165,7 +165,7 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
 
 ### 游戏与素材版权
 
-- 《弹幕神乐 Reborn》（ダンカグ Reborn）及其相关游戏内容、角色、文本、图像、音频、字体与商标等知识产权，归**上海アリス幻樂団、Unknown X/AQUASTYLE、DeNA、xeen** 及其他合法权利人所有。
+- ダンカグ及其相关游戏内容、角色、文本、图像、音频、字体与商标等知识产权，归**上海アリス幻樂団、Unknown X/AQUASTYLE、DeNA、xeen** 及其他合法权利人所有。
 - 本项目是**非官方、爱好者自制的本地化补丁项目**，与上述公司/权利人以及第三方项目《ダンカグ Reborn》**没有任何关联**。
 
 ### 项目许可
