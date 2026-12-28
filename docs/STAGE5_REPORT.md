@@ -42,6 +42,8 @@
 - 修复提交 `b52bec2`：移除上述未使用变量与赋值（行为不变，18 项 story-script host 检查通过）；`tests/stage3/test_stage3.py` 7 处 `subprocess.run` 增加 `encoding="utf-8", errors="replace"`。
 - 复跑运行 `52324386453`（`b52bec2`）：4 个 job 全部 `success`（linux-x64、windows-x64、macos-universal、Portable engine tests）。
 - 后续发现 Windows 上 `package_release.py sums` 以文本模式写出的 `SHA256SUMS` 含 CRLF，已改为 `newline="\n"` 强制 LF（归档字节不含 `SHA256SUMS`，不影响归档哈希）；release 测试 6 项通过。
+- 文档与 LF 修复提交 `9196cff` 的最终运行 `52325622571`：4 个 job 再次全部 `success`；Windows artifact 的 `SHA256SUMS` 已确认是 LF。Linux 与 macOS 归档字节与上一轮完全相同；Windows 归档因 MSVC 链接产物字节差异（两次构建的 1,423,360 B `.exe` 有 24 字节不同，其余归档内文件相同）而哈希不同，详见 §4。
+- 提交顺序：`6ced035`（Stage 5 初始实现与 v10 清理）→ `b52bec2`（GCC 警告与 UTF-8 修复）→ `9196cff`（Stage 5 文档、v10 最终记录与 `SHA256SUMS` LF 修复）；本节各运行 ID 均对应远程 `main` 的已通过提交。
 
 ## 3. 测试
 
@@ -58,16 +60,17 @@
 
 说明：CI 运行器未安装 Android SDK/apksigner，Stage 3 真实 APK 的 apksigner v1/v2/v3 交叉验证在本地 macOS 完成；CI 的三端测试使用合成夹具覆盖 `inspect` / `doctor` / `bundle create|verify` / `patch` / `verify` / `key` / `export-logs` 与失败路径。
 
-## 4. 三端归档（来自 CI 运行 `52324386453`，已本地下载核对）
+## 4. 三端归档（来自最终 CI 运行 `52325622571`，已本地下载核对）
 
 | 平台/归档 | 大小（B） | SHA-256 | 二进制格式 |
 |---|---:|---|---|
 | `KosuzuRebornPatch-0.10.0-linux-x64.tar.gz` | 769,937 | `1871ec5b16e32e630ed8fbb5970df0b7a471b1c451fcd439c14ee2f2f1b79deb` | ELF 64-bit x86-64，static-pie，stripped |
 | `KosuzuRebornPatch-0.10.0-macos-universal.zip` | 1,313,170 | `d62335369ba049a954fc3704538dcaea9ea17b2006bc6fca5662b28821ec5f1b` | Mach-O universal（x86_64 + arm64） |
-| `KosuzuRebornPatch-0.10.0-windows-x64.zip` | 665,656 | `0e220b15dea18dfda0a29c92cad975b23106dcd304e1060cc19251bbad2fb3a2` | PE32+ console x86-64（静态 CRT） |
+| `KosuzuRebornPatch-0.10.0-windows-x64.zip` | 665,655 | `280e16d10d137fe8ac3ad35e26fc4286a791a95fe8eace3edc07e0913dbf7fab` | PE32+ console x86-64（静态 CRT） |
 | `patch-bundle-0.10.0.zip` | 32,094,090 | `03f601e7f5e9883d6470d396ba33a45d2146b279a39ed5aec084353a06eeeab3` | 载荷归档（bundle 8 文件 + 清单 + 文档/许可，无 APK） |
 
-- 本地核对：三端 CI artifact 自带 `SHA256SUMS` 与归档实际 SHA-256 一致（Windows 原始 `SHA256SUMS` 为 CRLF，内容哈希一致；脚本已修为 LF）；macOS 归档解压出的 universal 二进制 `--version` 输出 `kosuzu-reborn-patch 0.10.0`，`inspect` 原版 APK 的 JSON 输出与本地构建二进制逐字节一致；载荷归档解压后确认 `PAYLOAD_MANIFEST.json` 中 `apk_included` 为 `false`，8 个 bundle 文件与 v0.10.0 一致，归档内 0 个 `.apk`。
+- 本地核对：三端 CI artifact 自带 `SHA256SUMS`（均为 LF）与归档实际 SHA-256 一致；macOS 归档解压出的 universal 二进制 `--version` 输出 `kosuzu-reborn-patch 0.10.0`，`inspect` 原版 APK 的 JSON 输出与本地构建二进制逐字节一致；载荷归档解压后确认 `PAYLOAD_MANIFEST.json` 中 `apk_included` 为 `false`，8 个 bundle 文件与 v0.10.0 一致，归档内 0 个 `.apk`。
+- 可复现性说明：Linux 与 macOS 归档在两次 CI 运行（`52324386453` 与 `52325622571`）中字节与哈希完全一致；Windows `.exe` 在两次构建间有 24 字节不同（1,423,360 B 中其余文件与说明/许可证相同），导致 Windows 归档哈希变化（首轮 `0e220b15…`，最终 `280e16d1…`）。归档打包脚本本身对同一输入是确定性的（固定时间戳/排序/权限），但当前 Windows 二进制尚未做到位级可复现，正式发布时应以最终 CI 归档及其校验和为准。
 - 最终本地发布目录（gitignored，仅本地）：`_local/stage5/dist/`，包含上述 4 个归档与统一 `SHA256SUMS`（LF，4 行）。
 - 归档可由任一提交重新构建：`python3 -I scripts/release/package_release.py cli --binary <bin> --platform <linux-x64|macos-universal|windows-x64> --version 0.10.0 --out-dir <dir>`；`python3 -I scripts/release/package_release.py bundle --bundle-dir _local/stage4/prod_v10/bundle --version 0.10.0 --out-dir <dir>`；`python3 -I scripts/release/package_release.py sums --out-dir <dir>`。
 
@@ -76,5 +79,5 @@
 - 未创建 GitHub Release、未上传归档到外部发布渠道；按项目交付决策，不随工具分发任何游戏 APK。
 - 未对物理 Android 16 真机执行安装/联调（用户要求物理设备操作前须确认；模拟器已按用户电池要求停止）；真机/完整业务联网矩阵归入 Stage 6。
 - 未做 macOS 代码签名/公证、Windows Authenticode 签名；`README-INSTALL.md` 已说明 SmartScreen 与 macOS quarantine 处理方式。
-- 发布归档内的 CLI 为 CI 构建产物，未经独立可复现构建（reproducible builds）比对；归档本身是确定性打包脚本生成的固定格式。
+- 发布归档内的 CLI 为 CI 构建产物，未经独立可复现构建（reproducible builds）比对；归档本身是确定性打包脚本生成的固定格式，但 Windows 二进制当前不是位级可复现（见 §4）。
 - Stage 6 加固/正式发布（W^X、16 KB 页、反射符号定位、逐界面截图复核、长时字体 atlas 与完整联网回归）尚未开始，等待用户指令。
