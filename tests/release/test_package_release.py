@@ -20,6 +20,11 @@ spec = importlib.util.spec_from_file_location("package_release", SCRIPT)
 pkg = importlib.util.module_from_spec(spec)
 assert spec.loader is not None
 spec.loader.exec_module(pkg)
+AUDIT_SCRIPT = ROOT / "scripts" / "release" / "audit_release.py"
+audit_spec = importlib.util.spec_from_file_location("audit_release", AUDIT_SCRIPT)
+audit = importlib.util.module_from_spec(audit_spec)
+assert audit_spec.loader is not None
+audit_spec.loader.exec_module(audit)
 
 
 def sha(data: bytes) -> str:
@@ -160,6 +165,57 @@ class PackageReleaseTests(unittest.TestCase):
                                  "--version", "../evil", "--out-dir", str(self.root / "o"))
         self.assertEqual(c, 2)
         self.assertIn("invalid version", err)
+
+class ReleaseAuditTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def make_zip(self, path: Path, entries: dict[str, bytes]) -> None:
+        with zipfile.ZipFile(path, "w") as zf:
+            for name, data in entries.items():
+                zf.writestr(name, data)
+
+    def test_archive_audit_rejects_apk_and_secret_material(self) -> None:
+        root = Path(self.tmp.name)
+        clean = root / "clean.zip"
+        self.make_zip(clean, {"pkg/README.md": b"ok"})
+        self.assertEqual(audit._audit_archive(clean)["issues"], [])
+        apk = root / "apk.zip"
+        self.make_zip(apk, {"pkg/base.apk": b"PK"})
+        self.assertTrue(any("base.apk" in i for i in audit._audit_archive(apk)["issues"]))
+        secret = root / "secret.zip"
+        self.make_zip(secret, {"pkg/note.txt": b"-----BEGIN " + b"PRIVATE KEY-----\nabc"})
+        self.assertTrue(any("private-key" in i for i in audit._audit_archive(secret)["issues"]))
+
+    def test_dist_audit_requires_apk_included_false_and_checksums(self) -> None:
+        root = Path(self.tmp.name)
+        dist = root / "dist"
+        dist.mkdir()
+        bundle = dist / "patch-bundle-0.11.0.zip"
+        manifest = json.dumps({"apk_included": True}).encode()
+        self.make_zip(bundle, {"bundle/PAYLOAD_MANIFEST.json": manifest})
+        (dist / "SHA256SUMS").write_text(
+            f"{sha(bundle.read_bytes())}  {bundle.name}\n", encoding="utf-8")
+        self.assertTrue(any("apk_included" in i for i in audit.audit_dist(dist)["issues"]))
+        self.make_zip(bundle, {"bundle/PAYLOAD_MANIFEST.json": b'{"apk_included": false}'})
+        (dist / "SHA256SUMS").write_text(
+            f"{sha(bundle.read_bytes())}  {bundle.name}\n", encoding="utf-8")
+        self.assertEqual(audit.audit_dist(dist)["issues"], [])
+        (dist / "unlisted.zip").write_bytes(b"x")
+        self.assertTrue(any("missing from SHA256SUMS" in i for i in audit.audit_dist(dist)["issues"]))
+
+    def test_main_audits_current_repository(self) -> None:
+        out = Path(self.tmp.name) / "report.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = audit.main(["--repo", str(ROOT), "--out", str(out)])
+        report = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(code, 0, msg=report)
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["repo"]["issues"], [])
+        self.assertGreater(report["repo"]["checked"], 100)
 
 
 if __name__ == "__main__":

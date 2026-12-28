@@ -733,5 +733,30 @@ class MasterPunctuationCleanupTests(unittest.TestCase):
             self.assertEqual(rc, 0)
 
 
+
+class TerminologyAuditTests(unittest.TestCase):
+    def test_flags_deprecated_terms_but_allows_proper_names(self):
+        import audit_terminology as term
+        doc = {"schema": "kosuzu.translations.v1", "entries": [
+            {"layer": "display", "source_sha256": "a", "translation": "欢迎来到同好圈"},
+            {"layer": "display", "source_sha256": "b", "translation": "秘封俱乐部初代会长"},
+            {"layer": "display", "source_sha256": "c", "translation": "前往地标，游览幻想箱庭"},
+            {"layer": "template", "label": "Bad", "translation": "俱乐部景点箱庭"},
+            {"layer": "display", "source_sha256": "d", "translation": "我也要成为女主角"},
+        ]}
+        r = term.audit_document(doc)
+        self.assertEqual(r["counts"], {
+            "legacy_club": 1, "legacy_spot": 1, "bare_hakoniwa": 1, "narrative_heroine": 1,
+        })
+        self.assertEqual(r["error_count"], 3)
+        self.assertEqual(r["warning_count"], 1)
+        self.assertFalse(r["ok"])
+        self.assertEqual({i["label"] for i in r["issues"] if i["layer"] == "template"}, {"Bad"})
+        clean = term.audit_document({"schema": "kosuzu.translations.v1", "entries": [
+            {"layer": "display", "source_sha256": "e", "translation": "幻想箱庭与同好圈"},
+        ]})
+        self.assertTrue(clean["ok"])
+        self.assertEqual(clean["warning_count"], 0)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

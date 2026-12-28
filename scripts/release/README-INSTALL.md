@@ -95,6 +95,44 @@ kosuzu-reborn-patch export-logs --out diagnostics.json --input <原版APK> --bun
 
 诊断 JSON 不包含私钥；仍请自行检查后再分享。设备侧原生日志可通过 `adb logcat -s KosuzuPatch` 获取（调试属性 `debug.kosuzu_patch.log`，默认 3）。
 
+## 安装、升级与回退
+
+- **升级 patched 版本**：使用同一份本机签名密钥（可用 `key show` 查看 key ID）生成新的 patched APK，然后执行 `adb install -r patched.apk`。本补丁器对同一游戏版本输出的 versionCode 均为 2092，Android 允许同 versionCode 覆盖安装；请勿在覆盖安装前卸载，否则会删除应用数据与 Android Keystore 中的 SDK 登录密钥。
+- **原版 → patched**：官方原版与 patched 版签名不同，不能直接覆盖。请先绑定/记下游戏账号并自行备份需要的本地数据；卸载原版会清空 `/data/data/<包名>`、外部数据目录及与 UID 绑定的 Keystore 别名，卸载后可能要重新游客注册或引继账号。再安装 patched APK。
+- **patched → 原版（回退）**：同样因为签名不同，需先卸载 patched 版再安装原版 APK，会清空本地数据并可能要求重新登录；原版 APK 需由你自行合法持有。回退后请重新验证登录、公告与下载。
+- **备份提醒**：本工具不备份账号或应用数据。模拟器/调试设备可自行在稳定界面备份数据与 Keystore；普通用户请优先依赖官方账号绑定/引继。
+
+## 常见问题（FAQ）
+
+- **为什么桌面应用名称变成了“东方弹幕神乐 Reborn”？** 这是 `patch` 对 `AndroidManifest.xml` 的应用显示名改写；包名 `com.dena.a12026801`、versionCode/versionName、权限、组件、签名校验对象及联网逻辑均未改变。`inspect` / `verify` 会显示 `app_label`，`verify` 会检查该名称。
+- **安装报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` 或签名不一致？** 已安装的 APK 与当前 patched APK 不是同一签名密钥。确认是否用了另一把密钥（`key show`）；若无备份的旧密钥，只能卸载重装（会清数据）。不要用 `adb install -r` 强行覆盖。
+- **安装报版本降级（`INSTALL_FAILED_VERSION_DOWNGRADE`）？** 当前工具只针对 versionCode 2092；若设备已有更高版本，需先确认是否匹配本工具支持的原版 APK。
+- **补丁器提示“不支持的目标”或完整性失败？** 请核对原版 APK 的 SHA-256 是否为受支持的 2.1.0/2092 arm64-v8a 版本；不要修改补丁包内任何文件。校验失败时工具会拒绝输出，不会生成半成品。
+- **如何使用私有输出目录 / 防止覆盖？** 用 `--output` 指定输出路径；已存在时须显式加 `--force`，输入与输出不能是同一文件。
+- **游戏无法联网或登录失败？** 本工具不修改联网协议、TLS 校验、登录鉴权、master tar、缓存或 `CheckSchemaHash`。请先确认原版/网络环境正常（网络可达、系统时间/证书正确、无代理或 VPN 干扰），再查看 `adb logcat -s KosuzuPatch` 与 `export-logs` 输出定位；不要通过关闭 TLS 校验排查。
+- **补丁器生成的 APK 可以分享吗？** 不建议且发布包不包含 APK；请只分发补丁器、补丁载荷与校验和，由每位用户对自行合法持有的原版 APK 在本地打补丁。分发 patched APK 可能违反游戏条款。
+- **为什么补丁包不含原版 APK/字体？** 为遵守版权与再分发边界，载荷只包含自写代码、译文、OFL 字体及修改后的界面图标 bundle；原版 APK 与原版字体不入库、不随发布包分发。
+
+## 故障排查
+
+1. 先运行 `kosuzu-reborn-patch inspect <原版APK> --adapter <补丁包目录>/adapters/dankagu-android-2.1.0-2092-arm64.json` 与 `kosuzu-reborn-patch doctor --bundle <补丁包目录>` 确认输入、载荷和权限。
+2. 核对 `SHA256SUMS`（发布目录）与 `bundle verify` 输出；下载损坏或解压不全时重新下载完整归档。
+3. 查看退出码与中文“提示”：退出码 3 通常是原版版本/架构不匹配；4 是补丁包/签名/完整性校验失败；5 是参数或输出覆盖问题；6 是密钥问题。
+4. 设备侧运行时日志：`adb -s <设备序列号> logcat -s KosuzuPatch`（不指定 `-s` 时勿误连其他设备）；可调 `adb shell setprop debug.kosuzu_patch.log 3` 获取默认级日志，排障结束可设回 0。
+5. 提交问题时附上 `export-logs --json` 输出（不含私钥）与设备型号/Android 版本；仍请自行检查是否含敏感信息。
+
+## 代码签名与发布说明
+
+- **patched APK 签名**：CLI 在本机生成/保存 ECDSA P-256 密钥，对所有注入后的 APK 做 v1（JAR）/v2/v3 签名；同一密钥与同一输入生成结果确定。密钥文件权限在 Unix 为 `0600`，请离线备份并勿提交或上传；丢失密钥后无法为已安装 patched APK 生成可覆盖升级的新包。
+- **发布归档本身**：当前发布的三端 CLI 二进制与载荷归档未做 Windows Authenticode 或 Apple 公证/开发者签名；请以随附 `SHA256SUMS` 校验完整性，SmartScreen/Gatekeeper 提示处理见“平台说明”。
+- **许可**：CLI 源码许可待项目作者决定；中文字体为 Noto Sans CJK SC（OFL 1.1），声明见 `THIRD_PARTY_NOTICES.md` 与 `licenses/OFL-NotoSansCJKsc.txt`。
+
+## 开发者构建（摘要）
+
+- 源码与完整文档见项目仓库；构建 CLI：安装稳定版 Rust 工具链后执行 `cargo build --release --workspace --locked`（产物 `target/release/kosuzu-reborn-patch`）。
+- 运行测试：`cargo test --workspace --locked`；`python3 -I tests/release/test_package_release.py`、`python3 -I tests/stage3/test_stage3.py`（需要 `KOSUZU_PATCH_BIN` 与可选 `KOSUZU_APKSIGNER`）等。
+- 打补丁载荷（原生模块/字体/界面 bundle）需 Android NDK 与仓库工具链构建，详情见开发计划与各 Stage 报告；发布打包使用 `scripts/release/package_release.py`，合规检查使用 `scripts/release/audit_release.py`。
+
 ## 已知边界
 
 - 仅支持 `com.dena.a12026801` 2.1.0/2092 arm64-v8a 原版 APK；其他版本需要重新生成适配器并验证。
