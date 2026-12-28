@@ -95,8 +95,6 @@
 
 ### 0. 准备文件
 
-需要 4 样东西：
-
 1. Windows x64 补丁器：`KosuzuRebornPatch-0.11.0-windows-x64.zip`（从 [GitHub Releases](https://github.com/sorahane0227/KosuzuRebornPatch/releases) 下载）
 2. 补丁载荷：`patch-bundle-0.11.0.zip`（同一 Release）
 3. 你持有的原版 APK，改名为 `原版.apk`
@@ -104,6 +102,24 @@
 ### 1. 解压
 
 在任意位置创建文件夹，在其中解压下载的两个压缩包和原版 APK
+
+解压后的结构：
+
+```text
+C:\KosuzuPatch\
+  原版.apk
+  KosuzuRebornPatch-0.11.0-windows-x64\
+    kosuzu-reborn-patch.exe
+    ...
+  patch-bundle-0.11.0\
+    PAYLOAD_MANIFEST.json
+    README-INSTALL.md
+    THIRD_PARTY_NOTICES.md
+    bundle\
+      manifest.json
+      adapters\ modules\ payload\ font\ ui\ ...
+```
+
 在 PowerShell 执行，进入你创建的文件夹，例如：
 
 ```powershell
