@@ -87,10 +87,6 @@
 
 ## 三、使用教程
 
-**先做这一步：** 打开 PowerShell，创建一个文件夹，把两个压缩包和原版 APK 放进去。全程约 5–10 分钟。
-
-> **开始前记住 3 件事**
->
 > - **应ダンカグ Reborn作者要求，本项目不会二次分发任何游戏文件**
 > - **原版 → 汉化包：必须先卸载原版**；卸载前先在游戏内创建并记录引继 ID（继承 ID），确认账号已绑定。卸载会清空本地数据，未记录可能找不回账号与进度。
 > - **旧版补丁 → 新版补丁：无须卸载**；使用同一份签名密钥直接覆盖安装即可。
@@ -103,62 +99,22 @@
 
 1. Windows x64 补丁器：`KosuzuRebornPatch-0.11.0-windows-x64.zip`（从 [GitHub Releases](https://github.com/sorahane0227/KosuzuRebornPatch/releases) 下载）
 2. 补丁载荷：`patch-bundle-0.11.0.zip`（同一 Release）
-3. 你合法持有的原版 APK，改名为 `原版.apk`
-4. 可选：Android SDK Platform Tools 的 `adb`（装到手机时用）
+3. 你持有的原版 APK，改名为 `原版.apk`
 
 ### 1. 解压
 
-在 PowerShell 执行，创建并进入 `C:\KosuzuPatch`：
+在任意位置创建文件夹，在其中解压下载的两个压缩包和原版 APK
+在 PowerShell 执行，进入你创建的文件夹，例如：
 
 ```powershell
-mkdir C:\KosuzuPatch -Force | Out-Null
 cd C:\KosuzuPatch
 ```
 
-把两个 zip 和 `原版.apk` 放进 `C:\KosuzuPatch`，然后解压：
-
-```powershell
-Expand-Archive .\KosuzuRebornPatch-0.11.0-windows-x64.zip -DestinationPath .
-Expand-Archive .\patch-bundle-0.11.0.zip -DestinationPath .
-cd .\KosuzuRebornPatch-0.11.0-windows-x64
-```
-
-看到当前目录有 `kosuzu-reborn-patch.exe` 即成功。**后续命令都在这个目录执行。**
-
 若 SmartScreen 拦截：点“更多信息”→“仍要运行”。
-
-解压后的结构：
-
-```text
-C:\KosuzuPatch\
-  原版.apk
-  KosuzuRebornPatch-0.11.0-windows-x64\
-    kosuzu-reborn-patch.exe
-    README-INSTALL.md
-    LICENSE（v0.11.0 归档暂不含；见下方说明）
-    THIRD_PARTY_NOTICES.md
-    licenses\OFL-NotoSansCJKsc.txt
-  patch-bundle-0.11.0\
-    PAYLOAD_MANIFEST.json
-    README-INSTALL.md
-    THIRD_PARTY_NOTICES.md
-    bundle\
-      manifest.json
-      adapters\ modules\ payload\ font\ ui\ ...
-```
 
 > 历史说明：已发布的 v0.11.0 归档形成于许可证确定之前，不含 `LICENSE`；源码仓库自 2026-12-29 起已包含 MIT `LICENSE`，下一次发布起的归档也会包含该文件。
 
-### 2. 校验文件（先确认再打补丁）
-
-```powershell
-.\kosuzu-reborn-patch.exe bundle verify ..\patch-bundle-0.11.0\bundle
-.\kosuzu-reborn-patch.exe inspect ..\原版.apk --adapter ..\patch-bundle-0.11.0\bundle\adapters\dankagu-android-2.1.0-2092-arm64.json
-```
-
-看到 `valid=true`，且版本为 `2.1.0 (2092)`、架构为 `arm64-v8a`，再继续。不匹配就停止。
-
-### 3. 生成汉化 APK 并备份密钥
+### 2. 生成汉化 APK 并备份密钥
 
 ```powershell
 .\kosuzu-reborn-patch.exe patch ..\原版.apk --bundle ..\patch-bundle-0.11.0\bundle --output ..\patched.apk
@@ -183,7 +139,7 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
 
 没有同一把密钥，新版 APK 无法覆盖旧版，只能卸载重装（请先确认引继 ID）。
 
-### 4. 校验汉化 APK
+### 3. 校验汉化 APK
 
 ```powershell
 .\kosuzu-reborn-patch.exe verify ..\patched.apk --bundle ..\patch-bundle-0.11.0\bundle
@@ -191,34 +147,17 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
 
 看到 `valid=true` 和应用名「东方弹幕神乐 Reborn」即成功。
 
-### 5. 安装到手机
+### 4. 安装到手机
 
-手机开启“开发者选项 → USB 调试”，连接电脑并允许调试授权，然后检查连接：
+- **手机当前是官方原版**：先在游戏内创建并记录引继 ID → 卸载 → 安装汉化版
 
-```powershell
-adb devices
-```
-
-只应看到你的手机；有多台设备时，后续 `adb` 命令加 `-s <序列号>`。
-
-- **手机当前是官方原版**：先在游戏内创建并记录引继 ID → 卸载 → 安装：
-
-  ```powershell
-  adb uninstall com.dena.a12026801
-  adb install ..\patched.apk
-  ```
-
-- **手机当前是旧版汉化包，且使用同一密钥**：直接覆盖，不要卸载：
-
-  ```powershell
-  adb install -r ..\patched.apk
-  ```
+- **手机当前是旧版汉化包，且使用同一密钥**：直接更新即可，不要卸载：
 
 首次启动按游戏正常流程登录/引继，等待数据检查。联网、公告、master 下载与校验保持原样。
 
 > 回退到官方原版同样需要先卸载；操作前确认引继 ID 可用。
 
-### 6. 出问题看这里
+### 5. 出问题看这里
 
 - **提示输出文件已存在（`invalid_input`）**：加 `--force`，或换一个 `--output` 路径。
 - **覆盖安装提示签名不一致**：本次密钥与旧版不同。用旧密钥备份 `key import` 后重新打补丁；没有备份只能卸载重装（先确认引继 ID）。
@@ -235,7 +174,7 @@ adb devices
 ### 游戏与素材版权
 
 - 《弹幕神乐 Reborn》（ダンカグ Reborn）及其相关游戏内容、角色、文本、图像、音频、字体与商标等知识产权，归**上海アリス幻樂団、Unknown X/AQUASTYLE、DeNA、xeen** 及其他合法权利人所有。
-- 本项目是**非官方、爱好者自制的本地化补丁项目**，与上述公司/权利人以及《ダンカグ Reborn》项目**没有任何关联、合作、赞助或认可关系**。
+- 本项目是**非官方、爱好者自制的本地化补丁项目**，与上述公司/权利人以及第三方项目《ダンカグ Reborn》**没有任何关联**。
 
 ### 项目许可
 
