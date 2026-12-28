@@ -3,7 +3,7 @@
 - 日期：2026-12-28
 - 范围：仅跨平台 CLI（用户 2026-12-28 决定取消跨平台 GUI，不提供 GUI/TUI 实现）
 - CLI 版本：`0.10.0`（载荷 bundle `0.10.0`；游戏版本 2.1.0 / versionCode 2092）
-- 结论：**Stage 5 主机侧与 CI 已完成**。Linux x86_64、Windows x86_64、macOS universal 三端均通过 Rust 单元测试、Stage 3 CLI 端到端测试、adapter-gen 测试与发布打包；Linux 可移植引擎 job 通过全部 Python 工具测试与原生 host 测试。发布归档只含 CLI 与补丁载荷，不含游戏 APK。
+- 结论：**Stage 5 主机侧与 CI 已完成**。Linux x86_64、Windows x86_64、macOS universal 三端均通过 Rust 单元测试、Stage 3 CLI 端到端测试、adapter-gen 测试与发布打包；Linux 可移植引擎 job 通过 translation-prod / story-prod / census Python 测试与原生 host 测试。发布归档只含 CLI 与补丁载荷，不含游戏 APK。
 
 ## 1. 交付内容
 
@@ -16,7 +16,7 @@
 | 字体许可 | `licenses/OFL-NotoSansCJKsc.txt` | OFL 1.1 全文与版权/保留字体名声明 |
 | 安装说明 | `scripts/release/README-INSTALL.md` | 中文安装、命令用法、密钥备份、退出码、Windows SmartScreen / macOS quarantine / Linux musl 说明 |
 | 发布打包脚本 | `scripts/release/package_release.py` | 纯标准库、确定性归档（固定 2026-01-01 时间戳/uid/gid 0/排序/原子 `.part`）；`cli`、`bundle`、`sums` 三个子命令；`SHA256SUMS` 强制 LF |
-| 发布包内容 | `tools/release` 脚本生成的归档 | 每个 CLI 归档根目录包含可执行文件、`README-INSTALL.md`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`；载荷归档包含 `PAYLOAD_MANIFEST.json`、`bundle/…`、说明与许可证，校验并拒绝任何 `.apk` |
+| 发布包内容 | `scripts/release/package_release.py` 生成的归档 | 每个 CLI 归档根目录包含可执行文件、`README-INSTALL.md`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`；载荷归档包含 `PAYLOAD_MANIFEST.json`、`bundle/…`、说明与许可证，校验并拒绝任何 `.apk` |
 | 自动化 CI | `.github/workflows/cli-cross-platform.yml` | 触发：push `main`、pull_request、workflow_dispatch；权限仅 `contents: read`；`PYTHONUTF8=1`、`RELEASE_VERSION=0.10.0` |
 
 ### 1.1 发布归档命名
