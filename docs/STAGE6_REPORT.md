@@ -34,7 +34,7 @@
 
 新增 `scripts/release/audit_release.py`（纯标准库，报告 schema `kosuzu.release_audit.v1`）：
 
-- 仓库检查：扫描 `git ls-files`，拒绝 `_local/`、`target/` 跟踪路径，拒绝 `.apk/.aab/.jar/.so/.dll/.dylib/.exe/.bin/.xab/.otf/.ttf/.ttc` 等禁止二进制/归档扩展名，检查疑似私钥文件名与私钥文本特征（`PRIVATE KEY` PEM、`"private_key":` 等），检查必需发布文件（`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`、`scripts/release/README-INSTALL.md`）。
+- 仓库检查：扫描 `git ls-files`，拒绝 `_local/`、`target/` 跟踪路径，拒绝 `.apk/.aab/.jar/.so/.dll/.dylib/.exe/.bin/.xab/.otf/.ttf/.ttc` 等禁止二进制/归档扩展名，检查疑似私钥文件名与私钥文本特征（PEM 私钥头、含私钥字段的 JSON 文本等），检查必需发布文件（`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`、`scripts/release/README-INSTALL.md`）。
 - 归档检查：遍历发布目录中每个归档成员，拒绝任何 `.apk/.xapk/.apks/.aab/.jar`，扫描成员内私钥特征；`patch-bundle-*.zip` 必须包含 `bundle/PAYLOAD_MANIFEST.json` 且 `apk_included` 必须为 `false`；校验 `SHA256SUMS` 行格式、缺失文件、哈希不一致与未列入校验和的文件；归档内部问题会汇总到顶层 `issues` 并使退出码非零。
 - 测试：`tests/release/test_package_release.py` 新增 `ReleaseAuditTests` 3 项，覆盖拦截 APK、拦截私钥材料、校验 `apk_included=false` 与未列入文件；总计 9 项通过。
 
