@@ -2,7 +2,7 @@
 
 本工作流把本地 master 文本快照变成可发布的简体中文翻译表与 KZTP v1 翻译包。**完整日文原文、本地 master 快照、工作台和密钥只存在于 gitignored 的 `_local/`；仓库只接收译文、原文哈希、模板 label 和脱敏报告。**
 
-> 当前状态（2026-12-28）：master 文本 83 批 / 15,823 条完成后经 v2/v3 修订，共 33,953 条（15,831 display + 18,122 template）；v4 已完成独立下载剧情脚本 143 批 / 56,677 条并入 `payload/translations/zh_Hans.json`，总计 90,630 条；v5 完全移除拼音 ruby；v6 完成全量剧情风格润色、标点规范化、角色语音气泡换行整理与剧本多行块智能合并（143/143 批，严格审计 0 errors，594 条良性告警）；**v7 最终**补译 6 个漏翻项目名、新增默认队伍名“队伍1”…“队伍10”并统一“幻想回归 壹/贰/叁”，总计 **90,660 条**（display 72,524 / template 18,136；1,040 条受保护原文）。字形审计 90,660 条 / 1,499,001 去重码点 / 缺字 0；最终 KZTP 9,911,444 B（`5488290f…`，source_set_id `17345884320347879598`）、bundle v0.7.0 与重签 APK（115,926,708 B，`c19810aa…`）已生成并在 Android 14 模拟器覆盖安装（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文显示、气泡/对白排版、“队伍1”“幻想回归 叁/贰”与联网正常）。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§14，v5/v6 操作见 §8，v7 补漏见 §9。
+> 当前状态（2026-12-28）：master 文本 83 批 / 15,823 条完成后经 v2/v3 修订，共 33,953 条（15,831 display + 18,122 template）；v4 已完成独立下载剧情脚本 143 批 / 56,677 条并入 `payload/translations/zh_Hans.json`，总计 90,630 条；v5 完全移除拼音 ruby；v6 完成全量剧情风格润色、标点规范化、角色语音气泡换行整理与剧本多行块智能合并（143/143 批，严格审计 0 errors，594 条良性告警）；v7 补译 6 个漏翻项目名、新增默认队伍名“队伍1”…“队伍10”并统一“幻想回归 壹/贰/叁”；**v8（最新）**将“俱乐部”全局替换为“同好圈”（368 条 / 428 处，保留专名“秘封俱乐部”12 条），并按用户指定完成 3 组首页/编辑烘焙图标文字本地化（17 个 Texture2D，`ガチャ`→“梦见签”，写回 SpriteAtlas 打包图并新增 UI 图片 bundle 覆盖 hook）；最终 **90,660 条**（display 72,524 / template 18,136；1,040 条受保护原文），payload SHA-256 `67ac61f1…`；字形审计 1,499,001 去重码点 / 缺字 0，KZTP 9,911,444 B（`0aece5ef…`）、bundle v0.8.1 与重签 APK（118,732,531 B，`6bd13307…`）已在 Android 14 模拟器覆盖安装验证（原 UID 10196 / 约 3.0G 数据保留，`hooks=6`，中文图标、顶部“同好圈”、剧情与联网正常）。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§15，v5/v6 操作见 §8，v7 补漏见 §9，v8 见 §10。
 
 前置：
 
@@ -213,3 +213,32 @@ python3 -I tools/story-prod/audit_story_results.py \
 - v7 流程：v6 master-only 基线（`_local/stage4/prod_v6/base_master_v3.bubble_preview.json`，33,953 条）→ `apply_additions.py` 得 33,983 条（+16 display / +14 template）→ `replace_terms.py` 得 33,983 条（2 条数字替换）→ 用 `_local/stage4/prod_v7/source_cache.json`（74,171 个源哈希）与 `story_style` 结果重建全量 90,660 条 → 普通 `python3 tools/translation-prod/audit_glyphs.py` 审计（90,660 条 / 1,499,001 码点 / 缺字 0）→ KZTP 9,911,444 B（`5488290f…`，source_set_id `17345884320347879598`，CRC32 `1539188213`）→ bundle v0.7.0 → APK 115,926,708 B（`c19810aa…`）→ 模拟器覆盖安装验证“队伍1”“幻想回归 叁/贰”与联网正常。
 - 注意：glyph 审计脚本依赖 fontTools，须用普通 `python3`（不要加 `-I`）；其余校验工具使用 `python3 -I`。
 
+
+## 10. v8：术语“同好圈”、指定烘焙图标中文化与 UI 图片覆盖（2026-12-28）
+
+### 10.1 全局术语“俱乐部”→“同好圈”
+
+- 输入为 v7 payload（`_local/stage4/prod_v7/`）与合并的 74,171 条源清单 `_local/stage4/prod_v8/inventory.json`（`prod_v2` 的 label 映射 + v7 source cache 中缺失源 + additions label）。
+- 规则 `_local/stage4/prod_v8/club_rules.json`：`{id:"club_to_tonghaoquan", replace:"俱乐部", with:"同好圈", source_contains:["クラブ"], layers:["display","template"]}`，使用 `tools/translation-prod/replace_terms.py` 仅替换源文含 `クラブ` 的条目，避免误改“秘封倶楽部”等不含片假名 Club 的专有名词。
+- 结果：扫描 90,660 条，变更 368 条 / 428 处（display 100 条、template 268 条）；保留 12 条“秘封俱乐部”（6 组 display+template，源为 `秘封倶楽部`，规范专名不替换）。规则已追加为 `payload/translations/term_replacements_zh_Hans.json` 第 10 条。payload 重排为 1 空格缩进，90,660 条、18,230,631 B、SHA-256 `67ac61f1fb99a8b7d3ab2266e8eb560a1b5cbac0f5a37b100dd085765a6f1f09`。
+
+### 10.2 图片烘焙图标文字（仅 3 组 17 个 Texture2D）
+
+- 诊断：首页顶部 3 标签、编辑栏 7 标签、底部 6 圆钮的文字不走 TMP/MessageMap，而是烘焙在 Texture2D 里；uGUI 实际通过 SpriteAtlas `pack_c_ui`（`c_ui/img.xab`，2048×2048 打包图 `sactx-0-2048x2048-ETC2-pack_c_ui-bcd7d845`）与 `pack_hako`（`hako/img.xab`，1024×1024 打包图 `sactx-1-1024x1024-ETC2-pack_hako-44a8d0bb`）渲染，只改独立贴图不生效。必须按 Sprite 的 `m_RenderDataKey` 在 SpriteAtlas `m_RenderDataMap` 找到 `atlasRectOffset`，把重绘后的像素写入打包图对应矩形，仅回写被改像素覆盖的 16 字节 ETC2 块，其余块逐字节保留。
+- 工具：`python3 tools/ui-localization/localize_ui_images.py --c-ui-img <原始 c_ui/img.xab> --hako-img <原始 hako/img.xab> --font <NotoSansCJKsc-Regular.otf> --out-dir <out> --report <json> [--preview-dir <dir>]`，schema `kosuzu.ui_image_localization.v1`。输入为原始解密 bundle（`_local/ui_localization/decrypted/android_layout_c_ui_img.xab` SHA-256 `e3926741…` 与 `..._hako_img.xab` SHA-256 `b1628bbb…`）；输出 `layout_c_ui_img.xab`（2,085,923 B，`6fec6d99…`）与 `layout_hako_img.xab`（2,791,829 B，`eca3332a…`）。报告列出每个目标 `atlas_texture`、`atlas_rect_x/y`、`atlas_blocks_written`、字色/视觉字高/描边/渲染宽高。
+- 17 个映射：`btn_c_ui_hako_1..4` = 编辑/剧情/同好圈/剧情；`btn_c_ui_home_br_1..6` = 弹幕神乐/箱庭/外出/角色/梦见签/商店；`btn_hako_obj_1..6,8` = 装饰物/角色/主题/一键收纳/我的预设/主页设置/主页BGM。未在截图内的 `btn_hako_obj_5`（ナカヨシクラウド）、`_7`（クラブセット）及右侧小图标不改。
+
+### 10.3 运行时内嵌覆盖与打包
+
+- 原生模块新增第 6 个 hook `AssetBundleProvider.IsEmbeddedBundle`（RVA `0x292a504`，prologue `a9bd7bfd f9000bf5 a9024ff4 910003fd`，adapter hook id `is_embedded_bundle` / kind 5）：原版返回 true 时保持；否则仅对 `layout/c_ui/img.xab`、`layout/hako/img.xab` 在 APK 确实内嵌时返回 true，让 `LoadRequest` 走 `Co_AsyncLodingFromStreamingAsset` → `AssetBundle.LoadFromFileAsync` 读取补丁 APK 内嵌文件。日志：`ui overrides: c_ui=present hako=present`、`ui override embedded: layout/...`。
+- `crates/patch-core/src/bundle.rs` 新增可选角色 `ui_c_ui_img`（bundle 路径 `ui/layout/c_ui/img.xab` → APK `assets/layout/c_ui/img.xab`）与 `ui_hako_img`（`ui/layout/hako/img.xab` → APK `assets/layout/hako/img.xab`），bundle 角色由 5 个扩为 7 个（可选角色校验 `UnityFS` 魔数）。CLI 新增 `bundle create --ui-c-ui-image <xab> --ui-hako-image <xab>`。
+- `crates/patch-core/src/bundle.rs` / `patcher.rs` / `apk.rs`：UI 覆盖项以 ZIP STORED（method 0、固定时间戳 2026-01-01）替换或追加到 APK；`verify` 将 7 个角色文件全部计入哈希。
+- `AssetBundleProvider` 无需改动原版资源路径，联网/下载/校验逻辑完全不触碰。
+
+### 10.4 v8.1 产物与模拟器验收
+
+- 字形审计：90,660 条 / 1,499,001 去重码点 / 缺字 0（`_local/stage4/prod_v8/glyph_audit.json`；普通 `python3` 运行）。
+- KZTP：`_local/stage4/prod_v8/payload/kosuzu_zh_hans.bin` 9,911,444 B，SHA-256 `0aece5efbf0099465da569e90df93b9bfef65b070df33235f3204ad20a568fa2`，`source_set_id` `13985206876550151488`，CRC32 `466499326`，display 72,524 / template 18,136 / protected 1,040。
+- 原生模块 `_local/stage2/build_native/libkosuzu_patch.so` 251,864 B，SHA-256 `dbe4729b88b2d17dcc7079d00164a6617c6dbe87d32aa52592cf6dfd3150eaf8`；adapter `payload/adapters/dankagu_android_2.1.0_2092_arm64.json` 6 hooks（3,994 B，bundle 内 SHA-256 `b0ad8614…`）；wrapper `7473eab2…`；font `681263c5…`。
+- Bundle `_local/stage4/prod_v8/bundle` **v0.8.1**（7 files）；APK `_local/stage4/prod_v8/patched_stage4_v8.apk` **118,732,531 B**，SHA-256 `6bd1330766d366efbe098c9bb27b4a31b1a71fef2a821392550fe95ae76c8884`；CLI verify valid=true、7 files、v1/v2/v3 均 true；apksigner v1/v2/v3 通过。
+- 模拟器 `emulator-5554` 覆盖安装：原 UID 10196 / 约 3.0G 外部数据保留；启动日志 `pack ok: entries=90660 ... source_set=13985206876550151488`、`ui overrides: c_ui=present hako=present`、`ACTIVE ... hooks=6`、`ui override embedded: layout/c_ui/img.xab`、`ui override embedded: layout/hako/img.xab`；实机截图确认首页顶部“编辑/同好圈/剧情”、底部“商店/梦见签/角色/外出/箱庭/弹幕神乐”、编辑栏“主页设置/主页BGM/装饰物/角色/主题/一键收纳/我的预设”均为中文且颜色/字号/描边贴合原图标；无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。注意 v8 首次尝试只改独立贴图未生效（首版 APK `5b057c80…` 已废弃），确认 SpriteAtlas 实际渲染后改为打包图块级回写，v8.1 为生效版本。

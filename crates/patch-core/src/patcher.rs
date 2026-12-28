@@ -438,7 +438,17 @@ pub fn patch_apk_bytes(original: &[u8], bundle: &PatchBundle, key: &KeyMaterial)
     let liborig_data = elf::replace_unique_bytes(libmain_data, b"libmain.so\0", b"liborig.so\0")
         .map_err(|e| PatchError::unsupported(format!("cannot prepare liborig.so: {}", e.message)))?;
 
-    let mut content_entries: Vec<OutEntry> = Vec::with_capacity(zip.entries.len() + 8);
+    // Optional localized UI image bundles replace matching APK entries in place
+    // or are appended when (as with hako/img.xab) the stock APK lacks them.
+    let mut ui_overrides: Vec<(&str, &[u8])> = Vec::new();
+    for f in &bundle.manifest.files {
+        if matches!(f.role, BundleRole::UiCUiImg | BundleRole::UiHakoImg) {
+            ui_overrides.push((f.apk_path.as_str(), bundle.role(f.role)));
+        }
+    }
+    let mut ui_emitted = vec![false; ui_overrides.len()];
+
+    let mut content_entries: Vec<OutEntry> = Vec::with_capacity(zip.entries.len() + 8 + ui_overrides.len());
     for raw in &zip.entries {
         if signing::is_v1_signature_entry(&raw.name) {
             continue;
@@ -447,8 +457,16 @@ pub fn patch_apk_bytes(original: &[u8], bundle: &PatchBundle, key: &KeyMaterial)
             content_entries.push(OutEntry::new_deflated(WRAPPER_APK_PATH, bundle.role(BundleRole::Wrapper))?);
         } else if raw.name == FONT_APK_PATH {
             content_entries.push(OutEntry::new_deflated(FONT_APK_PATH, bundle.role(BundleRole::Font))?);
+        } else if let Some(idx) = ui_overrides.iter().position(|(name, _)| *name == raw.name.as_str()) {
+            content_entries.push(OutEntry::new_stored(raw.name.as_str(), ui_overrides[idx].1)?);
+            ui_emitted[idx] = true;
         } else {
             content_entries.push(OutEntry::from_raw(raw));
+        }
+    }
+    for (idx, (name, data)) in ui_overrides.iter().enumerate() {
+        if !ui_emitted[idx] {
+            content_entries.push(OutEntry::new_stored(name, data)?);
         }
     }
 

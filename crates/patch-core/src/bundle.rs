@@ -20,6 +20,8 @@ pub const MODULE_APK_PATH: &str = "lib/arm64-v8a/libkosuzu_patch.so";
 pub const WRAPPER_APK_PATH: &str = "lib/arm64-v8a/libmain.so";
 pub const TRANSLATION_APK_PATH: &str = "assets/kosuzu_zh_hans.bin";
 pub const FONT_APK_PATH: &str = "assets/font/common.xab";
+pub const UI_C_UI_IMG_APK_PATH: &str = "assets/layout/c_ui/img.xab";
+pub const UI_HAKO_IMG_APK_PATH: &str = "assets/layout/hako/img.xab";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -29,15 +31,29 @@ pub enum BundleRole {
     Wrapper,
     Translation,
     Font,
+    /// Optional localized `assets/layout/c_ui/img.xab` (home tabs and bottom icons).
+    UiCUiImg,
+    /// Optional localized `assets/layout/hako/img.xab` (home edit tabs).
+    UiHakoImg,
 }
 
 impl BundleRole {
-    pub const ALL: [BundleRole; 5] = [
+    pub const REQUIRED: [BundleRole; 5] = [
         BundleRole::Adapter,
         BundleRole::Module,
         BundleRole::Wrapper,
         BundleRole::Translation,
         BundleRole::Font,
+    ];
+    pub const OPTIONAL: [BundleRole; 2] = [BundleRole::UiCUiImg, BundleRole::UiHakoImg];
+    pub const ALL: [BundleRole; 7] = [
+        BundleRole::Adapter,
+        BundleRole::Module,
+        BundleRole::Wrapper,
+        BundleRole::Translation,
+        BundleRole::Font,
+        BundleRole::UiCUiImg,
+        BundleRole::UiHakoImg,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -47,6 +63,8 @@ impl BundleRole {
             BundleRole::Wrapper => "wrapper",
             BundleRole::Translation => "translation",
             BundleRole::Font => "font",
+            BundleRole::UiCUiImg => "ui_c_ui_img",
+            BundleRole::UiHakoImg => "ui_hako_img",
         }
     }
 
@@ -57,6 +75,8 @@ impl BundleRole {
             BundleRole::Wrapper => WRAPPER_APK_PATH,
             BundleRole::Translation => TRANSLATION_APK_PATH,
             BundleRole::Font => FONT_APK_PATH,
+            BundleRole::UiCUiImg => UI_C_UI_IMG_APK_PATH,
+            BundleRole::UiHakoImg => UI_HAKO_IMG_APK_PATH,
         }
     }
 
@@ -67,6 +87,8 @@ impl BundleRole {
             BundleRole::Wrapper => WRAPPER_APK_PATH.to_string(),
             BundleRole::Translation => TRANSLATION_APK_PATH.to_string(),
             BundleRole::Font => FONT_APK_PATH.to_string(),
+            BundleRole::UiCUiImg => "ui/layout/c_ui/img.xab".to_string(),
+            BundleRole::UiHakoImg => "ui/layout/hako/img.xab".to_string(),
         }
     }
 }
@@ -171,8 +193,10 @@ pub fn validate_manifest_shape(m: &BundleManifest) -> Result<()> {
     if !valid_sha256_hex(&m.apk.sha256) || m.apk.size == 0 {
         return Err(PatchError::invalid("bundle apk identity is invalid"));
     }
-    if m.files.len() != BundleRole::ALL.len() {
-        return Err(PatchError::invalid("bundle must contain exactly five files"));
+    if m.files.len() < BundleRole::REQUIRED.len() || m.files.len() > BundleRole::ALL.len() {
+        return Err(PatchError::invalid(
+            "bundle must contain the five required files and at most two optional UI image bundles",
+        ));
     }
     let mut seen_roles = Vec::new();
     let mut seen_paths = Vec::new();
@@ -206,7 +230,7 @@ pub fn validate_manifest_shape(m: &BundleManifest) -> Result<()> {
             )));
         }
     }
-    for role in BundleRole::ALL {
+    for role in BundleRole::REQUIRED {
         if !seen_roles.contains(&role) {
             return Err(PatchError::invalid(format!("bundle missing role {}", role.as_str())));
         }
@@ -283,7 +307,8 @@ pub fn validate_role_contents(
         return Err(PatchError::integrity("bundle adapter does not match bundle manifest"));
     }
 
-    for role in BundleRole::ALL {
+    for f in &manifest.files {
+        let role = f.role;
         let data = files.get(&role).expect("role set checked above");
         match role {
             BundleRole::Adapter => {}
@@ -296,6 +321,14 @@ pub fn validate_role_contents(
             BundleRole::Font => {
                 if !data.starts_with(b"UnityFS\0") {
                     return Err(PatchError::invalid("bundle font asset is not a UnityFS bundle"));
+                }
+            }
+            BundleRole::UiCUiImg | BundleRole::UiHakoImg => {
+                if !data.starts_with(b"UnityFS\0") {
+                    return Err(PatchError::invalid(format!(
+                        "bundle UI asset for role {} is not a UnityFS bundle",
+                        role.as_str()
+                    )));
                 }
             }
         }
@@ -356,6 +389,8 @@ pub struct BundleCreateRequest {
     pub wrapper: PathBuf,
     pub translation: PathBuf,
     pub font: PathBuf,
+    pub ui_c_ui_image: Option<PathBuf>,
+    pub ui_hako_image: Option<PathBuf>,
     pub out: PathBuf,
     pub bundle_id: Option<String>,
     pub version: String,
@@ -400,6 +435,12 @@ pub fn create_bundle(req: &BundleCreateRequest) -> Result<BundleManifest> {
     files.insert(BundleRole::Wrapper, read_input(&req.wrapper, "wrapper")?);
     files.insert(BundleRole::Translation, read_input(&req.translation, "translation pack")?);
     files.insert(BundleRole::Font, read_input(&req.font, "font asset")?);
+    if let Some(path) = &req.ui_c_ui_image {
+        files.insert(BundleRole::UiCUiImg, read_input(path, "UI c_ui image bundle")?);
+    }
+    if let Some(path) = &req.ui_hako_image {
+        files.insert(BundleRole::UiHakoImg, read_input(path, "UI hako image bundle")?);
+    }
 
     let bundle_id = req
         .bundle_id
@@ -407,7 +448,7 @@ pub fn create_bundle(req: &BundleCreateRequest) -> Result<BundleManifest> {
         .unwrap_or_else(|| format!("dankagu-zh-hans-{}", adapter.game.version_code));
     let mut entries = Vec::new();
     for role in BundleRole::ALL {
-        let data = files.get(&role).expect("all roles inserted");
+        let Some(data) = files.get(&role) else { continue };
         entries.push(BundleFileEntry {
             path: role.expected_bundle_path(&adapter.adapter_id),
             role,

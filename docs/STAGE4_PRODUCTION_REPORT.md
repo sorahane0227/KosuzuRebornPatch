@@ -1,7 +1,7 @@
 # Stage 4 报告：简体中文正式翻译生产（主机侧完成）
 
-- 日期：2026-12-27（v2/v3/v4/v5/v6/v7 更新至 2026-12-28）
-- 状态：**v7 为最新最终版：在 v6（去拼音 ruby、全量剧情风格润色、气泡换行整理、剧本多行块智能合并）基础上修复漏翻项目名、默认队伍名并统一“幻想回归”大写数字。Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文显示、排版与联网正常，无网络/崩溃错误，见 §12–§14）**
+- 日期：2026-12-27（v2/v3/v4/v5/v6/v7/v8 更新至 2026-12-28）
+- 状态：**v8.1 为最新最终版：在 v7 基础上将“俱乐部”全局替换为“同好圈”（保留专名“秘封俱乐部”12 条），并按用户指定完成 3 组首页/编辑界面图片烘焙图标文字（17 个 Texture2D）的简体中文本地化；新增第 6 个原生 hook `AssetBundleProvider.IsEmbeddedBundle` 与 bundle 可选 UI 图片角色，使补丁 APK 内嵌的 `assets/layout/{c_ui,hako}/img.xab` 覆盖资源并生效。Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，6 hooks ACTIVE，中文图标、“同好圈”、剧情、排版与联网正常，无网络/崩溃错误，见 §12–§15）**
 - 目标版本：`com.dena.a12026801` 2.1.0 / versionCode 2092 / arm64-v8a
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
@@ -298,3 +298,25 @@
 - KZTP v1 `_local/stage4/prod_v7/payload/kosuzu_zh_hans.bin`：**9,911,444 B**，SHA-256 `5488290f86e388b0ce9a72ca29699498f4a27c5d6304015fc8d6c4be823de92d`，`source_set_id` `17345884320347879598`，CRC32 `1539188213`，display 72,524 / template 18,136 / protected 1,040。
 - Bundle `_local/stage4/prod_v7/bundle`：id `dankagu-zh-hans-2092`，version **`0.7.0`**，5 个角色文件；native module、wrapper、adapter、font 与 v6 相同（`802fbfab…` / `7473eab2…` / `11d169b6…` / `681263c5…`）。APK `_local/stage4/prod_v7/patched_stage4_v7.apk`：**115,926,708 B**，SHA-256 `c19810aac931f721c2269c7152caacfb1525beb2c01c4ee110f1e88ac298bdee`；CLI `verify` 为 valid=true、5 files、v1/v2/v3 均 true。
 - 模拟器 `emulator-5554`：`adb -s emulator-5554 install -r` 覆盖安装成功，UID 10196 与 3.0G 数据保留；日志 `pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=17345884320347879598`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=5 translation=enabled`，启动活动信息加载正常，无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。实机确认：队伍选择界面显示“队伍1”；商店显示“幻想回归 叁”与“幻想回归 贰”；启动加载项目名日志出现“添水”等新译名。首页顶部与底部图片内嵌按钮仍为日文（不在范围）。
+
+### 15.1 v8 术语替换与 UI 图标诊断
+
+- 用户决定：全局“俱乐部”→“同好圈”；仅本地化截图指定的 3 组烘焙图标文字（首页顶部 3 标签、编辑栏 7 标签、底部 6 圆钮），保持原颜色/字号/描边；“ガチャ”按钮译为“梦见签”；取消跨平台 GUI，只保留跨平台 CLI（计划文档同步改写）。
+- 术语规则 `_local/stage4/prod_v8/club_rules.json`：`{id:"club_to_tonghaoquan", replace:"俱乐部", with:"同好圈", source_contains:["クラブ"], layers:["display","template"]}`；扫描 90,660 条，变更 **368 条 / 428 处**（display 100 条、template 268 条），保留 12 条“秘封俱乐部”（源为 `秘封倶楽部` 的 6 组 display+template，规范专有名词不替换）。规则追加为 `payload/translations/term_replacements_zh_Hans.json` 第 10 条。
+- 诊断：这 17 个按钮文字不走 TMP/MessageMap，而是烘焙在 Texture2D 中；不经第 1–5 个文本 hook，且 uGUI 实际渲染的是 SpriteAtlas 打包图（`c_ui/img.xab` 内 `sactx-0-2048x2048-ETC2-pack_c_ui-bcd7d845`，`hako/img.xab` 内 `sactx-1-1024x1024-ETC2-pack_hako-44a8d0bb`）。只改独立 Texture2D 的首版 APK（`5b057c80…`）在模拟器不生效，必须按 Sprite 的 `m_RenderDataKey` 在 SpriteAtlas `m_RenderDataMap` 找到 `atlasRectOffset`，把重绘像素写入打包图矩形，仅回写改动像素覆盖的 16 字节 ETC2 块，其余字节逐字节保留。
+- 工具 `tools/ui-localization/localize_ui_images.py`（schema `kosuzu.ui_image_localization.v1`）：使用 `_local/stage1/NotoSansCJKsc-Regular.otf`，按原字色/视觉字高/描边/居中重绘；输入原始解密 bundle `c_ui`（2,075,744 B，SHA-256 `e3926741…`）与 `hako`（2,781,946 B，SHA-256 `b1628bbb…`），输出 `_local/stage4/prod_v8/ui_built/layout_c_ui_img.xab`（2,085,923 B，SHA-256 `6fec6d99c218802d5f6f19ee2c2701c7018edda0f0d7511cd241766e639014a1`）与 `layout_hako_img.xab`（2,791,829 B，SHA-256 `eca3332a4acd833d395279ef33d178871c76f757d2afdecfe7d259afd9828cde`），报告 `_local/stage4/prod_v8/ui_localization_report.json`（17 个目标，c_ui 10 / hako 7，全部写入 SpriteAtlas 打包图块）。
+- 17 个映射：`btn_c_ui_hako_1..4` = 编辑/剧情/同好圈/剧情；`btn_c_ui_home_br_1..6` = 弹幕神乐/箱庭/外出/角色/梦见签/商店；`btn_hako_obj_1..6,8` = 装饰物/角色/主题/一键收纳/我的预设/主页设置/主页BGM。未在截图内的 `btn_hako_obj_5`（ナカヨシクラウド）、`_7`（クラブセット）及右侧小图标不改。
+
+### 15.2 运行时覆盖实现
+
+- 原生第 6 个 hook：`AssetBundleProvider.IsEmbeddedBundle`（RVA `0x292a504`，prologue `a9bd7bfd f9000bf5 a9024ff4 910003fd`，adapter id `is_embedded_bundle` / kind 5，RVA 由 `adapter-gen` 校验通过、6 hooks）。原版返回 true 保持；否则仅当 `layout/c_ui/img.xab` 或 `layout/hako/img.xab` 在补丁 APK 中确实存在时返回 true，使原版 `LoadRequest` 走 `Co_AsyncLodingFromStreamingAsset` → `AssetBundle.LoadFromFileAsync` 读取内嵌文件。新增 `platform::asset_exists` 检查 APK asset，日志 `ui overrides: c_ui=present hako=present`、`ui override embedded: layout/...`。
+- 补丁器：`crates/patch-core/src/bundle.rs` 新增可选角色 `ui_c_ui_img`（`ui/layout/c_ui/img.xab` → `assets/layout/c_ui/img.xab`）与 `ui_hako_img`（`ui/layout/hako/img.xab` → `assets/layout/hako/img.xab`），bundle 角色 5→7（可选角色校验 `UnityFS` 魔数）；`patcher.rs` / `apk.rs` 以 ZIP STORED（method 0）替换或追加，verify 统计 7 个文件；CLI `bundle create` 新增 `--ui-c-ui-image` / `--ui-hako-image`；Stage 3 测试新增可选 UI 角色用例（12 项通过）。不触碰 `AssetBundleProvider.LoadRequest` 的路径拼接、联网下载与校验逻辑。
+
+### 15.3 v8.1 最终产物与模拟器验收
+
+- 合并后 90,660 条（display 72,524 / template 18,136；protected 1,040），`payload/translations/zh_Hans.json` 18,230,631 B，SHA-256 `67ac61f1fb99a8b7d3ab2266e8eb560a1b5cbac0f5a37b100dd085765a6f1f09`；字形审计 **90,660 条 / 1,499,001 去重码点 / 缺字 0**（`_local/stage4/prod_v8/glyph_audit.json`）。
+- KZTP `_local/stage4/prod_v8/payload/kosuzu_zh_hans.bin`：**9,911,444 B**，SHA-256 `0aece5efbf0099465da569e90df93b9bfef65b070df33235f3204ad20a568fa2`，`source_set_id` `13985206876550151488`，CRC32 `466499326`，display 72,524 / template 18,136 / protected 1,040。
+- 原生模块 `_local/stage2/build_native/libkosuzu_patch.so` **251,864 B**，SHA-256 `dbe4729b88b2d17dcc7079d00164a6617c6dbe87d32aa52592cf6dfd3150eaf8`；adapter `payload/adapters/dankagu_android_2.1.0_2092_arm64.json` 6 hooks（3,994 B，bundle 内 SHA-256 `b0ad8614…`）；wrapper `7473eab2…`；font `681263c5…`。
+- Bundle `_local/stage4/prod_v8/bundle` **v0.8.1**（7 个角色文件）；APK `_local/stage4/prod_v8/patched_stage4_v8.apk` **118,732,531 B**，SHA-256 `6bd1330766d366efbe098c9bb27b4a31b1a71fef2a821392550fe95ae76c8884`；CLI verify valid=true、7 files、v1/v2/v3 true；apksigner v1/v2/v3 与证书 SHA-256 `078b07a2…` 通过。
+- 模拟器 `emulator-5554`：`install -r` 覆盖安装保留 UID 10196 与约 3.0G 数据；启动日志 `pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=13985206876550151488`、`ui overrides: c_ui=present hako=present`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=6 translation=enabled`，随后出现 `ui override embedded: layout/c_ui/img.xab` 与 `layout/hako/img.xab`；无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。实机截图确认首页顶部“编辑/同好圈/剧情”、底部“商店/梦见签/角色/外出/箱庭/弹幕神乐”以及编辑栏“主页设置/主页BGM/装饰物/角色/主题/一键收纳/我的预设”均为中文，颜色/字号/描边贴合原图标；剧情与联网正常。
+- 测试：host 89 core + 113 music-part + 18 story-script；translation-prod 30；story-prod 16；census 9；stage3 12 + adapter-gen 7；Rust 2；全部通过。

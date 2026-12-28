@@ -6558,25 +6558,25 @@
   {
    "layer": "display",
    "source_sha256": "2f0b2dc743618cc262323f51dde44b8ad9843b3ac23f9b2c0953e3bb317e7670",
-   "translation": "<color=#EE290C>由于队长已退出，\n你成为了队长。</color>\n \n※关于俱乐部图标，将会保持原样直到变更。\n一旦进行变更，之后只能从现任队长持有的\n少女或御灵中进行选择。",
+   "translation": "<color=#EE290C>由于队长已退出，\n你成为了队长。</color>\n \n※关于同好圈图标，将会保持原样直到变更。\n一旦进行变更，之后只能从现任队长持有的\n少女或御灵中进行选择。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg69",
-   "translation": "<color=#EE290C>由于队长已退出，\n你成为了队长。</color>\n \n※关于俱乐部图标，将会保持原样直到变更。\n一旦进行变更，之后只能从现任队长持有的\n少女或御灵中进行选择。",
+   "translation": "<color=#EE290C>由于队长已退出，\n你成为了队长。</color>\n \n※关于同好圈图标，将会保持原样直到变更。\n一旦进行变更，之后只能从现任队长持有的\n少女或御灵中进行选择。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "7c3f4070f871e0d350a357939590050a82614528f619077e8fa17333948cdb2a",
-   "translation": "<color=#ee290c>由于队长连续14天未登录，\n 或您被任命为队长，您已成为队长。</color>\n\n※关于俱乐部图标，将保持至更改前。\n一旦更改，之后将只能从现任队长持有的\n少女或御灵中选择。",
+   "translation": "<color=#ee290c>由于队长连续14天未登录，\n 或您被任命为队长，您已成为队长。</color>\n\n※关于同好圈图标，将保持至更改前。\n一旦更改，之后将只能从现任队长持有的\n少女或御灵中选择。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg76",
-   "translation": "<color=#ee290c>由于队长连续14天未登录，\n 或您被任命为队长，您已成为队长。</color>\n\n※关于俱乐部图标，将保持至更改前。\n一旦更改，之后将只能从现任队长持有的\n少女或御灵中选择。",
+   "translation": "<color=#ee290c>由于队长连续14天未登录，\n 或您被任命为队长，您已成为队长。</color>\n\n※关于同好圈图标，将保持至更改前。\n一旦更改，之后将只能从现任队长持有的\n少女或御灵中选择。",
    "status": "approved"
   },
   {
@@ -6756,13 +6756,13 @@
   {
    "layer": "display",
    "source_sha256": "9a27d37dadb7f4b66d3997f8e302067101564f43ca77ca6ea39f1b9b0c98b26a",
-   "translation": "<color=#ee290c>已更换俱乐部队长。\n\n※可从成员管理更换队长，\n或14天未登录时队长将被更换。</color>",
+   "translation": "<color=#ee290c>已更换同好圈队长。\n\n※可从成员管理更换队长，\n或14天未登录时队长将被更换。</color>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg75",
-   "translation": "<color=#ee290c>已更换俱乐部队长。\n\n※可从成员管理更换队长，\n或14天未登录时队长将被更换。</color>",
+   "translation": "<color=#ee290c>已更换同好圈队长。\n\n※可从成员管理更换队长，\n或14天未登录时队长将被更换。</color>",
    "status": "approved"
   },
   {
@@ -6966,13 +6966,13 @@
   {
    "layer": "display",
    "source_sha256": "f8b5190da37b03758c663831f7fdc17c90bcf828c6dbd97712e0b3ea4ff89057",
-   "translation": "<color=#ff4985>俱乐部</color>已解锁‼",
+   "translation": "<color=#ff4985>同好圈</color>已解锁‼",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "PLvupUnlock_4_1_Main",
-   "translation": "<color=#ff4985>俱乐部</color>已解锁‼",
+   "translation": "<color=#ff4985>同好圈</color>已解锁‼",
    "status": "approved"
   },
   {
@@ -24216,13 +24216,13 @@
   {
    "layer": "display",
    "source_sha256": "a79c5a9c35ba3accaad28e0b18be40a42c15a7f708a590729f4b8e55660d096c",
-   "translation": "{0}\n要设置为俱乐部图标吗？",
+   "translation": "{0}\n要设置为同好圈图标吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubIconSettingMsg",
-   "translation": "{0}\n要设置为俱乐部图标吗？",
+   "translation": "{0}\n要设置为同好圈图标吗？",
    "status": "approved"
   },
   {
@@ -24516,49 +24516,49 @@
   {
    "layer": "display",
    "source_sha256": "bf88e60ed6030ac39fad6386488736d892917ede25e936865fcd49e2b12ac227",
-   "translation": "{0}加入了俱乐部",
+   "translation": "{0}加入了同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubJoinMsg",
-   "translation": "{0}加入了俱乐部",
+   "translation": "{0}加入了同好圈",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "9798ba8240b29651ea24dec62e76b1381923ecfa6d90af9dc16359ef46846b00",
-   "translation": "{0}创建了俱乐部",
+   "translation": "{0}创建了同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubFormMsg",
-   "translation": "{0}创建了俱乐部",
+   "translation": "{0}创建了同好圈",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "80a48d2b364b695977354e787e6da77c85876728058d74bf1038e00504a0eefc",
-   "translation": "{0}更新了俱乐部信息",
+   "translation": "{0}更新了同好圈信息",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubInfoChangeMsg",
-   "translation": "{0}更新了俱乐部信息",
+   "translation": "{0}更新了同好圈信息",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "5397f210017cd92f6f5e160041c53dcd6b013530886eccf758c95eec4aa09af0",
-   "translation": "{0}更改了俱乐部设置",
+   "translation": "{0}更改了同好圈设置",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSettingChangeMsg",
-   "translation": "{0}更改了俱乐部设置",
+   "translation": "{0}更改了同好圈设置",
    "status": "approved"
   },
   {
@@ -26772,13 +26772,13 @@
   {
    "layer": "display",
    "source_sha256": "4477b10903468f343884860921016a557e7c185cd17d77766306000c5a34858e",
-   "translation": "将从「{0}」\n退出。\n退出后，1天内无法新加入俱乐部。",
+   "translation": "将从「{0}」\n退出。\n退出后，1天内无法新加入同好圈。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubWithdrawalMsg1",
-   "translation": "将从「{0}」\n退出。\n退出后，1天内无法新加入俱乐部。",
+   "translation": "将从「{0}」\n退出。\n退出后，1天内无法新加入同好圈。",
    "status": "approved"
   },
   {
@@ -26820,13 +26820,13 @@
   {
    "layer": "display",
    "source_sha256": "65777f5f1225800553210905643094b2f78d76e59cbe5f71ca15fd9cecf4d092",
-   "translation": "由于正在邀请「{0}」\n的玩家与俱乐部成员人数合计\n超过20人，无法邀请",
+   "translation": "由于正在邀请「{0}」\n的玩家与同好圈成员人数合计\n超过20人，无法邀请",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg67",
-   "translation": "由于正在邀请「{0}」\n的玩家与俱乐部成员人数合计\n超过20人，无法邀请",
+   "translation": "由于正在邀请「{0}」\n的玩家与同好圈成员人数合计\n超过20人，无法邀请",
    "status": "approved"
   },
   {
@@ -30762,13 +30762,13 @@
   {
    "layer": "display",
    "source_sha256": "8d7da55e565e097cd84ad1c55a50c7a3316e9c9fb2dd81161d64bac1391bf491",
-   "translation": "若你退出，\n成员将变为0人，俱乐部将被解散。\n确定吗？\n\n<color=#EE290C>※俱乐部解散时，以下内容将会消失。\n俱乐部称号、俱乐部装饰物\n俱乐部能量、俱乐部主题</color>",
+   "translation": "若你退出，\n成员将变为0人，同好圈将被解散。\n确定吗？\n\n<color=#EE290C>※同好圈解散时，以下内容将会消失。\n同好圈称号、同好圈装饰物\n同好圈能量、同好圈主题</color>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubWithdrawalMsg2",
-   "translation": "若你退出，\n成员将变为0人，俱乐部将被解散。\n确定吗？\n\n<color=#EE290C>※俱乐部解散时，以下内容将会消失。\n俱乐部称号、俱乐部装饰物\n俱乐部能量、俱乐部主题</color>",
+   "translation": "若你退出，\n成员将变为0人，同好圈将被解散。\n确定吗？\n\n<color=#EE290C>※同好圈解散时，以下内容将会消失。\n同好圈称号、同好圈装饰物\n同好圈能量、同好圈主题</color>",
    "status": "approved"
   },
   {
@@ -68958,1777 +68958,1777 @@
   {
    "layer": "display",
    "source_sha256": "2c32e1deb6ba66b93ef0ee1a8b2138a885e26d16dcfa32a61aecf9f94ab086d6",
-   "translation": "俱乐部",
+   "translation": "同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "MissionTypeID_Name_7",
-   "translation": "俱乐部",
+   "translation": "同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "PLvupUnlock_4_1_Cat",
-   "translation": "俱乐部",
+   "translation": "同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopCategoryID_Name_9",
-   "translation": "俱乐部",
+   "translation": "同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Shop_ShopName_5",
-   "translation": "俱乐部",
+   "translation": "同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_1654",
-   "translation": "俱乐部",
+   "translation": "同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Sort_Club",
-   "translation": "俱乐部",
+   "translation": "同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "TransitionID_Name_301",
-   "translation": "俱乐部",
+   "translation": "同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnlockTitle_Club",
-   "translation": "俱乐部",
+   "translation": "同好圈",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "63a249f3d262c29c22212438dcaf52cc3657eb703a71a4272f7cdfbf9d7fafb9",
-   "translation": "俱乐部\n空间",
+   "translation": "同好圈\n空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSpace2",
-   "translation": "俱乐部\n空间",
+   "translation": "同好圈\n空间",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "5217a940109f8dd218304995c2ac9bfb920f71683a63a0b0ee3c836be721f02c",
-   "translation": "退出俱乐部后，\n将受到24小时内无法加入新俱乐部的限制。\n该限制仅适用于进行退出的栏位。\n\n若队长退出，\n将从副队长中由所属时间最长的成员晋升为队长。\n（若无副队长，则成员也作为对象）\n　",
+   "translation": "退出同好圈后，\n将受到24小时内无法加入新同好圈的限制。\n该限制仅适用于进行退出的栏位。\n\n若队长退出，\n将从副队长中由所属时间最长的成员晋升为队长。\n（若无副队长，则成员也作为对象）\n　",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg31",
-   "translation": "退出俱乐部后，\n将受到24小时内无法加入新俱乐部的限制。\n该限制仅适用于进行退出的栏位。\n\n若队长退出，\n将从副队长中由所属时间最长的成员晋升为队长。\n（若无副队长，则成员也作为对象）\n　",
+   "translation": "退出同好圈后，\n将受到24小时内无法加入新同好圈的限制。\n该限制仅适用于进行退出的栏位。\n\n若队长退出，\n将从副队长中由所属时间最长的成员晋升为队长。\n（若无副队长，则成员也作为对象）\n　",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "110f2d7e86cea0db8905ee2c48ee65b6c44bbe3539e8fe7b73b6a55ccc7b6464",
-   "translation": "由于俱乐部已满员或加入申请已达上限，\n无法发送加入申请。",
+   "translation": "由于同好圈已满员或加入申请已达上限，\n无法发送加入申请。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg50",
-   "translation": "由于俱乐部已满员或加入申请已达上限，\n无法发送加入申请。",
+   "translation": "由于同好圈已满员或加入申请已达上限，\n无法发送加入申请。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "de7a47505eb6096d6bbd93cd8899a331342d9db701b98637b5b6f279a772adbb",
-   "translation": "什么是俱乐部？",
+   "translation": "什么是同好圈？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg1",
-   "translation": "什么是俱乐部？",
+   "translation": "什么是同好圈？",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "5ea674493059c9f0a5f05b3762b045fa58aff331901f66444cfc3a8f2b90cf52",
-   "translation": "关于俱乐部",
+   "translation": "关于同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg4",
-   "translation": "关于俱乐部",
+   "translation": "关于同好圈",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "ccf0164e87406f8e2a683127e26a83bbbf3d066b5e3632d552a7733917c4d419",
-   "translation": "没有邀请加入俱乐部的权限，\n或所有可邀请的俱乐部均已满员，\n因此无法邀请。",
+   "translation": "没有邀请加入同好圈的权限，\n或所有可邀请的同好圈均已满员，\n因此无法邀请。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg74",
-   "translation": "没有邀请加入俱乐部的权限，\n或所有可邀请的俱乐部均已满员，\n因此无法邀请。",
+   "translation": "没有邀请加入同好圈的权限，\n或所有可邀请的同好圈均已满员，\n因此无法邀请。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "872f313a89b1c46be172c0a4685d17226d4bfa27c34e391d59ef72707386ba73",
-   "translation": "选择想要作为俱乐部图标显示的少女或御灵卡吧",
+   "translation": "选择想要作为同好圈图标显示的少女或御灵卡吧",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubIconMenuTitleInfo_List",
-   "translation": "选择想要作为俱乐部图标显示的少女或御灵卡吧",
+   "translation": "选择想要作为同好圈图标显示的少女或御灵卡吧",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "97c77140357cbadc4ee16723ae09513ffd9dae0d1d2cd35ff3c8b4ad5a4075c8",
-   "translation": "这里是俱乐部成员聚集的地方哦。\n试着进行各种搭配吧。",
+   "translation": "这里是同好圈成员聚集的地方哦。\n试着进行各种搭配吧。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Description_2001703",
-   "translation": "这里是俱乐部成员聚集的地方哦。\n试着进行各种搭配吧。",
+   "translation": "这里是同好圈成员聚集的地方哦。\n试着进行各种搭配吧。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "b6c75c9308f63a98c96a3304b70be4d9ba02e98527b54854984f7a2acb7c0629",
-   "translation": "俱乐部队长可使用俱乐部能量兑换俱乐部内道具的商店",
+   "translation": "同好圈队长可使用同好圈能量兑换同好圈内道具的商店",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_shop_Msg",
-   "translation": "俱乐部队长可使用俱乐部能量兑换俱乐部内道具的商店",
+   "translation": "同好圈队长可使用同好圈能量兑换同好圈内道具的商店",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "1846143aeb2a45d27b08cb608141f8ceedb6387647ba4c1a38a4125b84974b69",
-   "translation": "俱乐部人数\n已达上限",
+   "translation": "同好圈人数\n已达上限",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg72",
-   "translation": "俱乐部人数\n已达上限",
+   "translation": "同好圈人数\n已达上限",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "60f8fd7f80266a26eb617b702ed803a0dbbd0fd3a055e4a555b660c774d56c89",
-   "translation": "加入/创建俱乐部",
+   "translation": "加入/创建同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubJoin_Formed",
-   "translation": "加入/创建俱乐部",
+   "translation": "加入/创建同好圈",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "1149b2ed7f1fdc58268566eb7f1648cd19a44d359d42b23df7dbac46c23404dc",
-   "translation": "解锁俱乐部需要{0}个梦之滴。\n要解锁吗？",
+   "translation": "解锁同好圈需要{0}个梦之滴。\n要解锁吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubReleaseMsg",
-   "translation": "解锁俱乐部需要{0}个梦之滴。\n要解锁吗？",
+   "translation": "解锁同好圈需要{0}个梦之滴。\n要解锁吗？",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "74bc6930e203629d103bf8f5630ef9ef6a47ee71e59afce88acb73267b8ba40e",
-   "translation": "关于俱乐部的详细信息",
+   "translation": "关于同好圈的详细信息",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubDetailsMsg",
-   "translation": "关于俱乐部的详细信息",
+   "translation": "关于同好圈的详细信息",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "0b04bc8c645347ac5b4eece545f5d6ff63cb8ff651d152fc21557aa15ee2a5dd",
-   "translation": "俱乐部在满足以下条件后解锁。\n<color=#ee290c>玩家Lv.{0}以上</color>",
+   "translation": "同好圈在满足以下条件后解锁。\n<color=#ee290c>玩家Lv.{0}以上</color>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnlockText_Club",
-   "translation": "俱乐部在满足以下条件后解锁。\n<color=#ee290c>玩家Lv.{0}以上</color>",
+   "translation": "同好圈在满足以下条件后解锁。\n<color=#ee290c>玩家Lv.{0}以上</color>",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "72164bdc14808dd2f00ab6904f22d4a3bd874ac55348ffec4ac9831914a1ff41",
-   "translation": "俱乐部图标",
+   "translation": "同好圈图标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg36",
-   "translation": "俱乐部图标",
+   "translation": "同好圈图标",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "f0e39d7b817a968bbe65a61a2d5d15816c9d36ccfe6919cbd698f64b6a325c0b",
-   "translation": "更改俱乐部图标",
+   "translation": "更改同好圈图标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ChangeClubIcon",
-   "translation": "更改俱乐部图标",
+   "translation": "更改同好圈图标",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "6451ae6fed29c862759e014e4607c0a60e293c50b00a0739b69d7802b1dcbf36",
-   "translation": "俱乐部道具种类",
+   "translation": "同好圈道具种类",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_2450",
-   "translation": "俱乐部道具种类",
+   "translation": "同好圈道具种类",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "1fb9ebf7e64bbc522cc0539f87cab92f43c210f1ad40b56b0bd89ab9781502a8",
-   "translation": "俱乐部能量",
+   "translation": "同好圈能量",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubPoint_Name_10002",
-   "translation": "俱乐部能量",
+   "translation": "同好圈能量",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "3bc1a72798819ef7d71ab2a6267fee21647efe54bff16feb97595200a1c90ada",
-   "translation": "俱乐部能量是指\n通过达成俱乐部任务获得的积分。\n达成俱乐部任务后，加入的所有俱乐部都会累积积分。\n在俱乐部商店购买商品时会消耗。\n\n俱乐部能量以及在俱乐部商店购买的商品，\n均按俱乐部分别管理。",
+   "translation": "同好圈能量是指\n通过达成同好圈任务获得的积分。\n达成同好圈任务后，加入的所有同好圈都会累积积分。\n在同好圈商店购买商品时会消耗。\n\n同好圈能量以及在同好圈商店购买的商品，\n均按同好圈分别管理。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg7",
-   "translation": "俱乐部能量是指\n通过达成俱乐部任务获得的积分。\n达成俱乐部任务后，加入的所有俱乐部都会累积积分。\n在俱乐部商店购买商品时会消耗。\n\n俱乐部能量以及在俱乐部商店购买的商品，\n均按俱乐部分别管理。",
+   "translation": "同好圈能量是指\n通过达成同好圈任务获得的积分。\n达成同好圈任务后，加入的所有同好圈都会累积积分。\n在同好圈商店购买商品时会消耗。\n\n同好圈能量以及在同好圈商店购买的商品，\n均按同好圈分别管理。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "1966ef99f76bdf0f37212abef4c13c9b3cb8bed11173645aeb5e277fc497f456",
-   "translation": "关于俱乐部能量",
+   "translation": "关于同好圈能量",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg6",
-   "translation": "关于俱乐部能量",
+   "translation": "关于同好圈能量",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "a3f755e55fd14cd9107ec2acb47b92cc175eb22157d6165ab56ce90b73ea98f3",
-   "translation": "俱乐部商店",
+   "translation": "同好圈商店",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "TransitionID_Name_61",
-   "translation": "俱乐部商店",
+   "translation": "同好圈商店",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnlockTitle_ClubShop",
-   "translation": "俱乐部商店",
+   "translation": "同好圈商店",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "6b97edf1f54bd9664505073c7185ff0205b156a601d7435247e8a01a093f5cc9",
-   "translation": "俱乐部商店将按以下条件解锁。\n<color=#ee290c>加入俱乐部</color>",
+   "translation": "同好圈商店将按以下条件解锁。\n<color=#ee290c>加入同好圈</color>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnlockText_ClubShop",
-   "translation": "俱乐部商店将按以下条件解锁。\n<color=#ee290c>加入俱乐部</color>",
+   "translation": "同好圈商店将按以下条件解锁。\n<color=#ee290c>加入同好圈</color>",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "a4fc721e1cd20f76e20e7a3208181f23ac10af61bed0a765bdc6dfa1847e657a",
-   "translation": "俱乐部风格",
+   "translation": "同好圈风格",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubStyle",
-   "translation": "俱乐部风格",
+   "translation": "同好圈风格",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "a9ba39fe7308d45bcdbcfe19818420b1f94bbd411d1627d3878ee46b1b8545ff",
-   "translation": "俱乐部空间",
+   "translation": "同好圈空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSpace",
-   "translation": "俱乐部空间",
+   "translation": "同好圈空间",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "b27a96941157831b395e41d410d99521d1380c7fc1a447a25fce89ac28497632",
-   "translation": "俱乐部空间有更新，\n空间编辑已取消。",
+   "translation": "同好圈空间有更新，\n空间编辑已取消。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSpaceEditCancel_Detail",
-   "translation": "俱乐部空间有更新，\n空间编辑已取消。",
+   "translation": "同好圈空间有更新，\n空间编辑已取消。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "0c932e9b5ff7e38ab22084e0cc77136a385fb060f883fea59a378e3e3906a17e",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_1",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_10",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_11",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_12",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_13",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_14",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_15",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_16",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_2",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_3",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_4",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_5",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_6",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_7",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_8",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubTheme_Description_9",
-   "translation": "可设置到俱乐部空间的背景主题",
+   "translation": "可设置到同好圈空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "cc64f81bfcd48d9522d29e93ff927d52daa4b1bfb6938892055975561becb480",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10801",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10802",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10803",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10804",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_10805",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_11000",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_110100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_110200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_110300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_110400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_110500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_110600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_110700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_110800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_11100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_11200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_11300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_11400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_11500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_11600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_11601",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_11700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_120100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_120200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_120300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_120400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_120500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_120600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_120700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_120800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_130100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_130101",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_130200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_130300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_130400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_130500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_130600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_130700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_140100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_140200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_140300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_140400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_140500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_140600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_140700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_140800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_150100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_150200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_150300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_150400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_150500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_150600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_150700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_150800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_170100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_170200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_170300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_170400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_170500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_170600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_170700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_170800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_190100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_190200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_190300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_190400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_190500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_190600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_190700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_190800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_190900",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_191100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_191200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_20100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_20200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_20300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_20400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_20500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_20600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_20700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_20800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_40100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_40200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_40300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_40400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_40500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_40600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_40700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_40800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_50100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_50200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_50300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_50400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_50500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_50600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_50700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_50800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_60100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_60200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_60300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_60400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_60500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_60600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_60700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_60800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_70100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_70200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_70300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_70400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_70500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_70600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_80100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_80200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_80300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_80400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_80500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_80600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_80601",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_80700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_80800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_90100",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_90200",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_90300",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_90400",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_90500",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_90600",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_90700",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_90800",
-   "translation": "可设置在俱乐部空间的装饰物",
+   "translation": "可设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "3fb3b02b3a518951b9b66c48cf5f5c592784cba32f06a1be8727465b6f474c00",
-   "translation": "未持有俱乐部空间用的装饰物。",
+   "translation": "未持有同好圈空间用的装饰物。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "NoneDispClubObje",
-   "translation": "未持有俱乐部空间用的装饰物。",
+   "translation": "未持有同好圈空间用的装饰物。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "199db803d68d92621da8d8846b1134bb32be45c3438b8a14140c3e252b82b58a",
-   "translation": "俱乐部套装",
+   "translation": "同好圈套装",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubDefaultPresetName",
-   "translation": "俱乐部套装",
+   "translation": "同好圈套装",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSet",
-   "translation": "俱乐部套装",
+   "translation": "同好圈套装",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSpotDefaultPresetName",
-   "translation": "俱乐部套装",
+   "translation": "同好圈套装",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "66d3d975dd845c576ba64669bad97e739b9af1248964918e07b7543a9e01f693",
-   "translation": "俱乐部任务",
+   "translation": "同好圈任务",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg27",
-   "translation": "俱乐部任务",
+   "translation": "同好圈任务",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "TransitionID_Name_205",
-   "translation": "俱乐部任务",
+   "translation": "同好圈任务",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "c17bb190b6b5584d2843fb75c320a3ed52e674ecfa149c7aceae678971c72cca",
-   "translation": "俱乐部成员",
+   "translation": "同好圈成员",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubMember",
-   "translation": "俱乐部成员",
+   "translation": "同好圈成员",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "b1c9ae561b27dcfc588a91819d8901f39fcaaad9accc01ebfca1fdec57cf049b",
-   "translation": "在俱乐部内可以交流哦。\n还能分享游戏内的游玩成绩，\n尽情炫耀吧。",
+   "translation": "在同好圈内可以交流哦。\n还能分享游戏内的游玩成绩，\n尽情炫耀吧。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Description_2001704",
-   "translation": "在俱乐部内可以交流哦。\n还能分享游戏内的游玩成绩，\n尽情炫耀吧。",
+   "translation": "在同好圈内可以交流哦。\n还能分享游戏内的游玩成绩，\n尽情炫耀吧。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "a18ef92ddc3622548044992ab73ada9452986fd593d311fae7b7e7828e9289f1",
-   "translation": "俱乐部内可设置0～19名队长。",
+   "translation": "同好圈内可设置0～19名队长。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg13",
-   "translation": "俱乐部内可设置0～19名队长。",
+   "translation": "同好圈内可设置0～19名队长。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "ebb27974e069dcc7a724762951ff1c7c7b92ac7bbab989ac85fd576c9aa792db",
-   "translation": "俱乐部内设有职位，各职位在俱乐部内的立场各不相同。\n各职位分别拥有相应的权限。\n　",
+   "translation": "同好圈内设有职位，各职位在同好圈内的立场各不相同。\n各职位分别拥有相应的权限。\n　",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg9",
-   "translation": "俱乐部内设有职位，各职位在俱乐部内的立场各不相同。\n各职位分别拥有相应的权限。\n　",
+   "translation": "同好圈内设有职位，各职位在同好圈内的立场各不相同。\n各职位分别拥有相应的权限。\n　",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "c689086bb4953207d0b43dc019122ee1ba2820ce29965705fe88e143c0e71db9",
-   "translation": "俱乐部中必定会有一人。",
+   "translation": "同好圈中必定会有一人。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg11",
-   "translation": "俱乐部中必定会有一人。",
+   "translation": "同好圈中必定会有一人。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "9fba5628b02191a53d8517ca05ebe587820c9973d165e983d18f57f7edc8a5d9",
-   "translation": "在俱乐部商店兑换各种商品",
+   "translation": "在同好圈商店兑换各种商品",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubPoint_Description_10002",
-   "translation": "在俱乐部商店兑换各种商品",
+   "translation": "在同好圈商店兑换各种商品",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "57505523bcb73c3e6e834d9d71f6fa2a8f28e3369617d596089cb0f13f7f136b",
-   "translation": "加入俱乐部",
+   "translation": "加入同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubJoin",
-   "translation": "加入俱乐部",
+   "translation": "加入同好圈",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "19973e02353abde88d721571a15071cbae8353fd81bcce6a0395beab96b5585b",
-   "translation": "俱乐部加入条件",
+   "translation": "同好圈加入条件",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubEnrollmentConditions",
-   "translation": "俱乐部加入条件",
+   "translation": "同好圈加入条件",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "456f82cd73d0923b7b5cd8c7b92aeac40040e05d98e94bf95d23a5c17a0ef1b5",
-   "translation": "俱乐部加入申请",
+   "translation": "同好圈加入申请",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubApplication",
-   "translation": "俱乐部加入申请",
+   "translation": "同好圈加入申请",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "404d0fd72c48aa6b476c3ebbbf364f3aeb71cf7d4612ba47a8a603f9478a3a01",
-   "translation": "俱乐部邀请",
+   "translation": "同好圈邀请",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg20",
-   "translation": "俱乐部邀请",
+   "translation": "同好圈邀请",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "81fc98dfe773821deb5ddd35b3e4c8935fe46317d5f173211ecfda9c357f63d3",
-   "translation": "俱乐部名",
+   "translation": "同好圈名",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubNameMsg",
-   "translation": "俱乐部名",
+   "translation": "同好圈名",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "9b56683133bf5f8bd2bd567f40e874d817242e37467e50258ce7c5fcae90737e",
-   "translation": "请输入俱乐部名",
+   "translation": "请输入同好圈名",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "InputClubName",
-   "translation": "请输入俱乐部名",
+   "translation": "请输入同好圈名",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "441552d18ecb2bfeeeb42eed1dcb4e0f2c46877fc8b138a4127dc993ceb91ab5",
-   "translation": "请输入俱乐部名。",
+   "translation": "请输入同好圈名。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "InputClubNameMsg",
-   "translation": "请输入俱乐部名。",
+   "translation": "请输入同好圈名。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "c9d78c73bcd2f65a14746dbe094e6fcba05cd40984dc8a842977c50b2cf4eba9",
-   "translation": "俱乐部信息",
+   "translation": "同好圈信息",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubInfo",
-   "translation": "俱乐部信息",
+   "translation": "同好圈信息",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "747c7686af3a7af98088a6bbb8eb8cf500dee023a36c81935e5433b93b40433b",
-   "translation": "可设置显示在俱乐部信息中的称号",
+   "translation": "可设置显示在同好圈信息中的称号",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "DialogMsg69",
-   "translation": "可设置显示在俱乐部信息中的称号",
+   "translation": "可设置显示在同好圈信息中的称号",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "decf0ac09595b87ce3d28c79a8fbf4abf2e577071bf464d14cba64b47d6a9f07",
-   "translation": "可以确认俱乐部信息。队长可以编辑信息。",
+   "translation": "可以确认同好圈信息。队长可以编辑信息。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSettingMsg9",
-   "translation": "可以确认俱乐部信息。队长可以编辑信息。",
+   "translation": "可以确认同好圈信息。队长可以编辑信息。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "15d5d1e62a54d296a3ea6fa0e2b695cdd00b7082282aaf01e6b9da3a4e65fd85",
-   "translation": "已更改俱乐部信息！",
+   "translation": "已更改同好圈信息！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UpdateClubInfoMsg",
-   "translation": "已更改俱乐部信息！",
+   "translation": "已更改同好圈信息！",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "26edb8a912a78011a0eb5ef09667a17aba81d14ead65404419d632189249a37c",
-   "translation": "编辑俱乐部信息",
+   "translation": "编辑同好圈信息",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg19",
-   "translation": "编辑俱乐部信息",
+   "translation": "编辑同好圈信息",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "adbabaa7e94d6e7816190f1b7560028e4558312d714b0d3a19548963e3f28e0f",
-   "translation": "在俱乐部留言板发言",
+   "translation": "在同好圈留言板发言",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_6_Description_5",
-   "translation": "在俱乐部留言板发言",
+   "translation": "在同好圈留言板发言",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "4f3f5abdb67ebe2ae11393c50085641eab68916e6c15fc9af2d636fb2441cd65",
-   "translation": "俱乐部搜索",
+   "translation": "同好圈搜索",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSearch",
-   "translation": "俱乐部搜索",
+   "translation": "同好圈搜索",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e0dfd53e9ad660d216e41c9abbaf648c0543a15f12a473d2d7e64f8ca9fc6ce1",
-   "translation": "启用俱乐部搜索",
+   "translation": "启用同好圈搜索",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSettingMsg3",
-   "translation": "启用俱乐部搜索",
+   "translation": "启用同好圈搜索",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "5de4531781d1be22c5bd2ac568ab4a19387b387a25f0350bea4661fc884169ad",
-   "translation": "购买俱乐部用商品",
+   "translation": "购买同好圈用商品",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg26",
-   "translation": "购买俱乐部用商品",
+   "translation": "购买同好圈用商品",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "3ebdffea8fbc15b671a98736a88fa7aba7285a74ee5d6e9bd888fbe84857ca57",
-   "translation": "俱乐部称号",
+   "translation": "同好圈称号",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg42",
-   "translation": "俱乐部称号",
+   "translation": "同好圈称号",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "0256fe293f3edce10f678b1a40a2eb79ccf58e4160842bd45398a4ce2990ead8",
-   "translation": "俱乐部称号一览",
+   "translation": "同好圈称号一览",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "DialogMsg68",
-   "translation": "俱乐部称号一览",
+   "translation": "同好圈称号一览",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "3f9cdb365f31d4ca644dad241618e92c8ca26a134c2e9039f91e36c06b955625",
-   "translation": "组建俱乐部",
+   "translation": "组建同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubFormed",
-   "translation": "组建俱乐部",
+   "translation": "组建同好圈",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "91825c581b1fa2672bcd5cb5475563db4fa25dda263b259c6dc28730f6eaedab",
-   "translation": "退出俱乐部",
+   "translation": "退出同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubWithdrawal",
-   "translation": "退出俱乐部",
+   "translation": "退出同好圈",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "ba229df9412ba58ec4c13b0dd17876e5269eef23441b70a6271acb8b27482583",
-   "translation": "退出俱乐部后1天内无法加入或创建俱乐部。",
+   "translation": "退出同好圈后1天内无法加入或创建同好圈。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "DisableJoinMsg",
-   "translation": "退出俱乐部后1天内无法加入或创建俱乐部。",
+   "translation": "退出同好圈后1天内无法加入或创建同好圈。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "3dea3ccd49914e97cfe5c59cd16ab84c5ae9d90bf9a3b3089d7030ed6d8b7fdc",
-   "translation": "俱乐部解锁",
+   "translation": "同好圈解锁",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubRelease",
-   "translation": "俱乐部解锁",
+   "translation": "同好圈解锁",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001701",
-   "translation": "俱乐部解锁",
+   "translation": "同好圈解锁",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001702",
-   "translation": "俱乐部解锁",
+   "translation": "同好圈解锁",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001703",
-   "translation": "俱乐部解锁",
+   "translation": "同好圈解锁",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001704",
-   "translation": "俱乐部解锁",
+   "translation": "同好圈解锁",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001705",
-   "translation": "俱乐部解锁",
+   "translation": "同好圈解锁",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "879c38397189716e07240e70c049cf62a8920a476b20f3870031440b5c2880a8",
-   "translation": "俱乐部设置",
+   "translation": "同好圈设置",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClueSetting",
-   "translation": "俱乐部设置",
+   "translation": "同好圈设置",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "38801e59adf60d6a3f395bdac31809c6998458078abe39dbd805525614aa8405",
-   "translation": "可以确认俱乐部设置。队长可以修改设置。",
+   "translation": "可以确认同好圈设置。队长可以修改设置。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSettingConfMsg",
-   "translation": "可以确认俱乐部设置。队长可以修改设置。",
+   "translation": "可以确认同好圈设置。队长可以修改设置。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e5bcc8720ad61426038c4eab22eb4c13d44c0723fe93574860074fc987f9f4f6",
-   "translation": "已更改俱乐部设置！",
+   "translation": "已更改同好圈设置！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UpdateClubSettingMsg",
-   "translation": "已更改俱乐部设置！",
+   "translation": "已更改同好圈设置！",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "214cf75715e92abf4d0dd5294c255737df4e7e3855e30dcf37aadbf0ce6b1713",
-   "translation": "俱乐部设置、管理",
+   "translation": "同好圈设置、管理",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSettingAndManagement",
-   "translation": "俱乐部设置、管理",
+   "translation": "同好圈设置、管理",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "783d8a64390632d810e9c92b2909103c129f10875dbc52d78db426a5610fce33",
-   "translation": "更改俱乐部设置",
+   "translation": "更改同好圈设置",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg18",
-   "translation": "更改俱乐部设置",
+   "translation": "更改同好圈设置",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "7cbc2a8e257cc80b5d174b5f8c45cead11377783e5abb56b28bf53241ff88424",
-   "translation": "选择俱乐部",
+   "translation": "选择同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubInvite",
-   "translation": "选择俱乐部",
+   "translation": "选择同好圈",
    "status": "approved"
   },
   {
@@ -79200,13 +79200,13 @@
   {
    "layer": "display",
    "source_sha256": "c73d36a56f3aeef1ac3758c4917ed62153f58b3d40bdcbfb347e0e25cb32a6f2",
-   "translation": "取消勾选后，其他玩家搜索要加入的俱乐部时，\n将不会作为候选显示。",
+   "translation": "取消勾选后，其他玩家搜索要加入的同好圈时，\n将不会作为候选显示。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSettingMsg1",
-   "translation": "取消勾选后，其他玩家搜索要加入的俱乐部时，\n将不会作为候选显示。",
+   "translation": "取消勾选后，其他玩家搜索要加入的同好圈时，\n将不会作为候选显示。",
    "status": "approved"
   },
   {
@@ -92706,25 +92706,25 @@
   {
    "layer": "display",
    "source_sha256": "1bd99c84a8feceb13c414e0ed1e168cc0f2e86deb463e96d1a709674b57fc7da",
-   "translation": "可装饰御灵、能够设置在俱乐部空间的装饰物",
+   "translation": "可装饰御灵、能够设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_9000100",
-   "translation": "可装饰御灵、能够设置在俱乐部空间的装饰物",
+   "translation": "可装饰御灵、能够设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_9000200",
-   "translation": "可装饰御灵、能够设置在俱乐部空间的装饰物",
+   "translation": "可装饰御灵、能够设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubObjectItem_Description_9000300",
-   "translation": "可装饰御灵、能够设置在俱乐部空间的装饰物",
+   "translation": "可装饰御灵、能够设置在同好圈空间的装饰物",
    "status": "approved"
   },
   {
@@ -97716,13 +97716,13 @@
   {
    "layer": "display",
    "source_sha256": "dd7b590e5a9a959e585a65cff4292f7b77a8739fd2fa42c596e35b655f8dde84",
-   "translation": "指由队长行使权限强制使其退团。\n这种情况下，24小时内无法重新加入俱乐部。\n\n此外，除队长以外的成员，\n若14天内完全未登录，\n也会被强制退出俱乐部。\n\n若队长14天内完全未登录，\n将被强制降为普通成员。",
+   "translation": "指由队长行使权限强制使其退团。\n这种情况下，24小时内无法重新加入同好圈。\n\n此外，除队长以外的成员，\n若14天内完全未登录，\n也会被强制退出同好圈。\n\n若队长14天内完全未登录，\n将被强制降为普通成员。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg33",
-   "translation": "指由队长行使权限强制使其退团。\n这种情况下，24小时内无法重新加入俱乐部。\n\n此外，除队长以外的成员，\n若14天内完全未登录，\n也会被强制退出俱乐部。\n\n若队长14天内完全未登录，\n将被强制降为普通成员。",
+   "translation": "指由队长行使权限强制使其退团。\n这种情况下，24小时内无法重新加入同好圈。\n\n此外，除队长以外的成员，\n若14天内完全未登录，\n也会被强制退出同好圈。\n\n若队长14天内完全未登录，\n将被强制降为普通成员。",
    "status": "approved"
   },
   {
@@ -111366,13 +111366,13 @@
   {
    "layer": "display",
    "source_sha256": "f4403aef2f99ac9927752dd3a141cbf312719d03c30ae6f015c231581a4ad317",
-   "translation": "是加入其他俱乐部，\n还是自己创建一个称心的俱乐部……\n这就交给你决定了。",
+   "translation": "是加入其他同好圈，\n还是自己创建一个称心的同好圈……\n这就交给你决定了。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Description_2001702",
-   "translation": "是加入其他俱乐部，\n还是自己创建一个称心的俱乐部……\n这就交给你决定了。",
+   "translation": "是加入其他同好圈，\n还是自己创建一个称心的同好圈……\n这就交给你决定了。",
    "status": "approved"
   },
   {
@@ -111402,13 +111402,13 @@
   {
    "layer": "display",
    "source_sha256": "bc9b8b200fd7dad261f9a1081a95e4be43398f73a369110c2ac3e2785494efdf",
-   "translation": "这是指可以与其他玩家在游戏内组成的团队。\n\n俱乐部拥有\n可自由打造属于自己空间的“俱乐部空间”、\n可共享信息和交流的“留言板”、\n俱乐部成员可挑战的“俱乐部任务”、\n可购买俱乐部专用商品的“俱乐部商店”\n等功能。\n\n<color=#EE290C>※加入俱乐部的玩家与未加入俱乐部的玩家之间，\n游戏进度不会出现很大差异。</color>\n　",
+   "translation": "这是指可以与其他玩家在游戏内组成的团队。\n\n同好圈拥有\n可自由打造属于自己空间的“同好圈空间”、\n可共享信息和交流的“留言板”、\n同好圈成员可挑战的“同好圈任务”、\n可购买同好圈专用商品的“同好圈商店”\n等功能。\n\n<color=#EE290C>※加入同好圈的玩家与未加入同好圈的玩家之间，\n游戏进度不会出现很大差异。</color>\n　",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg5",
-   "translation": "这是指可以与其他玩家在游戏内组成的团队。\n\n俱乐部拥有\n可自由打造属于自己空间的“俱乐部空间”、\n可共享信息和交流的“留言板”、\n俱乐部成员可挑战的“俱乐部任务”、\n可购买俱乐部专用商品的“俱乐部商店”\n等功能。\n\n<color=#EE290C>※加入俱乐部的玩家与未加入俱乐部的玩家之间，\n游戏进度不会出现很大差异。</color>\n　",
+   "translation": "这是指可以与其他玩家在游戏内组成的团队。\n\n同好圈拥有\n可自由打造属于自己空间的“同好圈空间”、\n可共享信息和交流的“留言板”、\n同好圈成员可挑战的“同好圈任务”、\n可购买同好圈专用商品的“同好圈商店”\n等功能。\n\n<color=#EE290C>※加入同好圈的玩家与未加入同好圈的玩家之间，\n游戏进度不会出现很大差异。</color>\n　",
    "status": "approved"
   },
   {
@@ -119502,37 +119502,37 @@
   {
    "layer": "display",
    "source_sha256": "d02a13bc0693fb844e4a2e864d9c1ec5a3c789b1ad27fcd35c37950e985e52c6",
-   "translation": "查看已加入的俱乐部，或选择新加入的俱乐部吧",
+   "translation": "查看已加入的同好圈，或选择新加入的同好圈吧",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "CheckEntryClubMsg",
-   "translation": "查看已加入的俱乐部，或选择新加入的俱乐部吧",
+   "translation": "查看已加入的同好圈，或选择新加入的同好圈吧",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "1ebeaa030d68dbcbd0b2ee6326b17ea9ae103465b716ab82536dd298b83ca465",
-   "translation": "由于要加入的俱乐部不存在，\n无法加入。",
+   "translation": "由于要加入的同好圈不存在，\n无法加入。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg47",
-   "translation": "由于要加入的俱乐部不存在，\n无法加入。",
+   "translation": "由于要加入的同好圈不存在，\n无法加入。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e5c7b8964c1bbff2281834b4067278bcb26bc93e83a42bb3691dd4e411f6bdd6",
-   "translation": "由于要加入的俱乐部已满员，\n未能加入。",
+   "translation": "由于要加入的同好圈已满员，\n未能加入。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg46",
-   "translation": "由于要加入的俱乐部已满员，\n未能加入。",
+   "translation": "由于要加入的同好圈已满员，\n未能加入。",
    "status": "approved"
   },
   {
@@ -119622,25 +119622,25 @@
   {
    "layer": "display",
    "source_sha256": "1c30fa4dc3ded68bcd717923403b10fcc0db1b5c86aeed1185ba8f6b79bd6282",
-   "translation": "由于申请加入的俱乐部不存在，\n无法发送加入申请。",
+   "translation": "由于申请加入的同好圈不存在，\n无法发送加入申请。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg49",
-   "translation": "由于申请加入的俱乐部不存在，\n无法发送加入申请。",
+   "translation": "由于申请加入的同好圈不存在，\n无法发送加入申请。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "99b8ead74ca64dcc8ffb97de99da8dc3490ac34fb4f604a7122a2c9753c46fbf",
-   "translation": "加入申请的目标俱乐部已满员，\n因此无法提交加入申请。",
+   "translation": "加入申请的目标同好圈已满员，\n因此无法提交加入申请。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg48",
-   "translation": "加入申请的目标俱乐部已满员，\n因此无法提交加入申请。",
+   "translation": "加入申请的目标同好圈已满员，\n因此无法提交加入申请。",
    "status": "approved"
   },
   {
@@ -120252,13 +120252,13 @@
   {
    "layer": "display",
    "source_sha256": "440903a2c549798caf525d7b7eb4b9a09a8efe1a3dfef748a1422467dc66654b",
-   "translation": "被邀请的玩家\n已达到俱乐部所属上限数，无法邀请",
+   "translation": "被邀请的玩家\n已达到同好圈所属上限数，无法邀请",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg68",
-   "translation": "被邀请的玩家\n已达到俱乐部所属上限数，无法邀请",
+   "translation": "被邀请的玩家\n已达到同好圈所属上限数，无法邀请",
    "status": "approved"
   },
   {
@@ -120276,13 +120276,13 @@
   {
    "layer": "display",
    "source_sha256": "07f6184c1d2c2448be1bd325ab308bb6be28539073bd0f9651d6cfd5a0a3842f",
-   "translation": "被邀请的玩家尚未解锁俱乐部，\n因此无法邀请。",
+   "translation": "被邀请的玩家尚未解锁同好圈，\n因此无法邀请。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg73",
-   "translation": "被邀请的玩家尚未解锁俱乐部，\n因此无法邀请。",
+   "translation": "被邀请的玩家尚未解锁同好圈，\n因此无法邀请。",
    "status": "approved"
   },
   {
@@ -129834,13 +129834,13 @@
   {
    "layer": "display",
    "source_sha256": "917ad92baef83fe9f3433cd3c07155c49306b363b8fdad7ef609c94fa299312b",
-   "translation": "更换的服装会反映到我的空间、俱乐部空间和外出中。",
+   "translation": "更换的服装会反映到我的空间、同好圈空间和外出中。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SD_Skin_Change_Dialog_Desc",
-   "translation": "更换的服装会反映到我的空间、俱乐部空间和外出中。",
+   "translation": "更换的服装会反映到我的空间、同好圈空间和外出中。",
    "status": "approved"
   },
   {
@@ -129894,13 +129894,13 @@
   {
    "layer": "display",
    "source_sha256": "5ae8f9f36c91b71cb90e463af08d5be007ce6351624ca30ae52484f39539d678",
-   "translation": "要放弃更改内容\n并关闭俱乐部设置窗口吗？",
+   "translation": "要放弃更改内容\n并关闭同好圈设置窗口吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubSettingCloseConfMsg",
-   "translation": "要放弃更改内容\n并关闭俱乐部设置窗口吗？",
+   "translation": "要放弃更改内容\n并关闭同好圈设置窗口吗？",
    "status": "approved"
   },
   {
@@ -150588,31 +150588,31 @@
   {
    "layer": "display",
    "source_sha256": "767f1cdf5599d557ffb5f3ba1210b9a423a94339b171f346cb50877eeee4cd1f",
-   "translation": "所属俱乐部",
+   "translation": "所属同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "AffiliationClub",
-   "translation": "所属俱乐部",
+   "translation": "所属同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_1656",
-   "translation": "所属俱乐部",
+   "translation": "所属同好圈",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "5342f2d3bcc2768ecdf7fe586b6397da3b343b65c569023f9310fde3660e3b7a",
-   "translation": "可从所属俱乐部中选择邀请对象。",
+   "translation": "可从所属同好圈中选择邀请对象。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubInviteDetail",
-   "translation": "可从所属俱乐部中选择邀请对象。",
+   "translation": "可从所属同好圈中选择邀请对象。",
    "status": "approved"
   },
   {
@@ -150630,13 +150630,13 @@
   {
    "layer": "display",
    "source_sha256": "234586f5970eb53e4a2a91857eec27345bc8c1f75a278232534eddf382f9b1af",
-   "translation": "所属外俱乐部",
+   "translation": "所属外同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Filter_Not_AffiliationClub",
-   "translation": "所属外俱乐部",
+   "translation": "所属外同好圈",
    "status": "approved"
   },
   {
@@ -161538,13 +161538,13 @@
   {
    "layer": "display",
    "source_sha256": "3c016bd4b646f48e63dc9cfef03ace973ebccb28c2528f9c6b834c1a9d7e6c86",
-   "translation": "由于没有权限\n无法邀请加入\n该俱乐部",
+   "translation": "由于没有权限\n无法邀请加入\n该同好圈",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg62",
-   "translation": "由于没有权限\n无法邀请加入\n该俱乐部",
+   "translation": "由于没有权限\n无法邀请加入\n该同好圈",
    "status": "approved"
   },
   {
@@ -170910,13 +170910,13 @@
   {
    "layer": "display",
    "source_sha256": "6c3e3ff937f4588bb9aef76fcb833c6d12c5172497e82fb70e910ddd09b56027",
-   "translation": "当前未收到俱乐部邀请。",
+   "translation": "当前未收到同好圈邀请。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "NoneApplicationClub",
-   "translation": "当前未收到俱乐部邀请。",
+   "translation": "当前未收到同好圈邀请。",
    "status": "approved"
   },
   {
@@ -171066,13 +171066,13 @@
   {
    "layer": "display",
    "source_sha256": "4e98f2726cfba4b1a7a489c01392674b7fc42a32476d2ab74e1fb4f032dce554",
-   "translation": "当前未收到俱乐部的邀请。",
+   "translation": "当前未收到同好圈的邀请。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Club_msg52",
-   "translation": "当前未收到俱乐部的邀请。",
+   "translation": "当前未收到同好圈的邀请。",
    "status": "approved"
   },
   {
@@ -172884,13 +172884,13 @@
   {
    "layer": "display",
    "source_sha256": "b6e4bd99664688c5d4f3456f1f3df263ede9ac7722da53ae90cefc203bc23260",
-   "translation": "大家齐心协力，展现俱乐部的个性吧。\n应该还能打造属于我们自己的俱乐部空间哦。",
+   "translation": "大家齐心协力，展现同好圈的个性吧。\n应该还能打造属于我们自己的同好圈空间哦。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Description_2001705",
-   "translation": "大家齐心协力，展现俱乐部的个性吧。\n应该还能打造属于我们自己的俱乐部空间哦。",
+   "translation": "大家齐心协力，展现同好圈的个性吧。\n应该还能打造属于我们自己的同好圈空间哦。",
    "status": "approved"
   },
   {
@@ -181980,13 +181980,13 @@
   {
    "layer": "display",
    "source_sha256": "128b1f3590f7a8818c4b65fa60bee4152dff8aa8b4df84fa350616718c75557f",
-   "translation": "没有符合筛选条件的俱乐部。",
+   "translation": "没有符合筛选条件的同好圈。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "NoneDispClub",
-   "translation": "没有符合筛选条件的俱乐部。",
+   "translation": "没有符合筛选条件的同好圈。",
    "status": "approved"
   },
   {
@@ -464082,7 +464082,7 @@
   {
    "layer": "display",
    "source_sha256": "bc013b338893d6b1f9e02be14bed4ff1874b19ef4180121f516630ae3a3417a3",
-   "translation": "反而变得像俱乐部一样了呢……",
+   "translation": "反而变得像同好圈一样了呢……",
    "status": "approved"
   },
   {

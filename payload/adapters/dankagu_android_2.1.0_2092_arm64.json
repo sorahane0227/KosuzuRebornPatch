@@ -142,6 +142,26 @@
           "XeSys.Net.StringDownloadFile"
         ]
       }
+    },
+    {
+      "id": "is_embedded_bundle",
+      "enabled": true,
+      "rva": "0x292a504",
+      "prologue": [
+        "0xa9bd7bfd",
+        "0xf9000bf5",
+        "0xa9024ff4",
+        "0x910003fd"
+      ],
+      "metadata": {
+        "assembly": "Assembly-CSharp",
+        "namespace": "XeApp.Game.Net",
+        "type": "AssetBundleProvider",
+        "method": "IsEmbeddedBundle",
+        "params": [
+          "System.String"
+        ]
+      }
     }
   ]
 }

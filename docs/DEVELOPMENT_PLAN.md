@@ -1,7 +1,7 @@
 # KosuzuRebornPatch 完整开发计划
 
-- 状态：Stage 1 技术 Spike、Stage 2 运行时 MVP、**Stage 3 正式补丁器 CLI/适配工具**、Stage 4 远程文本普查（只读）与 **Stage 4 正式翻译生产（v1–v7）**均已完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE3_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`、`docs/STAGE4_PRODUCTION_REPORT.md`）；普查分类与范围已确认（报告 §8）。最终 v7 共 **90,660 条**译文（display 72,524 + template 18,136；含剧情脚本 143 批 / 56,677 条），已完全移除拼音 ruby，并完成全量剧情风格润色、气泡换行整理与剧本多行块智能合并；v7 补译 6 个漏翻项目名、新增默认队伍名“队伍1”…“队伍10”并统一“幻想回归 壹/贰/叁”；字形审计 1,499,001 个去重码点 / 缺字 0，KZTP 9,911,444 B、bundle v0.7.0 与重签 APK 已在 Android 14 模拟器覆盖安装（保留原 UID 10196 / 约 3.0G 数据）并验证 5 hooks ACTIVE、中文显示、排版、“队伍1”“幻想回归 叁/贰”与联网正常（报告 §12–§14）。图片内嵌字、服务器动态公告、WebView 不在范围。Stage 5 GUI、完整跨平台/加固与发布尚未开始，待用户确认后推进
-- 版本：0.11（2026-12-28）
+- 状态：Stage 1 技术 Spike、Stage 2 运行时 MVP、**Stage 3 正式补丁器 CLI/适配工具**、Stage 4 远程文本普查（只读）与 **Stage 4 正式翻译生产（v1–v8）**均已完成（见 `docs/SPIKE_REPORT.md`、`docs/STAGE2_REPORT.md`、`docs/STAGE3_REPORT.md`、`docs/STAGE4_CENSUS_REPORT.md`、`docs/STAGE4_PRODUCTION_REPORT.md`）；普查分类与范围已确认（报告 §8）。最终 v8（bundle v0.8.1）共 **90,660 条**译文（display 72,524 + template 18,136；含剧情脚本 143 批 / 56,677 条），已完全移除拼音 ruby，并完成全量剧情风格润色、气泡换行整理与剧本多行块智能合并；v7 补译漏翻项目名/默认队伍名并统一“幻想回归 壹/贰/叁”；v8 将“俱乐部”全局替换为“同好圈”（保留专名“秘封俱乐部”），并按用户指定完成 3 组首页/编辑图标图片烘焙文字本地化（17 个 Texture2D，`ガチャ`→“梦见签”，通过 SpriteAtlas 打包贴图块级改写 + 第 6 个 hook `AssetBundleProvider.IsEmbeddedBundle` 在运行时生效）；字形审计 1,499,001 个去重码点 / 缺字 0，KZTP 9,911,444 B、bundle v0.8.1 与重签 APK 已在 Android 14 模拟器覆盖安装（保留原 UID 10196 / 约 3.0G 数据）并验证 `hooks=6`、中文显示、排版、17 个中文图标与联网正常（报告 §12–§15）。图片烘焙文字仅做用户指定的 3 组图标，其它图片字、服务器动态公告、WebView 不在范围。**跨平台 GUI 已按用户 2026-12-28 决定取消，只保留跨平台 CLI**；Stage 5 仅做跨平台 CLI 发布验证，Stage 6 加固/发布尚未开始，待用户确认后推进
+- 版本：0.12（2026-12-28；取消跨平台 GUI，仅保留跨平台 CLI）
 - 目标平台：Windows x86_64 / macOS universal / Linux x86_64（补丁器）；Android arm64-v8a（游戏，v1）
 - 远期扩展：iOS IPA 后端（不属于 v1，见 §12）
 
@@ -53,7 +53,7 @@ KosuzuRebornPatch 是一个 PC 端跨平台本地补丁工具，面向**没有 r
 
 采用**一个仓库** `KosuzuRebornPatch`，包含：
 
-- PC 补丁器（Rust，GUI + CLI）
+- PC 补丁器（Rust，跨平台 CLI；无 GUI）
 - Android 原生 hook 模块（C++）
 - 翻译/字体数据与构建工具
 - 版本适配清单
@@ -66,40 +66,31 @@ KosuzuRebornPatch 是一个 PC 端跨平台本地补丁工具，面向**没有 r
 - 不引入跨仓库 submodule 或 token 同步问题。
 - 初始团队和代码量不足以抵消多仓库的维护成本。
 
-### 2.2 补丁器形态：GUI 优先 + 内置 CLI，不做 TUI
+### 2.2 补丁器形态：跨平台 CLI，无 GUI / TUI
 
-- 默认双击启动打开 GUI（egui/eframe）。
-- 同一可执行文件支持 CLI 子命令，用于排障、自动化测试和高级用户。
-- 不单独实现 TUI：终端用户与普通玩家更需要 GUI，复制一套 TUI 只会增加维护成本。
+- 用户于 2026-12-28 明确决定：**取消跨平台 GUI 开发，只保留跨平台 CLI**。因此不引入 `egui/eframe` 或其它 GUI 框架，不规划图形界面页面、拖拽窗口与 GUI 发布包。
+- 同一可执行文件 `kosuzu-reborn-patch` 即全部产品形态，用于版本识别、离线打补丁、校验、密钥管理与排障；不做独立 TUI，避免额外维护成本。
+- CLI 是 Stage 3 已实现并经模拟器验证的既有路径；后续只做三端构建、文档与可用性完善。
 
-规划命令：
+规划/现有命令：
 
 ```text
-kosuzu-reborn-patch                    # 打开 GUI
 kosuzu-reborn-patch inspect <apk>      # 显示 APK 版本、支持状态、补丁兼容性
 kosuzu-reborn-patch doctor             # 检查自身环境、密钥、补丁载荷
-kosuzu-reborn-patch patch <apk> -o <out.apk>
-kosuzu-reborn-patch verify <apk>       # 校验输出 APK 结构/签名/载荷
-kosuzu-reborn-patch key export|import|rotate
+kosuzu-reborn-patch patch <apk> --bundle <dir> --output <out.apk> --key <key>
+kosuzu-reborn-patch verify <apk> --bundle <dir>
+kosuzu-reborn-patch key show|generate|export|import|rotate
+kosuzu-reborn-patch bundle create|verify
+kosuzu-reborn-patch export-logs        # 导出日志用于排障
 ```
 
-GUI 页面：
-
-1. **开始页**：拖拽/选择 APK，自动 `inspect`。
-2. **版本与兼容性页**：显示识别到的游戏版本、支持的补丁版本、不匹配原因。
-3. **补丁选项页**：补丁语言（默认简体中文）、保留原版 APK 备份、输出路径、签名密钥状态。
-4. **执行页**：分步骤进度（校验 → 注入 → 对齐 → 签名 → 验证），可取消。
-5. **完成页**：输出路径、SHA-256、安装/升级/回退说明、常见问题。
-6. **设置/诊断页**：密钥导出导入、日志导出、载荷版本、无遥测声明。
-
-CLI 与 GUI 共享同一个 `patch-core` 库，不允许两条实现路径。
+所有逻辑集中在 `patch-core` 库，CLI 仅做参数解析与输出包装；不使用两条实现路径。打补丁默认离线、无遥测，输出明确的错误码与可读提示。
 
 ### 2.3 技术栈
 
 | 层 | 选择 | 说明 |
 |---|---|---|
-| GUI | Rust + `egui/eframe` | 纯 Rust、原生窗口、三端单文件，无 WebView/GTK 运行时依赖；适合工具类界面 |
-| CLI | Rust（`clap`） | 与 GUI 同二进制、同核心逻辑 |
+| CLI | Rust（`clap`） | 唯一交互形态（用户已取消跨平台 GUI），三端单文件，无 GUI/TUI 运行时依赖 |
 | APK/ZIP/ELF 处理 | Rust 自研/成熟 crate，必要时自定义 | 必须控制重写 ZIP 的对齐与签名块布局 |
 | APK 签名 | Rust 实现 APK Signature Scheme v2/v3，必要时加 v1（依 minSdk） | 开发期以 Android `apksigner`/`apksig` 生成测试向量交叉验证 |
 | 游戏内 hook | C++17 + Android NDK（固定版本） | arm64-v8a；AArch64 inline hook；尽量少依赖，许可证需审查 |
@@ -121,7 +112,7 @@ CLI 与 GUI 共享同一个 `patch-core` 库，不允许两条实现路径。
 │              PC 补丁器（Rust）               │
 │  inspect/version adapter → APK 重写         │
 │  ELF 启动链注入 → 载荷写入 → 对齐 → 签名     │
-│  GUI (egui) / CLI (clap) 共用 patch-core     │
+│             CLI (clap) 调用 patch-core       │
 └──────────────────────────────────────────────┘
         │ 输出 patched APK（使用用户本机签名密钥）
         ▼
@@ -145,7 +136,7 @@ KosuzuRebornPatch/
 ├─ Cargo.toml / Cargo.lock
 ├─ crates/
 │  ├─ patch-core/         # 平台无关核心：清单/指纹/APK/ELF/KZTP/bundle/keystore/签名/补丁重写
-│  └─ patcher-app/        # CLI 二进制（egui GUI 在 Stage 5 接入同一 core）
+│  └─ patcher-app/        # CLI 二进制（唯一交互形态；无 GUI）
 ├─ native/kosuzu_patch/   # C++17 Android NDK 原生模块（core/ + platform/android/ + wrapper/）
 ├─ payload/
 │  ├─ adapters/           # 按游戏版本组织的适配清单（指纹/build-id/anchor/RVA+prologue）
@@ -225,7 +216,7 @@ inspect 原版 APK
 3. **备用：** 使用自写极小 preload/stub 库替换启动链路中的非关键库，保持原有 `JNI_OnLoad` 转发，然后加载原库并安装 hook。
 4. 任何情况下不修改 `libil2cpp.so` 文件本体（保持原版代码签名无关）；所有 hook 仅运行时写入内存页（mprotect + 指令缓存刷新）。
 
-可行性在 Stage 1 用真机 spike 验证，覆盖 Android 10–15 及游戏完整启动流程；不通过则进入决策门，不允许带病进入 GUI 开发。
+可行性在 Stage 1 用真机 spike 验证，覆盖 Android 10–15 及游戏完整启动流程；不通过则进入决策门，不允许带病进入后续阶段开发。
 
 ### 4.3 Runtime Hook 设计
 
@@ -451,7 +442,7 @@ inspect 原版 APK
 
 ### Stage 1：技术 Spike 与可行性决策门（约 1–2 周）
 
-不写正式 GUI；在真机上打通最关键的技术风险。
+不做 GUI；仅在真机上用开发脚本打通最关键的技术风险（正式产品为 CLI）。
 
 任务：
 
@@ -511,27 +502,28 @@ inspect 原版 APK
 
 任务：
 
-1. **先做远程文本普查（决策门）**：**只读普查已完成（2026-12-27）**——`tools/census/master_census.py` + `docs/STAGE4_CENSUS_REPORT.md` 已产出 589 个 raw 表、17,484 条唯一日文值、15,617 条可翻译候选、受保护字段与碰撞统计；原始文本/快照仅存 gitignored `_local/`。用户已确认报告 §8/§9 的分类与范围；已有普查工具可作为后续热更新快照/差异基线。**正式翻译生产（v1 首轮、v2/v3 修订、v4 全量剧情、v5 去拼音、v6 风格润色与换行整理）已完成**：master 侧 83 批 / 15,823 条 + v2/v3 模板与术语修订共 33,953 条；v4 新增独立下载剧情脚本 143 批 / 56,677 条并新增第 5 个原生 hook；v5 移除拼音 ruby，v6 完成全量剧情风格润色、气泡换行整理与剧本多行块合并；最终 90,630 条（display 72,508 / template 18,122），1,040 条受保护值保留原文，`Music_Part` 审核前缀规则仅运行时按 label 生效，Noto 字形审计缺字 0，最终 KZTP 9,909,438 B、bundle v0.6.0 与本地重签 APK 已生成并安装模拟器验证（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文显示、排版与联网正常），见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§13。剩余未覆盖：图片内嵌字、服务器动态公告、WebView、少量无占位符运行时字面量。**v7 补漏（2026-12-28）**：补译 6 个被 Yomi 标签遮蔽的项目名，新增运行时默认队伍名“队伍1”…“队伍10”，统一“幻想回归 壹/贰/叁”，新增 `apply_additions.py`；最终 90,660 条（display 72,524 / template 18,136），见 `docs/STAGE4_PRODUCTION_REPORT.md` §14。
+1. **先做远程文本普查（决策门）**：**只读普查已完成（2026-12-27）**——`tools/census/master_census.py` + `docs/STAGE4_CENSUS_REPORT.md` 已产出 589 个 raw 表、17,484 条唯一日文值、15,617 条可翻译候选、受保护字段与碰撞统计；原始文本/快照仅存 gitignored `_local/`。用户已确认报告 §8/§9 的分类与范围；已有普查工具可作为后续热更新快照/差异基线。**正式翻译生产（v1 首轮、v2/v3 修订、v4 全量剧情、v5 去拼音、v6 风格润色与换行整理）已完成**：master 侧 83 批 / 15,823 条 + v2/v3 模板与术语修订共 33,953 条；v4 新增独立下载剧情脚本 143 批 / 56,677 条并新增第 5 个原生 hook；v5 移除拼音 ruby，v6 完成全量剧情风格润色、气泡换行整理与剧本多行块合并；最终 90,630 条（display 72,508 / template 18,122），1,040 条受保护值保留原文，`Music_Part` 审核前缀规则仅运行时按 label 生效，Noto 字形审计缺字 0，最终 KZTP 9,909,438 B、bundle v0.6.0 与本地重签 APK 已生成并安装模拟器验证（原 UID 10196 / 约 3.0G 数据保留，5 hooks ACTIVE，中文显示、排版与联网正常），见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§13。剩余未覆盖：图片内嵌字、服务器动态公告、WebView、少量无占位符运行时字面量。**v7 补漏（2026-12-28）**：补译 6 个被 Yomi 标签遮蔽的项目名，新增运行时默认队伍名“队伍1”…“队伍10”，统一“幻想回归 壹/贰/叁”，新增 `apply_additions.py`；**v8（2026-12-28）**：全局“俱乐部”→“同好圈”，3 组烘焙图标文字（17 个 Texture2D）中文化并新增 UI 图片 bundle 覆盖 hook；最终 90,660 条（display 72,524 / template 18,136），bundle v0.8.1，见 `docs/STAGE4_PRODUCTION_REPORT.md` §14–§15。
 2. 建立翻译工作流：**已完成**——`tools/translation-prod/*`（清单/校验/合并/审计/Music_Part/字形）、`docs/TRANSLATION_STYLE_GUIDE.md`、`docs/TRANSLATION_WORKFLOW.md`；工作台、原文缓存与批次结果仅存 `_local/stage4/prod/`。
 3. 覆盖主界面、菜单、抽卡/角色/装备/任务/商店等主要界面、公告、错误提示、账号/引继/退款：**主机侧全量清单与译文及 v6 风格润色已完成**（UI/系统/帮助 2,424、内容元数据 4,859、剧情 6,271、推文 1,960、声优/演员名 89、活动 bot 125、Ruby 95）；模拟器已抽样核验标题/首页/剧情导航与对白排版，逐界面全量截图复核待补。
 4. 处理富文本标签、动态占位符和长度敏感字段；建立禁翻/术语白名单：**已实现**——TMP 标签/数字与命名 `{}`/printf/`@N`/`?N`/`$` 指令/URL 结构校验、1,040 条受保护原文保护、`Music_Part` 39 条审核前缀白名单、三端校验器同步（含 Rust 命名占位符与 `as u8` 截断修复）。
-5. 字体字符集覆盖验证与截图回归；补足生僻字策略：**主机侧字形审计已通过**（v6 90,630 条 / 1,498,930 去重码点 / 缺字 0）；Android 14 模拟器已完成 v6 覆盖安装、启动、标题/首页气泡/主线剧情开场与对白换行截图及联网回归，并完成 v7 覆盖安装、启动目录名“队伍1”与商店“幻想回归 叁/贰”验收；逐界面全量截图与物理 Android 16 复测待补。
+5. 字体字符集覆盖验证与截图回归；补足生僻字策略：**主机侧字形审计已通过**（v8 90,660 条 / 1,499,001 去重码点 / 缺字 0）；Android 14 模拟器已完成 v6 覆盖安装、启动、标题/首页气泡/主线剧情开场与对白换行截图及联网回归，并完成 v7 覆盖安装、启动目录名“队伍1”与商店“幻想回归 叁/贰”验收；逐界面全量截图与物理 Android 16 复测待补。
 6. 建立覆盖率报告（按 label、按界面、按文本来源）：**脱敏分类统计已产出**（`docs/STAGE4_PRODUCTION_REPORT.md`、`docs/TRANSLATION_WORKFLOW.md`）；运行时界面级未覆盖项/长时 atlas 行为需设备回归后补齐。
 
 **Exit criteria：** 主线界面无未翻译日文；公告/错误提示可读；自动化标签/占位符/glyph 检查全绿；已知未覆盖项列入发行说明。**当前状态：主机侧自动化校验全绿（v7：143/143 剧情批次、0 errors、0 拼音/直角引号残留）；Android 14 模拟器已验证启动/联网/5 hooks/主线剧情中文/无拼音排版/气泡与对白换行及 v7 补漏项；完整逐界面截图、公告/错误提示专项回归与物理真机仍待补。**
 
-### Stage 5：跨平台 GUI（约 1–2 周）
+### Stage 5：跨平台 CLI 发布与三端验证（约 3–5 天）
+
+> 用户 2026-12-28 决定取消跨平台 GUI，只保留跨平台 CLI；本阶段不含任何 GUI 开发。
 
 任务：
 
-1. 用 `egui/eframe` 实现开始页、兼容性检查页、选项页、进度页、完成页、设置/诊断页。
-2. 拖拽 APK、文件选择、长任务后台线程与取消、进度阶段化、错误信息可读化。
-3. 首次密钥生成、密钥备份提示、原版备份选项、签名变更风险确认。
-4. 与 CLI 共用同一 `patch-core`；GUI 调用不复制逻辑。
-5. 界面文案简体中文优先，保留英文 fallback 结构；键盘/窗口缩放/高 DPI 基本可用性。
-6. 三端本地构建与手工冒烟测试。
+1. 在 macOS、Windows x86_64、Linux x86_64 构建同一 Rust CLI，确认输出一致、单文件可运行。
+2. 完善 CLI 帮助与错误提示（中文优先、错误码、密钥备份/覆盖安装风险提示）及发布文档/安装说明。
+3. 校验三端 `inspect` / `doctor` / `bundle create|verify` / `patch` / `verify` / `key` 基本流程与产出 APK 哈希一致性。
+4. 提供发布用二进制、载荷清单、校验和与第三方声明（仅发布补丁器、载荷与数据，不发布 APK）。
+5. 冒烟测试与自动化脚本覆盖正常路径和主要失败路径。
 
-**Exit criteria：** 非技术用户能在 GUI 中完成“选择 APK → 校验 → 打补丁 → 获得输出与安装说明”；所有失败路径有明确原因；三端界面可用。
+**Exit criteria：** 三端 CLI 均可完成“选择原版 APK → 校验 → 打补丁 → 输出 APK 与安装说明”；所有失败路径有明确错误码与原因；不需要图形界面。
 
 ### Stage 6：加固、测试与首次发布（约 1–2 周）
 
@@ -597,7 +589,7 @@ inspect 原版 APK
 | hook MessageMap 返回值改变逻辑 | 行为异常 | 模板层默认后置/可关闭；优先显示层；逐界面回归 |
 | TMP 富文本/占位符损坏 | 排版错乱/崩溃 | 译文格式校验器，失败不替换；模板与原文占位符比对 |
 | 中文字体体积/显存过大 | 内存与包体增加 | 字符集裁剪到译文+常用字；静态 SDF 多图集；生僻字动态；测量并记录 |
-| 用户卸载原版丢本地数据 | 用户数据损失 | 首次操作强提示绑定账号/备份；GUI 风险确认；文档与回退说明；可选原版备份 |
+| 用户卸载原版丢本地数据 | 用户数据损失 | CLI 首次操作强提示绑定账号/备份；覆盖安装/签名变更风险确认；文档与回退说明；可选原版备份 |
 | 签名密钥丢失 | 无法覆盖更新 patched APK | 首次生成后提示备份/导出；本地密钥持久化，不随 patcher 更新丢失 |
 | 分发合规/版权 | 仓库/发布风险 | 不入库原版 APK/资源/原字体；译文不含完整原文；OFL 声明；私有仓库；发布前检查 |
 | 杀毒/SmartScreen 误报 | 分发受阻 | 可复现构建、提供源码与哈希；后续评估代码签名/notarization |
@@ -629,7 +621,7 @@ inspect 原版 APK
 5. ~~实现 Stage 3 正式补丁器 CLI、bundle 与 adapter-gen~~（已完成，见 `docs/STAGE3_REPORT.md`）。
 6. ~~完成 Stage 4 正式翻译生产（主机侧）与全量剧情对话实装~~（v1–v3 共 33,953 条；v4 并入剧情脚本 143 批 / 56,677 条后总计 90,630 条；v5 移除拼音 ruby；v6 完成全量剧情风格润色、气泡换行整理与剧本多行块合并，v7 补译漏翻项目名/默认队伍名并统一“幻想回归”数字；字形审计 1,499,001 去重码点 / 缺字 0，KZTP、bundle v0.7.0 与本地重签 APK 通过校验，并在 Android 14 模拟器覆盖安装验证 5 hooks ACTIVE、中文显示、排版、“队伍1”“幻想回归 叁/贰”与联网正常；见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§14）。
 
-当前下一步（v7 后）：完善设备侧逐界面截图复核与长时字体 atlas 压测 → 物理 Android 16 真机复测（需备份/迁移签名密钥并确认用户同意）→ 按用户确认启动 Stage 5 GUI、Stage 6 加固/跨平台发布，以及 Stage 3 遗留（反射符号定位、W^X、16 KB 页、完整业务/下载联网回归）。未经用户同意不修改物理设备、不开始后续阶段。
+当前下一步（v8 后）：完善设备侧逐界面截图复核与长时字体 atlas 压测 → 物理 Android 16 真机复测（需备份/迁移签名密钥并确认用户同意）→ 按用户确认推进 **Stage 5 跨平台 CLI 发布验证（GUI 已取消，只保留 CLI）**、Stage 6 加固/发布，以及 Stage 3 遗留（反射符号定位、W^X、16 KB 页、完整业务/下载联网回归）。未经用户同意不修改物理设备、不开始后续阶段。
 
 ---
 
@@ -641,7 +633,7 @@ inspect 原版 APK
 
 - 翻译内容与流程：label 键、译文格式、术语表、富文本/占位符校验、模板层+显示层策略、漂移报告与审校流程。
 - `patch-format` 的翻译包与 manifest 结构（含 `platform` 字段）、哈希/完整性校验和载荷清单。
-- 补丁器平台无关部分：版本识别流程、文件完整性检查、GUI/CLI 交互、日志与诊断框架。
+- 补丁器平台无关部分：版本识别流程、文件完整性检查、CLI 交互、日志与诊断框架。
 - 可移植 native 核心：UTF-16 处理、哈希查找、模板校验、译文缓存。
 - 字体管线的前半段：字符集统计、glyph 覆盖检查、OFL 字体选择与声明；**TMP 字体资产/AssetBundle 需按 iOS 构建目标的 Unity/TMP 版本重新烘焙**，不能假定 Android 的 `.xab` 可直接复用。
 
@@ -656,7 +648,7 @@ inspect 原版 APK
 ### 12.3 v1 中预留的低成本边界
 
 - manifest/adapter 从第一版就带 `schema` 与 `platform: "android"`；未知平台/协议明确拒绝。
-- 翻译包、校验器、漂移报告与平台解耦；`patch-core` 区分平台无关核心与 Android APK/ELF 后端边界，后续增加 `IosIpaBackend` 不重写 GUI/CLI。
+- 翻译包、校验器、漂移报告与平台解耦；`patch-core` 区分平台无关核心与 Android APK/ELF 后端边界，后续增加 `IosIpaBackend` 不重写 CLI。
 - native 代码区分 `core/`（可移植 C++17）与 `platform/android/`（JNI/hook/加载/TMP 桥接），未来可新增 `platform/ios/`。
 - 不为 iOS 预写空实现或过度抽象，不改变 Android v1 的存储、签名与更新模型。
 

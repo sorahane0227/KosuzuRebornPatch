@@ -66,6 +66,18 @@
         "display",
         "template"
       ]
+    },
+    {
+      "id": "club_to_tonghaoquan",
+      "replace": "俱乐部",
+      "with": "同好圈",
+      "source_contains": [
+        "クラブ"
+      ],
+      "layers": [
+        "display",
+        "template"
+      ]
     }
   ]
 }

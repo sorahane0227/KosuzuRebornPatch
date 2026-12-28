@@ -303,6 +303,28 @@ impl OutEntry {
         tmp.read_data()
     }
 
+    /// Creates a fixed-timestamp stored addition (2026-01-01 00:00:00).
+    /// Stored entries keep ZIP payloads directly addressable (required for
+    /// Unity StreamingAssets `AssetBundle.LoadFromFileAsync` on Android).
+    pub fn new_stored(name: &str, data: &[u8]) -> Result<Self> {
+        validate_entry_name(name)?;
+        if data.len() > u32::MAX as usize { return Err(PatchError::invalid("ZIP entry too large")); }
+        Ok(Self {
+            name: name.to_string(),
+            method: 0,
+            crc32: crc32fast::hash(data),
+            compressed: data.to_vec(),
+            uncompressed_size: data.len() as u32,
+            flags: if name.is_ascii() { 0 } else { 0x0800 },
+            time: 0,
+            date: 0x5c21, // 2026-01-01
+            version_made: 0x0314,
+            version_needed: 20,
+            internal_attrs: 0,
+            external_attrs: 0o100644 << 16,
+        })
+    }
+
     /// Creates a fixed-timestamp deflated addition (2026-01-01 00:00:00).
     pub fn new_deflated(name: &str, data: &[u8]) -> Result<Self> {
         validate_entry_name(name)?;

@@ -175,5 +175,57 @@ cleanup:
     return true;
 }
 
+
+bool asset_exists(void* java_vm, const char* asset_name) {
+    if (!java_vm || !asset_name) return false;
+    JavaVM* vm = static_cast<JavaVM*>(java_vm);
+    JNIEnv* env = nullptr;
+    bool attached = false;
+    const jint get_env = vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6);
+    if (get_env == JNI_EDETACHED) {
+        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK || !env) return false;
+        attached = true;
+    } else if (get_env != JNI_OK || !env) {
+        return false;
+    }
+    jobject app = nullptr;
+    jobject manager = nullptr;
+    AAsset* asset = nullptr;
+    bool exists = false;
+    app = current_application(env);
+    if (app) {
+        jclass app_class = env->GetObjectClass(app);
+        jmethodID get_assets = app_class
+                                   ? env->GetMethodID(app_class, "getAssets",
+                                                      "()Landroid/content/res/AssetManager;")
+                                   : nullptr;
+        if (get_assets) {
+            manager = env->CallObjectMethod(app, get_assets);
+            if (env->ExceptionCheck()) {
+                env->ExceptionClear();
+                manager = nullptr;
+            }
+        } else {
+            clear_exception(env);
+        }
+        if (app_class) env->DeleteLocalRef(app_class);
+    } else {
+        clear_exception(env);
+    }
+    if (manager) {
+        AAssetManager* native_manager = AAssetManager_fromJava(env, manager);
+        if (native_manager) {
+            asset = AAssetManager_open(native_manager, asset_name, AASSET_MODE_BUFFER);
+            if (asset) {
+                exists = true;
+                AAsset_close(asset);
+            }
+        }
+    }
+    if (manager) env->DeleteLocalRef(manager);
+    if (app) env->DeleteLocalRef(app);
+    if (attached) vm->DetachCurrentThread();
+    return exists;
+}
 }  // namespace platform
 }  // namespace kosuzu

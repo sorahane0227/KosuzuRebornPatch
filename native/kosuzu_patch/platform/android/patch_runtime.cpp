@@ -35,6 +35,7 @@ enum HandlerKind : uint32_t {
     kHandlerPopulateCharArray = 2,
     kHandlerGetMessageByLabel = 3,
     kHandlerSetCommandList = 4,
+    kHandlerIsEmbeddedBundle = 5,
 };
 }  // namespace generated
 }  // namespace kosuzu
@@ -45,12 +46,14 @@ extern "C" void kp_tramp_populate_stringbuilder(void* self, void* text, int star
 extern "C" void kp_tramp_populate_chararray(void* self, void* text, int start, int length);
 extern "C" void* kp_tramp_getmessage_by_label(void* self, void* ctx, void* label);
 extern "C" bool kp_tramp_set_command_list(void* self, void* file);
+extern "C" bool kp_tramp_is_embedded_bundle(void* self, void* name);
 
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_string = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_stringbuilder = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_chararray = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_getmessage_by_label = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_set_command_list = nullptr;
+extern "C" __attribute__((visibility("hidden"))) void* kp_ret_is_embedded_bundle = nullptr;
 
 namespace {
 
@@ -87,6 +90,10 @@ Il2CppStringNewUtf16Fn g_string_new_utf16 = nullptr;
 Il2CppWbarrierSetFieldFn g_wbarrier_set_field = nullptr;
 kosuzu::platform::HookRecord g_records[kMaxHooks];
 int g_enabled_hook_count = 0;
+int g_ui_c_ui_override = 0;     // atomic: localized c_ui/img.xab present in APK
+int g_ui_hako_override = 0;     // atomic: localized hako/img.xab present in APK
+int g_ui_logged_cui = 0;        // atomic
+int g_ui_logged_hako = 0;       // atomic
 
 // Bounded thread-safe dedup log set (only used for diagnostics).
 struct DedupSet {
@@ -146,6 +153,15 @@ bool read_managed_string_u16(void* str, uint16_t* out, uint32_t cap, uint32_t* o
            static_cast<size_t>(length) * sizeof(uint16_t));
     *out_len = static_cast<uint32_t>(length);
     return true;
+}
+
+bool utf16_equals_ascii_units(const uint16_t* s, uint32_t length, const char* ascii) {
+    if (!s || !ascii) return false;
+    uint32_t i = 0;
+    for (; ascii[i] != '\0'; ++i) {
+        if (i >= length || s[i] != static_cast<uint8_t>(ascii[i])) return false;
+    }
+    return i == length;
 }
 
 bool replace_backing(void* self, const uint16_t* value, uint32_t length) {
@@ -328,6 +344,33 @@ extern "C" bool kosuzu_hook_set_command_list(void* self, void* file) {
     return kp_tramp_set_command_list(self, file);
 }
 
+// AssetBundleProvider.IsEmbeddedBundle(string): when the patched APK ships a
+// localized layout/{c_ui,hako}/img.xab under assets/, force the original
+// embedded path so Unity loads it through Application.streamingAssetsPath
+// instead of the downloaded cache. Without those assets this is passthrough.
+extern "C" bool kosuzu_hook_is_embedded_bundle(void* self, void* name) {
+    const bool original = kp_tramp_is_embedded_bundle(self, name);
+    if (original || !name) return original;
+    uint16_t key[128];
+    uint32_t key_len = 0;
+    if (!read_managed_string_u16(name, key, 128, &key_len)) return false;
+    const bool cui_asset = __atomic_load_n(&g_ui_c_ui_override, __ATOMIC_ACQUIRE) != 0;
+    const bool hako_asset = __atomic_load_n(&g_ui_hako_override, __ATOMIC_ACQUIRE) != 0;
+    bool hit = false;
+    bool first = false;
+    if (cui_asset && utf16_equals_ascii_units(key, key_len, "layout/c_ui/img.xab")) {
+        hit = true;
+        first = __atomic_exchange_n(&g_ui_logged_cui, 1, __ATOMIC_ACQ_REL) == 0;
+    } else if (hako_asset && utf16_equals_ascii_units(key, key_len, "layout/hako/img.xab")) {
+        hit = true;
+        first = __atomic_exchange_n(&g_ui_logged_hako, 1, __ATOMIC_ACQ_REL) == 0;
+    }
+    if (hit && first && kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
+        kosuzu::platform::log_utf16(ANDROID_LOG_INFO, "ui override embedded: ", key, key_len);
+    }
+    return hit;
+}
+
 namespace {
 
 using namespace kosuzu;
@@ -340,6 +383,7 @@ void* handler_for(uint32_t kind) {
         case kHandlerPopulateCharArray: return reinterpret_cast<void*>(&kosuzu_hook_populate_chararray);
         case kHandlerGetMessageByLabel: return reinterpret_cast<void*>(&kosuzu_hook_getmessage_by_label);
         case kHandlerSetCommandList: return reinterpret_cast<void*>(&kosuzu_hook_set_command_list);
+        case kHandlerIsEmbeddedBundle: return reinterpret_cast<void*>(&kosuzu_hook_is_embedded_bundle);
         default: return nullptr;
     }
 }
@@ -351,6 +395,7 @@ void** return_slot_for(uint32_t kind) {
         case kHandlerPopulateCharArray: return &kp_ret_populate_chararray;
         case kHandlerGetMessageByLabel: return &kp_ret_getmessage_by_label;
         case kHandlerSetCommandList: return &kp_ret_set_command_list;
+        case kHandlerIsEmbeddedBundle: return &kp_ret_is_embedded_bundle;
         default: return nullptr;
     }
 }
@@ -370,6 +415,7 @@ void rollback_hooks() {
     kp_ret_populate_chararray = nullptr;
     kp_ret_getmessage_by_label = nullptr;
     kp_ret_set_command_list = nullptr;
+    kp_ret_is_embedded_bundle = nullptr;
     g_enabled_hook_count = 0;
 }
 
@@ -498,6 +544,15 @@ void* loader_main(void*) {
                          g_engine->entry_count(), g_engine->display_count(), g_engine->template_count(),
                          g_engine->protected_count(), (unsigned long long)g_engine->source_set_id());
 
+    const bool cui_override = platform::asset_exists(g_vm, "layout/c_ui/img.xab");
+    const bool hako_override = platform::asset_exists(g_vm, "layout/hako/img.xab");
+    __atomic_store_n(&g_ui_c_ui_override, cui_override ? 1 : 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ui_hako_override, hako_override ? 1 : 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ui_logged_cui, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ui_logged_hako, 0, __ATOMIC_RELEASE);
+    platform::log_printf(ANDROID_LOG_INFO, "ui overrides: c_ui=%s hako=%s",
+                         cui_override ? "present" : "absent", hako_override ? "present" : "absent");
+
     g_string_new_utf16 = reinterpret_cast<Il2CppStringNewUtf16Fn>(string_api);
     g_wbarrier_set_field = reinterpret_cast<Il2CppWbarrierSetFieldFn>(wbarrier_api);
     if (!wbarrier_api) {
@@ -567,6 +622,10 @@ extern "C" __attribute__((visibility("default"))) void kosuzu_patch_shutdown(voi
     g_text_log_seen.count = 0;
     g_apply_log_seen.count = 0;
     g_story_log_seen.count = 0;
+    __atomic_store_n(&g_ui_c_ui_override, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ui_hako_override, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ui_logged_cui, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ui_logged_hako, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_init_started, 0, __ATOMIC_RELEASE);
 }
 

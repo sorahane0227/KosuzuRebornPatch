@@ -135,6 +135,12 @@ enum BundleCommands {
         translation: PathBuf,
         #[arg(long)]
         font: PathBuf,
+        /// Optional localized UI image bundle for assets/layout/c_ui/img.xab.
+        #[arg(long)]
+        ui_c_ui_image: Option<PathBuf>,
+        /// Optional localized UI image bundle for assets/layout/hako/img.xab.
+        #[arg(long)]
+        ui_hako_image: Option<PathBuf>,
         #[arg(long)]
         out: PathBuf,
         #[arg(long)]
@@ -393,13 +399,15 @@ fn dispatch(command: &Commands) -> Result<Value> {
             }
         },
         Commands::Bundle { command } => match command {
-            BundleCommands::Create { adapter, module, wrapper, translation, font, out, bundle_id, version, force } => {
+            BundleCommands::Create { adapter, module, wrapper, translation, font, ui_c_ui_image, ui_hako_image, out, bundle_id, version, force } => {
                 let req = BundleCreateRequest {
                     adapter: adapter.clone(),
                     module: module.clone(),
                     wrapper: wrapper.clone(),
                     translation: translation.clone(),
                     font: font.clone(),
+                    ui_c_ui_image: ui_c_ui_image.clone(),
+                    ui_hako_image: ui_hako_image.clone(),
                     out: out.clone(),
                     bundle_id: bundle_id.clone(),
                     version: version.clone(),

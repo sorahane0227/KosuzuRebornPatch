@@ -12,5 +12,8 @@ namespace platform {
 bool load_asset_bytes(void* java_vm, const char* asset_name, uint8_t** out_bytes,
                       size_t* out_size);
 
+// Returns true when an APK asset exists (does not read its contents).
+bool asset_exists(void* java_vm, const char* asset_name);
+
 }  // namespace platform
 }  // namespace kosuzu
