@@ -5838,13 +5838,13 @@
   {
    "layer": "display",
    "source_sha256": "4bf09d8a73ad739fae979699764b3f458d0f631e0c7692d327ee9fc00b4e7f61",
-   "translation": "3处景点的\n复兴已完成",
+   "translation": "3处地标的\n复兴已完成",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_7_Description_305",
-   "translation": "3处景点的\n复兴已完成",
+   "translation": "3处地标的\n复兴已完成",
    "status": "approved"
   },
   {
@@ -6126,13 +6126,13 @@
   {
    "layer": "display",
    "source_sha256": "7e71569a0aa04e2bb45c0d3a2c7e95411922e78f64a72630b508d147fe7481e1",
-   "translation": "完成6处景点的\n复兴",
+   "translation": "完成6处地标的\n复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_7_Description_406",
-   "translation": "完成6处景点的\n复兴",
+   "translation": "完成6处地标的\n复兴",
    "status": "approved"
   },
   {
@@ -6990,13 +6990,13 @@
   {
    "layer": "display",
    "source_sha256": "bdd75758c96399173e4e0799ad732bec54d1cd56abe229009b76bd34fcca8e66",
-   "translation": "<color=#ff4985>箱庭</color>已解锁‼",
+   "translation": "<color=#ff4985>幻想箱庭</color>已解锁‼",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "PLvupUnlock_11_1_Main",
-   "translation": "<color=#ff4985>箱庭</color>已解锁‼",
+   "translation": "<color=#ff4985>幻想箱庭</color>已解锁‼",
    "status": "approved"
   },
   {
@@ -9150,13 +9150,13 @@
   {
    "layer": "display",
    "source_sha256": "ec360f6800cacad51afac4ad58bf753bf59a3b08413afdbcb1a041b7c184366f",
-   "translation": "<size=22><align=\"left\">　  ◆关于复兴加成\n　  在宣传活动期间，完成外出时可获得的\n　  箱庭复兴所需素材获得量将会增加。\n\n　  ◆注意事项\n　  ·在博丽神社复兴完成之前，获得量不会增加。\n　  ·复兴用素材“御神木之根”不在复兴加成对象范围内。\n　  ·即使触发干劲加成，获得量也不会增加。",
+   "translation": "<size=22><align=\"left\">　  ◆关于复兴加成\n　  在宣传活动期间，完成外出时可获得的\n　  幻想箱庭复兴所需素材获得量将会增加。\n\n　  ◆注意事项\n　  ·在博丽神社复兴完成之前，获得量不会增加。\n　  ·复兴用素材“御神木之根”不在复兴加成对象范围内。\n　  ·即使触发干劲加成，获得量也不会增加。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Campaign_Expedition_Window_Desc",
-   "translation": "<size=22><align=\"left\">　  ◆关于复兴加成\n　  在宣传活动期间，完成外出时可获得的\n　  箱庭复兴所需素材获得量将会增加。\n\n　  ◆注意事项\n　  ·在博丽神社复兴完成之前，获得量不会增加。\n　  ·复兴用素材“御神木之根”不在复兴加成对象范围内。\n　  ·即使触发干劲加成，获得量也不会增加。",
+   "translation": "<size=22><align=\"left\">　  ◆关于复兴加成\n　  在宣传活动期间，完成外出时可获得的\n　  幻想箱庭复兴所需素材获得量将会增加。\n\n　  ◆注意事项\n　  ·在博丽神社复兴完成之前，获得量不会增加。\n　  ·复兴用素材“御神木之根”不在复兴加成对象范围内。\n　  ·即使触发干劲加成，获得量也不会增加。",
    "status": "approved"
   },
   {
@@ -21858,13 +21858,13 @@
   {
    "layer": "display",
    "source_sha256": "21d331a48a0fa4edfb5d64090c0e61ab014c8e5234574ce15c2f9213f99f9484",
-   "translation": "[永不消散的罪孽与永恒的箱庭] 蓬莱山辉夜",
+   "translation": "[永不消散的罪孽与永恒的幻想箱庭] 蓬莱山辉夜",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Card_Name_100308",
-   "translation": "[永不消散的罪孽与永恒的箱庭] 蓬莱山辉夜",
+   "translation": "[永不消散的罪孽与永恒的幻想箱庭] 蓬莱山辉夜",
    "status": "approved"
   },
   {
@@ -25776,13 +25776,13 @@
   {
    "layer": "display",
    "source_sha256": "2b00d84fb54d7d7b3a9f15c0e639a0d90f31e8e322f52df32e0a1e4ed7ca5356",
-   "translation": "已完成{0}处景点的复兴",
+   "translation": "已完成{0}处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_Unlock_Story",
-   "translation": "已完成{0}处景点的复兴",
+   "translation": "已完成{0}处地标的复兴",
    "status": "approved"
   },
   {
@@ -26400,13 +26400,13 @@
   {
    "layer": "display",
    "source_sha256": "e7a04a0a48db6f7e93a3f9ace63af6ce9ccb62e618ac9acf5740929f56a8e64f",
-   "translation": "※当干劲剩余量不足时，将消耗全部干劲。\n<color=#ee290c>※箱庭复兴道具不会随干劲消耗量变动。</color>",
+   "translation": "※当干劲剩余量不足时，将消耗全部干劲。\n<color=#ee290c>※幻想箱庭复兴道具不会随干劲消耗量变动。</color>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Boost_ConsumeWarning_Travel",
-   "translation": "※当干劲剩余量不足时，将消耗全部干劲。\n<color=#ee290c>※箱庭复兴道具不会随干劲消耗量变动。</color>",
+   "translation": "※当干劲剩余量不足时，将消耗全部干劲。\n<color=#ee290c>※幻想箱庭复兴道具不会随干劲消耗量变动。</color>",
    "status": "approved"
   },
   {
@@ -26904,25 +26904,25 @@
   {
    "layer": "display",
    "source_sha256": "76f552c3541593c0bc7a83ed6dc632311990d65eab1a397892f3f9e30447baa2",
-   "translation": "要建造「{0}」吗？\n建造完成需要<color=#ee290c>{1}</color>。\n\n※在已将建造的景点复兴完成之前，\n无法进行下一个景点的建造及区域的解锁。",
+   "translation": "要建造「{0}」吗？\n建造完成需要<color=#ee290c>{1}</color>。\n\n※在已将建造的地标复兴完成之前，\n无法进行下一个地标的建造及区域的解锁。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Check_BuildSpot",
-   "translation": "要建造「{0}」吗？\n建造完成需要<color=#ee290c>{1}</color>。\n\n※在已将建造的景点复兴完成之前，\n无法进行下一个景点的建造及区域的解锁。",
+   "translation": "要建造「{0}」吗？\n建造完成需要<color=#ee290c>{1}</color>。\n\n※在已将建造的地标复兴完成之前，\n无法进行下一个地标的建造及区域的解锁。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "5c1c07db82f175727a1214fca1076e14164bfc6390692608b7ff0e4b49d9fd73",
-   "translation": "要解锁「{0}」吗？\n解锁完成需要<color=#ee290c>{1}</color>。\n\n※在已将建造的景点复兴完成之前，\n无法进行下一个景点的建造及区域的解锁。",
+   "translation": "要解锁「{0}」吗？\n解锁完成需要<color=#ee290c>{1}</color>。\n\n※在已将建造的地标复兴完成之前，\n无法进行下一个地标的建造及区域的解锁。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Check_AreaRelease",
-   "translation": "要解锁「{0}」吗？\n解锁完成需要<color=#ee290c>{1}</color>。\n\n※在已将建造的景点复兴完成之前，\n无法进行下一个景点的建造及区域的解锁。",
+   "translation": "要解锁「{0}」吗？\n解锁完成需要<color=#ee290c>{1}</color>。\n\n※在已将建造的地标复兴完成之前，\n无法进行下一个地标的建造及区域的解锁。",
    "status": "approved"
   },
   {
@@ -29688,13 +29688,13 @@
   {
    "layer": "display",
    "source_sha256": "98dc8d7abaf95360a9900b075206e434f7b09e763eb0e2518afc836faed263a5",
-   "translation": "希望通过【弹幕神乐】和【箱庭的复兴】，\n让这片幻想乡恢复原貌。",
+   "translation": "希望通过【弹幕神乐】和【幻想箱庭的复兴】，\n让这片幻想乡恢复原貌。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "TutorialAdv_Msg_1000802",
-   "translation": "希望通过【弹幕神乐】和【箱庭的复兴】，\n让这片幻想乡恢复原貌。",
+   "translation": "希望通过【弹幕神乐】和【幻想箱庭的复兴】，\n让这片幻想乡恢复原貌。",
    "status": "approved"
   },
   {
@@ -35466,13 +35466,13 @@
   {
    "layer": "display",
    "source_sha256": "f2063e3335e5c3f01717873b1ac4846b2b2d017b72a78b5f26207beb93bd1bb1",
-   "translation": "外出以及箱庭，\n将在玩家等级达到2时解锁。\n玩家等级可通过游玩弹幕神乐来提升。",
+   "translation": "外出以及幻想箱庭，\n将在玩家等级达到2时解锁。\n玩家等级可通过游玩弹幕神乐来提升。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "TutorialLockDialogDetail",
-   "translation": "外出以及箱庭，\n将在玩家等级达到2时解锁。\n玩家等级可通过游玩弹幕神乐来提升。",
+   "translation": "外出以及幻想箱庭，\n将在玩家等级达到2时解锁。\n玩家等级可通过游玩弹幕神乐来提升。",
    "status": "approved"
   },
   {
@@ -44922,13 +44922,13 @@
   {
    "layer": "display",
    "source_sha256": "187f884727171d3a4e4848fa555fdf1651e6a728eb7ea9785685f6a91a65550e",
-   "translation": "完成所有景点的修缮",
+   "translation": "完成所有地标的修缮",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_2006",
-   "translation": "完成所有景点的修缮",
+   "translation": "完成所有地标的修缮",
    "status": "approved"
   },
   {
@@ -49290,7 +49290,7 @@
   {
    "layer": "display",
    "source_sha256": "597ca7613ed3dd7107ad743e2d301957bc077a105818609426e776a92d55874d",
-   "translation": "是",
+   "translation": "好",
    "status": "approved"
   },
   {
@@ -67902,13 +67902,13 @@
   {
    "layer": "display",
    "source_sha256": "12b3c9477b1697fe1c5c40517d3f150a2cbdbcf1bd21370e9d68330758eb6093",
-   "translation": "角色在景点登场！",
+   "translation": "角色在地标登场！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Reconstruct_Reward01_Info_Detail",
-   "translation": "角色在景点登场！",
+   "translation": "角色在地标登场！",
    "status": "approved"
   },
   {
@@ -68196,13 +68196,13 @@
   {
    "layer": "display",
    "source_sha256": "3cca4b1851900ce112c55ecbeb9ae91a10a2253269e823ba5394810235f69bf6",
-   "translation": "角色·箱庭",
+   "translation": "角色·幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Chara_Hakoniwa",
-   "translation": "角色·箱庭",
+   "translation": "角色·幻想箱庭",
    "status": "approved"
   },
   {
@@ -75996,217 +75996,217 @@
   {
    "layer": "display",
    "source_sha256": "3feafcb8ae4ee34a7ce83aa0d388c5501091a2319c48f84ca2644bf76f7c2d0b",
-   "translation": "景点",
+   "translation": "地标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_657",
-   "translation": "景点",
+   "translation": "地标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_756",
-   "translation": "景点",
+   "translation": "地标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Spot",
-   "translation": "景点",
+   "translation": "地标",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "cc297826c811148f10fb3906943b6f17fd61b5cf313a802183d26e78852c9c1a",
-   "translation": "景点建造完成时会通知。",
+   "translation": "地标建造完成时会通知。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "System_NoticeSymbolText",
-   "translation": "景点建造完成时会通知。",
+   "translation": "地标建造完成时会通知。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "1cc6f27f504b4f5980c0bb437d1e1ba3e7d6e83a3e46984d22824a355938abdb",
-   "translation": "景点的状况似乎有些异常",
+   "translation": "地标的状况似乎有些异常",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "NeedRepair\n  _InfoMsg",
-   "translation": "景点的状况似乎有些异常",
+   "translation": "地标的状况似乎有些异常",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "0c2b8b5c0cd526dc07f5c002736a750d4dacdbff234422d860f176c2e8087556",
-   "translation": "由于已完成2个景点的复兴，\n我的空间功能已解锁！\n\n点击主界面的「编辑」按钮，\n即可自由布置已获得的角色和装饰物。",
+   "translation": "由于已完成2个地标的复兴，\n我的空间功能已解锁！\n\n点击主界面的「编辑」按钮，\n即可自由布置已获得的角色和装饰物。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "MySpotUnlockDialogDetail",
-   "translation": "由于已完成2个景点的复兴，\n我的空间功能已解锁！\n\n点击主界面的「编辑」按钮，\n即可自由布置已获得的角色和装饰物。",
+   "translation": "由于已完成2个地标的复兴，\n我的空间功能已解锁！\n\n点击主界面的「编辑」按钮，\n即可自由布置已获得的角色和装饰物。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "3b1d5b339ed99d2576e56155bab3308078cd4ea5ebc8eda069bae7b82821437c",
-   "translation": "建造景点，推进幻想乡的复兴吧",
+   "translation": "建造地标，推进幻想乡的复兴吧",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "HakoniwaStgHdDetail",
-   "translation": "建造景点，推进幻想乡的复兴吧",
+   "translation": "建造地标，推进幻想乡的复兴吧",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "c9fb7090efddc4ad9bc4186e1e9ea15d40d77099392b7384c9bd5ddb5404667d",
-   "translation": "选择景点吧",
+   "translation": "选择地标吧",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_Info4",
-   "translation": "选择景点吧",
+   "translation": "选择地标吧",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "de0a4ae46284a9d03ed51c0c7f92c09fad9f25deea84c07291e1cfea68a61af9",
-   "translation": "阅读景点剧情",
+   "translation": "阅读地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ReadSpotEpisode",
-   "translation": "阅读景点剧情",
+   "translation": "阅读地标剧情",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "067c6a386b7b16201118542d6391e23f2ceb295bae6a17a752ae513426bcea51",
-   "translation": "景点剧情播放",
+   "translation": "地标剧情播放",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Play_SpotEpisode",
-   "translation": "景点剧情播放",
+   "translation": "地标剧情播放",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "be02d9850df2cd446c9979306911fe080bb1e4d9cd11634f901ad1465db94006",
-   "translation": "解锁景点剧情",
+   "translation": "解锁地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Release_SpotEpisode",
-   "translation": "解锁景点剧情",
+   "translation": "解锁地标剧情",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "d9fff7d12699110b0df40a4530f7be81013f6a96d19f7c6a7038ddb7ccbb0a54",
-   "translation": "景点剧情解锁！",
+   "translation": "地标剧情解锁！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ReleaseReward_SpotEpisode",
-   "translation": "景点剧情解锁！",
+   "translation": "地标剧情解锁！",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "cbe2d00b9e7f697b9dd8a060f0910b219be8a074ebe5035a51d2ec7d4ab2d7fa",
-   "translation": "完成15处景点区域的复兴",
+   "translation": "完成15处地标区域的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_83",
-   "translation": "完成15处景点区域的复兴",
+   "translation": "完成15处地标区域的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_983",
-   "translation": "完成15处景点区域的复兴",
+   "translation": "完成15处地标区域的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e0b991f9453795051a40bde0758bd387a5b0b679828ef361ddcd0b9e96f399f2",
-   "translation": "景点内部",
+   "translation": "地标内部",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Spot_Internal",
-   "translation": "景点内部",
+   "translation": "地标内部",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "646256badb78fa595674ce919c6e3a61c1273c8708b723b6574ccfc28b6df84c",
-   "translation": "景点建造",
+   "translation": "地标建造",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "BuildSpot",
-   "translation": "景点建造",
+   "translation": "地标建造",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "System_NoticeSymbolTitle",
-   "translation": "景点建造",
+   "translation": "地标建造",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "76be93e061895c972aa4d72464a26c7367bd097aa7be2e48d708a9a79494f819",
-   "translation": "景点信息",
+   "translation": "地标信息",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotDetail",
-   "translation": "景点信息",
+   "translation": "地标信息",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "45a59a5da1d4d62c583fffdd2178c927ebd799303c45c25639bfd1a42fecfac8",
-   "translation": "从景点导览到寻找走失儿童",
+   "translation": "从地标导览到寻找走失儿童",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Tweet_Title_100196",
-   "translation": "从景点导览到寻找走失儿童",
+   "translation": "从地标导览到寻找走失儿童",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "76c078bdbfe4305a00cd5b60083cd7f1e766bf89fd45e1e53c2c9c7ecb176ebf",
-   "translation": "访问景点",
+   "translation": "访问地标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotVisitText",
-   "translation": "访问景点",
+   "translation": "访问地标",
    "status": "approved"
   },
   {
@@ -82386,223 +82386,223 @@
   {
    "layer": "display",
    "source_sha256": "901f20a022cbc4f82a8541d6b2314797c5b1fe85ffb59124ac3e21161c38a486",
-   "translation": "箱庭",
+   "translation": "幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "BookVoiceCategory_Name_3",
-   "translation": "箱庭",
+   "translation": "幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "HakoniwaWorld",
-   "translation": "箱庭",
+   "translation": "幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "MissionCategoryID_Name_2",
-   "translation": "箱庭",
+   "translation": "幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "PLvupUnlock_11_1_Cat",
-   "translation": "箱庭",
+   "translation": "幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_1757",
-   "translation": "箱庭",
+   "translation": "幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "bc448fccb300537cf204548aeb91ad5308bc34405f1ddce1818a5a392bcf0378",
-   "translation": "箱庭BGM设置说明",
+   "translation": "幻想箱庭BGM设置说明",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2002301",
-   "translation": "箱庭BGM设置说明",
+   "translation": "幻想箱庭BGM设置说明",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "f1dad831f72fe80eed238cb0d1a9c3ecdd5dfafacbf12a1d2b41109761505085",
-   "translation": "在箱庭中建造其他景点，\n复兴新的景点吧。\n要返回箱庭吗？",
+   "translation": "在幻想箱庭中建造其他地标，\n复兴新的地标吧。\n要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "DialogMsg9",
-   "translation": "在箱庭中建造其他景点，\n复兴新的景点吧。\n要返回箱庭吗？",
+   "translation": "在幻想箱庭中建造其他地标，\n复兴新的地标吧。\n要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "392264e2c7be89c72869351113edee229238bbb2bc032b55c9afc34bbf7f6e7e",
-   "translation": "在箱庭中建造新的景点，推进复兴吧。\n要返回箱庭吗？",
+   "translation": "在幻想箱庭中建造新的地标，推进复兴吧。\n要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Advice_BuildSpot",
-   "translation": "在箱庭中建造新的景点，推进复兴吧。\n要返回箱庭吗？",
+   "translation": "在幻想箱庭中建造新的地标，推进复兴吧。\n要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e02a11259a8b400a4e73980c5f3f9e724b0be959974534c569b75f3c8a302d7c",
-   "translation": "箱庭中建造了新的景点。\n回去吧，复兴景点吧。",
+   "translation": "幻想箱庭中建造了新的地标。\n回去吧，复兴地标吧。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "notify_01",
-   "translation": "箱庭中建造了新的景点。\n回去吧，复兴景点吧。",
+   "translation": "幻想箱庭中建造了新的地标。\n回去吧，复兴地标吧。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "c216ffc59b95470c6a39935722031fe5b048efbf1944e0acd205aa3e096a64fb",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50001",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50002",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50003",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50004",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50005",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50006",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50007",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50008",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50009",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50010",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50011",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50012",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HakoniwaMaterial_Description_50013",
-   "translation": "箱庭复兴所需道具",
+   "translation": "幻想箱庭复兴所需道具",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "b18dba533082ec4ccf11d9bb31967e8d6a05b0920b3ed5fb9f71328e51a8c21c",
-   "translation": "推进箱庭的复兴，继续阅读主线故事吧",
+   "translation": "推进幻想箱庭的复兴，继续阅读主线故事吧",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_Info1",
-   "translation": "推进箱庭的复兴，继续阅读主线故事吧",
+   "translation": "推进幻想箱庭的复兴，继续阅读主线故事吧",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "65bd50d4bd82a607736170fff72a26413bd21485a6cb90513aca88cab24dabb8",
-   "translation": "前往箱庭",
+   "translation": "前往幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ItemButtonHakoniwa",
-   "translation": "前往箱庭",
+   "translation": "前往幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "MoveHakoniwaWorld",
-   "translation": "前往箱庭",
+   "translation": "前往幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "48d18f22f108084ad6cc98a3d049cf5abd6fec74e4c078516aa65a99a9bab72e",
-   "translation": "可以设置抑制箱庭内的一部分表现，或是全部显示。",
+   "translation": "可以设置抑制幻想箱庭内的一部分表现，或是全部显示。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Setting_DisplayHakoniwa",
-   "translation": "可以设置抑制箱庭内的一部分表现，或是全部显示。",
+   "translation": "可以设置抑制幻想箱庭内的一部分表现，或是全部显示。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "270de4d51868002e717576ceeca0b8d739df908c964519b4bcd7043038a00764",
-   "translation": "箱庭渲染设置",
+   "translation": "幻想箱庭渲染设置",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "HakoniwaSettingTitle",
-   "translation": "箱庭渲染设置",
+   "translation": "幻想箱庭渲染设置",
    "status": "approved"
   },
   {
@@ -91734,13 +91734,13 @@
   {
    "layer": "display",
    "source_sha256": "28031cee20fc0d2285fc18a188931507865230bc29e3a80a90cf44bfcf62cfcf",
-   "translation": "解锁我的空间后即可使用。\n首先，让我们完成2处景点的复兴吧。",
+   "translation": "解锁我的空间后即可使用。\n首先，让我们完成2处地标的复兴吧。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "HomeStgUnlockSpotDetail",
-   "translation": "解锁我的空间后即可使用。\n首先，让我们完成2处景点的复兴吧。",
+   "translation": "解锁我的空间后即可使用。\n首先，让我们完成2处地标的复兴吧。",
    "status": "approved"
   },
   {
@@ -91938,13 +91938,13 @@
   {
    "layer": "display",
    "source_sha256": "31de52ceea7b515c63577a1b858fe15a88dedc785c9ad9e5fcae3ecceff7b83d",
-   "translation": "地图已扩展，可以建造景点的\n空间增加了！",
+   "translation": "地图已扩展，可以建造地标的\n空间增加了！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Release_Grid2",
-   "translation": "地图已扩展，可以建造景点的\n空间增加了！",
+   "translation": "地图已扩展，可以建造地标的\n空间增加了！",
    "status": "approved"
   },
   {
@@ -92166,13 +92166,13 @@
   {
    "layer": "display",
    "source_sha256": "e43378d74dd9e268f6f12e548fcb628d61df0cf90c646d46e01b6057c514372f",
-   "translation": "读完迷途之家的全部景点剧情",
+   "translation": "读完迷途之家的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_2011",
-   "translation": "读完迷途之家的全部景点剧情",
+   "translation": "读完迷途之家的全部地标剧情",
    "status": "approved"
   },
   {
@@ -107682,13 +107682,13 @@
   {
    "layer": "display",
    "source_sha256": "06d7a2a087293e21f261ec1f8b6f614c60bccb87da3bb2cde70abfda448183d3",
-   "translation": "读完人间之里的所有景点剧情",
+   "translation": "读完人间之里的所有地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_108",
-   "translation": "读完人间之里的所有景点剧情",
+   "translation": "读完人间之里的所有地标剧情",
    "status": "approved"
   },
   {
@@ -111378,13 +111378,13 @@
   {
    "layer": "display",
    "source_sha256": "eb2afaa1499dd452b68210b8e2eb76e914655de5a95c70aeb64f2474f26f5f36",
-   "translation": "其他景点似乎有些异常。\n    要返回箱庭吗？",
+   "translation": "其他地标似乎有些异常。\n    要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "RepairComplete_Part_Msg",
-   "translation": "其他景点似乎有些异常。\n    要返回箱庭吗？",
+   "translation": "其他地标似乎有些异常。\n    要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
@@ -111528,13 +111528,13 @@
   {
    "layer": "display",
    "source_sha256": "98fa5598930609e62fec3d2b5f88ca041faadb18580b98a580e5c780528f1453",
-   "translation": "他人的个人景点",
+   "translation": "他人的个人地标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "TransitionID_Name_1101",
-   "translation": "他人的个人景点",
+   "translation": "他人的个人地标",
    "status": "approved"
   },
   {
@@ -115518,37 +115518,37 @@
   {
    "layer": "display",
    "source_sha256": "d5af216703b3e9451e99fe44d9a90d8279b7c986eb4b47a2989ff6d9d0a16c13",
-   "translation": "所有景点的修缮都已完成。\n    回到箱庭，看看修缮后的幻想乡吧。\n    要返回箱庭吗?",
+   "translation": "所有地标的修缮都已完成。\n    回到幻想箱庭，看看修缮后的幻想乡吧。\n    要返回幻想箱庭吗?",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "RepairComplete_All_Msg",
-   "translation": "所有景点的修缮都已完成。\n    回到箱庭，看看修缮后的幻想乡吧。\n    要返回箱庭吗?",
+   "translation": "所有地标的修缮都已完成。\n    回到幻想箱庭，看看修缮后的幻想乡吧。\n    要返回幻想箱庭吗?",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "0a633a5375e398b908a5465ba3c7b14c3958544ee99ec0d29f113c01014ab45a",
-   "translation": "所有景点的复兴已完成。\n回到箱庭看看复兴后的幻想乡吧。\n要返回箱庭吗？",
+   "translation": "所有地标的复兴已完成。\n回到幻想箱庭看看复兴后的幻想乡吧。\n要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "DialogMsg8",
-   "translation": "所有景点的复兴已完成。\n回到箱庭看看复兴后的幻想乡吧。\n要返回箱庭吗？",
+   "translation": "所有地标的复兴已完成。\n回到幻想箱庭看看复兴后的幻想乡吧。\n要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "01c201ad4ecd43d5e546e503b11f38aca7e754ce4fbb9d7b98c892890fde2ce2",
-   "translation": "所有景点的复兴已完成。\n要返回箱庭吗？",
+   "translation": "所有地标的复兴已完成。\n要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "AllSpotRevivalComplete",
-   "translation": "所有景点的复兴已完成。\n要返回箱庭吗？",
+   "translation": "所有地标的复兴已完成。\n要返回幻想箱庭吗？",
    "status": "approved"
   },
   {
@@ -125742,13 +125742,13 @@
   {
    "layer": "display",
    "source_sha256": "9d82b44d795e204cfa976b93b3290cff87251c87249445fb7ed4ee33f9b47f2e",
-   "translation": "读完命莲寺的全部景点剧情",
+   "translation": "读完命莲寺的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_2010",
-   "translation": "读完命莲寺的全部景点剧情",
+   "translation": "读完命莲寺的全部地标剧情",
    "status": "approved"
   },
   {
@@ -127998,13 +127998,13 @@
   {
    "layer": "display",
    "source_sha256": "97aa49ccc42de462385ac25b5ea19886265664f9399835f9ea5c23f2bd35fea6",
-   "translation": "读完地下室的全部景点剧情",
+   "translation": "读完地下室的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_98",
-   "translation": "读完地下室的全部景点剧情",
+   "translation": "读完地下室的全部地标剧情",
    "status": "approved"
   },
   {
@@ -128880,13 +128880,13 @@
   {
    "layer": "display",
    "source_sha256": "4ca4a894d5b0ee86761b8ce6462c0a5b5f907685ac5d24288d01faf436f89a6f",
-   "translation": "读完地灵殿的全部景点剧情",
+   "translation": "读完地灵殿的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_96",
-   "translation": "读完地灵殿的全部景点剧情",
+   "translation": "读完地灵殿的全部地标剧情",
    "status": "approved"
   },
   {
@@ -134544,13 +134544,13 @@
   {
    "layer": "display",
    "source_sha256": "e43b458a0ca358b6426ecb6f04fc89ce1c0941041915d50317e29c6b0356c1b0",
-   "translation": "读完天界的全部景点剧情",
+   "translation": "读完天界的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_2008",
-   "translation": "读完天界的全部景点剧情",
+   "translation": "读完天界的全部地标剧情",
    "status": "approved"
   },
   {
@@ -135978,13 +135978,13 @@
   {
    "layer": "display",
    "source_sha256": "2c4aa60a6468f8bdd1212b32ecd06f58145a3d7ef1d38782b07d67acc81a0e81",
-   "translation": "读完妖怪之山的所有景点剧情",
+   "translation": "读完妖怪之山的所有地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_103",
-   "translation": "读完妖怪之山的所有景点剧情",
+   "translation": "读完妖怪之山的所有地标剧情",
    "status": "approved"
   },
   {
@@ -137370,13 +137370,13 @@
   {
    "layer": "display",
    "source_sha256": "8cb9941cd138bd2617655aaf28885566a341475d00736362036d75a8c5c02e4c",
-   "translation": "读完守矢神社的全部景点剧情",
+   "translation": "读完守矢神社的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_102",
-   "translation": "读完守矢神社的全部景点剧情",
+   "translation": "读完守矢神社的全部地标剧情",
    "status": "approved"
   },
   {
@@ -142380,37 +142380,37 @@
   {
    "layer": "display",
    "source_sha256": "8a6e50f25345b7a50c4cfc21cde79e771567734bf47a492a0913285d0cc8dc91",
-   "translation": "幻想乡 景点",
+   "translation": "幻想乡 地标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Character_Name_9910",
-   "translation": "幻想乡 景点",
+   "translation": "幻想乡 地标",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "1d519c8f0b1dc0d105adad44bb9555f35b45e6b2e00918d539e5f09b30140264",
-   "translation": "幻想乡 景点碎片",
+   "translation": "幻想乡 地标碎片",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "GenericItem_HeroineFragment_Name_29910",
-   "translation": "幻想乡 景点碎片",
+   "translation": "幻想乡 地标碎片",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "7f715000fb81fdfd10457cb297146994da1e400be4243538688f0908d6b413e0",
-   "translation": "幻想乡 景点",
+   "translation": "幻想乡 地标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Character_NameDispText_9910",
-   "translation": "幻想乡 景点",
+   "translation": "幻想乡 地标",
    "status": "approved"
   },
   {
@@ -142716,13 +142716,13 @@
   {
    "layer": "display",
    "source_sha256": "0d7f084d8f4a6d25b13d81945169a104a117afd3287ce53748108738b2fbcc90",
-   "translation": "幻想乡的景点",
+   "translation": "幻想乡的地标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Book_SpotName",
-   "translation": "幻想乡的景点",
+   "translation": "幻想乡的地标",
    "status": "approved"
   },
   {
@@ -144360,13 +144360,13 @@
   {
    "layer": "display",
    "source_sha256": "d48b631c51389e2ad922aea8c23e24849355012dd99d772df2c93f883cc59893",
-   "translation": "来选择要建造的景点吧",
+   "translation": "来选择要建造的地标吧",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "BuildSpot_Message",
-   "translation": "来选择要建造的景点吧",
+   "translation": "来选择要建造的地标吧",
    "status": "approved"
   },
   {
@@ -147168,13 +147168,13 @@
   {
    "layer": "display",
    "source_sha256": "979febdbbc0a098beee18322269b4c080751fb5d9556c6e2944719eeccebf91b",
-   "translation": "像复兴一样推进修缮，\n让景点恢复原本的模样吧。",
+   "translation": "像复兴一样推进修缮，\n让地标恢复原本的模样吧。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Description_2002501",
-   "translation": "像复兴一样推进修缮，\n让景点恢复原本的模样吧。",
+   "translation": "像复兴一样推进修缮，\n让地标恢复原本的模样吧。",
    "status": "approved"
   },
   {
@@ -147288,25 +147288,25 @@
   {
    "layer": "display",
    "source_sha256": "7c5c1ef31f7cbce34b9ef652583802adc16825f8e0e9c1003ad6104caeaf695f",
-   "translation": "复兴完成景点数",
+   "translation": "复兴完成地标数",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "RevivalSymbolNum",
-   "translation": "复兴完成景点数",
+   "translation": "复兴完成地标数",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "95fa801f7364180411d954d5d68b12a52434786de47ec8f1aa144ba1ea1e54f7",
-   "translation": "有尚未完成复兴的景点。\n完成复兴后即可建造新的景点。\n\n要前往尚未完成复兴的景点吗？",
+   "translation": "有尚未完成复兴的地标。\n完成复兴后即可建造新的地标。\n\n要前往尚未完成复兴的地标吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Check_RevivalSpot",
-   "translation": "有尚未完成复兴的景点。\n完成复兴后即可建造新的景点。\n\n要前往尚未完成复兴的景点吗？",
+   "translation": "有尚未完成复兴的地标。\n完成复兴后即可建造新的地标。\n\n要前往尚未完成复兴的地标吗？",
    "status": "approved"
   },
   {
@@ -158784,13 +158784,13 @@
   {
    "layer": "display",
    "source_sha256": "bc981e2c0414a281c8f66901405abb4481ae235c3334895c5bc3346bfd2cb536",
-   "translation": "未解锁景点",
+   "translation": "未解锁地标",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnreleasedSpot",
-   "translation": "未解锁景点",
+   "translation": "未解锁地标",
    "status": "approved"
   },
   {
@@ -164574,13 +164574,13 @@
   {
    "layer": "display",
    "source_sha256": "bcfdc24cf4fd7425a533a253996c395a07362c4671a61a9d2048fdbe37c2a6db",
-   "translation": "阅读永远亭的全部景点剧情",
+   "translation": "阅读永远亭的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_100",
-   "translation": "阅读永远亭的全部景点剧情",
+   "translation": "阅读永远亭的全部地标剧情",
    "status": "approved"
   },
   {
@@ -166302,19 +166302,19 @@
   {
    "layer": "display",
    "source_sha256": "592ebe128772cdd423ecd414bbb477ce75bfe12bf17019cdfb449bdb07d6e269",
-   "translation": "永不消散的罪孽与永恒的箱庭",
+   "translation": "永不消散的罪孽与永恒的幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Card_SecondName_100308",
-   "translation": "永不消散的罪孽与永恒的箱庭",
+   "translation": "永不消散的罪孽与永恒的幻想箱庭",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_Title_1003080",
-   "translation": "永不消散的罪孽与永恒的箱庭",
+   "translation": "永不消散的罪孽与永恒的幻想箱庭",
    "status": "approved"
   },
   {
@@ -172602,13 +172602,13 @@
   {
    "layer": "display",
    "source_sha256": "daeca5cd07c8dce7fa7e11b9c09feec8e09705149f387273a8e7af4bc1a476ff",
-   "translation": "读完白玉楼的全部景点剧情",
+   "translation": "读完白玉楼的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_99",
-   "translation": "读完白玉楼的全部景点剧情",
+   "translation": "读完白玉楼的全部地标剧情",
    "status": "approved"
   },
   {
@@ -173712,13 +173712,13 @@
   {
    "layer": "display",
    "source_sha256": "f9d6e789539cbe3fb2eb50d06e56e88fafe247b9b5aa72960da962c241e8ece1",
-   "translation": "找到冥想景点了！",
+   "translation": "找到冥想地标了！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Tweet_Title_101210",
-   "translation": "找到冥想景点了！",
+   "translation": "找到冥想地标了！",
    "status": "approved"
   },
   {
@@ -175188,13 +175188,13 @@
   {
    "layer": "display",
    "source_sha256": "78cd7b45ef8bfa8e7368de9fd0857f114ba77a61a84538fd6b51c22faf6af5ea",
-   "translation": "读完神灵庙的全部景点剧情",
+   "translation": "读完神灵庙的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_105",
-   "translation": "读完神灵庙的全部景点剧情",
+   "translation": "读完神灵庙的全部地标剧情",
    "status": "approved"
   },
   {
@@ -179682,19 +179682,19 @@
   {
    "layer": "display",
    "source_sha256": "8b4727fb6ee33dc15db6c6306db2480c553ad2f66a10893aa1ea9bc07cfcbd25",
-   "translation": "箱庭中的红魔馆",
+   "translation": "幻想箱庭中的红魔馆",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_Title_20005",
-   "translation": "箱庭中的红魔馆",
+   "translation": "幻想箱庭中的红魔馆",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Tweet_Title_20005",
-   "translation": "箱庭中的红魔馆",
+   "translation": "幻想箱庭中的红魔馆",
    "status": "approved"
   },
   {
@@ -180618,13 +180618,13 @@
   {
    "layer": "display",
    "source_sha256": "edaa0b794ee53bc982d6de798d3cfb821a9ea702aadd700a2fe020b6429a917c",
-   "translation": "读完红魔馆的全部景点剧情",
+   "translation": "读完红魔馆的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_95",
-   "translation": "读完红魔馆的全部景点剧情",
+   "translation": "读完红魔馆的全部地标剧情",
    "status": "approved"
   },
   {
@@ -182004,13 +182004,13 @@
   {
    "layer": "display",
    "source_sha256": "b7baf577055806cbe4bf5c77a929506218ba7845f60b9a2f206715fe5e1d836e",
-   "translation": "没有符合筛选条件的景点。",
+   "translation": "没有符合筛选条件的地标。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_NonSpot",
-   "translation": "没有符合筛选条件的景点。",
+   "translation": "没有符合筛选条件的地标。",
    "status": "approved"
   },
   {
@@ -183456,13 +183456,13 @@
   {
    "layer": "display",
    "source_sha256": "d799afa724d89f67e5eac35822ac767dd71aab6e489d4b376fa7b8391bc97ae1",
-   "translation": "读完圣辇船的全部景点剧情",
+   "translation": "读完圣辇船的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_104",
-   "translation": "读完圣辇船的全部景点剧情",
+   "translation": "读完圣辇船的全部地标剧情",
    "status": "approved"
   },
   {
@@ -186198,13 +186198,13 @@
   {
    "layer": "display",
    "source_sha256": "272cb81c06bf8e7d5fd70d8db83c7cccf8010e559caf08c034af0d65f3ce1a0d",
-   "translation": "读完华扇宅邸的全部景点剧情",
+   "translation": "读完华扇宅邸的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_2009",
-   "translation": "读完华扇宅邸的全部景点剧情",
+   "translation": "读完华扇宅邸的全部地标剧情",
    "status": "approved"
   },
   {
@@ -192240,13 +192240,13 @@
   {
    "layer": "display",
    "source_sha256": "ded63304e2cbb850c0a09e3317f2f1cf1981011a91707ceff63a16001860c758",
-   "translation": "读完辉针城的全部景点剧情",
+   "translation": "读完辉针城的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_106",
-   "translation": "读完辉针城的全部景点剧情",
+   "translation": "读完辉针城的全部地标剧情",
    "status": "approved"
   },
   {
@@ -192426,13 +192426,13 @@
   {
    "layer": "display",
    "source_sha256": "d1ffd246fc2f9a395fa07e807bde97a278bd803ae20750d35bd335edb2e8e41d",
-   "translation": "读完迷途竹林的全部景点剧情",
+   "translation": "读完迷途竹林的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_101",
-   "translation": "读完迷途竹林的全部景点剧情",
+   "translation": "读完迷途竹林的全部地标剧情",
    "status": "approved"
   },
   {
@@ -198012,13 +198012,13 @@
   {
    "layer": "display",
    "source_sha256": "cab3c19962dcb79bce8919f88596656d36fd755c9b695f8a491910ae3500a087",
-   "translation": "从灵梦她们到云的移动，\n箱庭内的所有动作都会停止。\n在喜欢的时机停下来，试着拍摄吧！",
+   "translation": "从灵梦她们到云的移动，\n幻想箱庭内的所有动作都会停止。\n在喜欢的时机停下来，试着拍摄吧！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Description_2002102",
-   "translation": "从灵梦她们到云的移动，\n箱庭内的所有动作都会停止。\n在喜欢的时机停下来，试着拍摄吧！",
+   "translation": "从灵梦她们到云的移动，\n幻想箱庭内的所有动作都会停止。\n在喜欢的时机停下来，试着拍摄吧！",
    "status": "approved"
   },
   {
@@ -198504,13 +198504,13 @@
   {
    "layer": "display",
    "source_sha256": "aa0caeea4708078c5e4a572d1e4cd84f76629d7901e55dfab48f073a5e17c092",
-   "translation": "读完雾之湖的全部景点剧情",
+   "translation": "读完雾之湖的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_107",
-   "translation": "读完雾之湖的全部景点剧情",
+   "translation": "读完雾之湖的全部地标剧情",
    "status": "approved"
   },
   {
@@ -198636,13 +198636,13 @@
   {
    "layer": "display",
    "source_sha256": "81df2bfe6f08a480c5b5cb14b1be2bf04c5ce5b86571b70755e09fa37451001d",
-   "translation": "读完雾雨魔法店的所有景点剧情",
+   "translation": "读完雾雨魔法店的所有地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_2007",
-   "translation": "读完雾雨魔法店的所有景点剧情",
+   "translation": "读完雾雨魔法店的所有地标剧情",
    "status": "approved"
   },
   {
@@ -201678,13 +201678,13 @@
   {
    "layer": "display",
    "source_sha256": "170c912ad061a42538baaab44857b6f0bc92a8a1ee7b292eb8f81de58e8ff3da",
-   "translation": "读完魔法森林的全部景点剧情",
+   "translation": "读完魔法森林的全部地标剧情",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_5_Description_97",
-   "translation": "读完魔法森林的全部景点剧情",
+   "translation": "读完魔法森林的全部地标剧情",
    "status": "approved"
   },
   {
@@ -203388,283 +203388,283 @@
   {
    "layer": "display",
    "source_sha256": "32729609e6279d54634686f77cc400eec4dab5271e91ad161c174aa495e3b0b1",
-   "translation": "已完成1处景点的修缮",
+   "translation": "已完成1处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_32",
-   "translation": "已完成1处景点的修缮",
+   "translation": "已完成1处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "6b559f167c9cc438d8802006af3a3e620204f289c26c8dae3ecc850636efe64e",
-   "translation": "完成10处景点的复兴",
+   "translation": "完成10处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_14",
-   "translation": "完成10处景点的复兴",
+   "translation": "完成10处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "58b64331b5da03c0e5066e888776446f229db17c0aaabb1a745c1c88f75cff5f",
-   "translation": "已完成11处景点的复兴",
+   "translation": "已完成11处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_15",
-   "translation": "已完成11处景点的复兴",
+   "translation": "已完成11处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "f379d33afe1841e3e15fe8b88bc5cc158d28a1d9249fb03f99a718a5cb59c841",
-   "translation": "已完成12处景点的复兴",
+   "translation": "已完成12处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_16",
-   "translation": "已完成12处景点的复兴",
+   "translation": "已完成12处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_17",
-   "translation": "已完成12处景点的复兴",
+   "translation": "已完成12处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "db9a14fc99849fab3c43ca1f963051ee1adcc7fd769975d889c9f2d524ce032e",
-   "translation": "已完成15处景点的复兴",
+   "translation": "已完成15处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_26",
-   "translation": "已完成15处景点的复兴",
+   "translation": "已完成15处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "d239366514c5cffad93973a0dcba5ea8b108a4b54373d4d731641de87863a68e",
-   "translation": "已完成16处景点的复兴",
+   "translation": "已完成16处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_27",
-   "translation": "已完成16处景点的复兴",
+   "translation": "已完成16处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "9c1a50b6331ee042e804910cdb5708cf41d6f973f79f246148f7910c6e8daf7d",
-   "translation": "已完成17处景点的复兴",
+   "translation": "已完成17处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_28",
-   "translation": "已完成17处景点的复兴",
+   "translation": "已完成17处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "d75fcb9fe990f4ce9aec07acce7371e23b476ee7586413e57238301084516e89",
-   "translation": "已完成18处景点的复兴",
+   "translation": "已完成18处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_29",
-   "translation": "已完成18处景点的复兴",
+   "translation": "已完成18处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "b9898a2001143755e51f732c4d413f380e0e53869637721e629de844e026a488",
-   "translation": "已完成19处景点的复兴",
+   "translation": "已完成19处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_30",
-   "translation": "已完成19处景点的复兴",
+   "translation": "已完成19处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "0380c33cc643f613f876af59eeb4a304a4ce313f4cddb549dd11652e3a628613",
-   "translation": "已完成2处景点的修缮",
+   "translation": "已完成2处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_33",
-   "translation": "已完成2处景点的修缮",
+   "translation": "已完成2处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "2330b84682beb139e49c6ff10bdef93dfbd8d6d723ab69b3d8f97a8fe9715b15",
-   "translation": "已完成2处景点的复兴",
+   "translation": "已完成2处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_6",
-   "translation": "已完成2处景点的复兴",
+   "translation": "已完成2处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "771cfda5da0a090d82ac387e674e94385240d6a935df58ad6b0a61e522b8bf5d",
-   "translation": "已完成20处景点的复兴",
+   "translation": "已完成20处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_31",
-   "translation": "已完成20处景点的复兴",
+   "translation": "已完成20处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "c5db9030d6752ea1a0b31b72ae0d80c25b3fd460f009992b8346f90c8bbce2d4",
-   "translation": "已完成3处景点的修缮",
+   "translation": "已完成3处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_34",
-   "translation": "已完成3处景点的修缮",
+   "translation": "已完成3处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "326ac83367ae6f6043f6a05526d574001af2b892b9785f130cfce5f0657c586d",
-   "translation": "已完成3处景点的复兴",
+   "translation": "已完成3处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_7",
-   "translation": "已完成3处景点的复兴",
+   "translation": "已完成3处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "f353646338a484c44a803142eadfdb9a4aa0f05aaa69ef7c2e18138f784b06c4",
-   "translation": "已完成4处景点的修缮",
+   "translation": "已完成4处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_36",
-   "translation": "已完成4处景点的修缮",
+   "translation": "已完成4处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "6e89b7c9bfb7578353f798caf44e682ce047216c515eb5796def09e6f0aeaf87",
-   "translation": "完成4处景点的复兴",
+   "translation": "完成4处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_8",
-   "translation": "完成4处景点的复兴",
+   "translation": "完成4处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "8f64b072f40e99fabd82ed1374a9876a2461f33c0442dc36fe3d01f64b750805",
-   "translation": "已完成5处景点的修缮",
+   "translation": "已完成5处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_37",
-   "translation": "已完成5处景点的修缮",
+   "translation": "已完成5处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "339fb3972b5dcc947a2509dbf4df5fd8f4c3cd606f656f3e5f01b5e4894dd22f",
-   "translation": "已完成5处景点的复兴",
+   "translation": "已完成5处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_9",
-   "translation": "已完成5处景点的复兴",
+   "translation": "已完成5处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "ba7f309fae1d00648253ddeea78ce0944a667d694cf622e1f0a6f7d15316ecdd",
-   "translation": "已完成6处景点的修缮",
+   "translation": "已完成6处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_38",
-   "translation": "已完成6处景点的修缮",
+   "translation": "已完成6处地标的修缮",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "162882c1f4fe5706c81844b7ba4cbca74975540c6fb300884c4f91b3edfe9277",
-   "translation": "已完成6处景点的复兴",
+   "translation": "已完成6处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_10",
-   "translation": "已完成6处景点的复兴",
+   "translation": "已完成6处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "91238d8d9b19645d4ede260e327201256ce6db58fcd64a98cf812b914d91828d",
-   "translation": "已完成7处景点的复兴",
+   "translation": "已完成7处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_11",
-   "translation": "已完成7处景点的复兴",
+   "translation": "已完成7处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "d36584854893c2fc37237cc8e27a1876e266cbbe30abd3a11e585962bc74821b",
-   "translation": "已完成8处景点的复兴",
+   "translation": "已完成8处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_12",
-   "translation": "已完成8处景点的复兴",
+   "translation": "已完成8处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "29a5c81256e80702beeaae319ed0bb1aa89f21586925e1c8f58b2ebd4857e560",
-   "translation": "已完成9处景点的复兴",
+   "translation": "已完成9处地标的复兴",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Episode_UnlockConditionMessage_13",
-   "translation": "已完成9处景点的复兴",
+   "translation": "已完成9处地标的复兴",
    "status": "approved"
   },
   {
@@ -288708,13 +288708,13 @@
   {
    "layer": "display",
    "source_sha256": "f37642831ff1845dd52a1e0779ee1453bb79d438ebc7c27883e62a516aa1b0af",
-   "translation": "这个世界，是某个人创造的箱庭。",
+   "translation": "这个世界，是某个人创造的幻想箱庭。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e4221429a94fbbb4711b7cd819ffe1f64a78517fca9589ff0bf4cdde018f26de",
-   "translation": "而我们，不过是那箱庭中的人偶罢了。",
+   "translation": "而我们，不过是那幻想箱庭中的人偶罢了。",
    "status": "approved"
   },
   {
@@ -288756,13 +288756,13 @@
   {
    "layer": "display",
    "source_sha256": "f98629915663bb2fff0b0aa195794e292f76e3ef51e23ffc326c30b689247582",
-   "translation": "我们或许也身处在箱庭之中呢。",
+   "translation": "我们或许也身处在幻想箱庭之中呢。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "5d3a9972cd49ee6701b47cd33e6bf71cfa3162d6bd5fe5803e43b6cc8fb6d052",
-   "translation": "箱庭之中吗……也就是说，我们",
+   "translation": "幻想箱庭之中吗……也就是说，我们",
    "status": "approved"
   },
   {
@@ -288828,7 +288828,7 @@
   {
    "layer": "display",
    "source_sha256": "edf6a629395993f24b9ff2bfb5dc78d7de897d09646bccfb994bca67985d5850",
-   "translation": "是啊。偷看箱庭的人好像已经消失了。",
+   "translation": "是啊。偷看幻想箱庭的人好像已经消失了。",
    "status": "approved"
   },
   {
@@ -320592,7 +320592,7 @@
   {
    "layer": "display",
    "source_sha256": "9dd9c152d324df8eda417a44b9497a443eaf7b40543612757b30aa7bf4f06e63",
-   "translation": "要是有更大、更显眼的观光景点就好了……",
+   "translation": "要是有更大、更显眼的观光地标就好了……",
    "status": "approved"
   },
   {
@@ -327762,7 +327762,7 @@
   {
    "layer": "display",
    "source_sha256": "e8f9ae8ae3a148187c4612d7442d694dd6d0af94621051634e082e2d8436d252",
-   "translation": "……原来如此。把它当作新的招牌景点啊。",
+   "translation": "……原来如此。把它当作新的招牌地标啊。",
    "status": "approved"
   },
   {
@@ -349146,7 +349146,7 @@
   {
    "layer": "display",
    "source_sha256": "c13dc55dd27c84dcd7c30e51870e558a3d365eec37db60cdc8d9668f3eec745a",
-   "translation": "美食啦、观光景点之类的……",
+   "translation": "美食啦、观光地标之类的……",
    "status": "approved"
   },
   {
@@ -349260,13 +349260,13 @@
   {
    "layer": "display",
    "source_sha256": "68d393e964bdfce92e8a1f1198422b8acdad7a5f1e395f457dc282d264b82b1b",
-   "translation": "你喜欢能量景点之类的吧？",
+   "translation": "你喜欢能量地标之类的吧？",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "2e1c2628ec6e06fdc41cbbeade985402441a1756f172d4b72cc6cbbfa06b4241",
-   "translation": "能量景点！好感兴趣啊～！",
+   "translation": "能量地标！好感兴趣啊～！",
    "status": "approved"
   },
   {
@@ -367752,7 +367752,7 @@
   {
    "layer": "display",
    "source_sha256": "1a47d57912ced57b1331dd7f91fcc5614f67de5cf542786578b93b6a97ab3ac3",
-   "translation": "我们这儿又不是旅游景点！？",
+   "translation": "我们这儿又不是旅游地标！？",
    "status": "approved"
   },
   {
@@ -404994,7 +404994,7 @@
   {
    "layer": "display",
    "source_sha256": "7a331b3ccc1e376399c1c26bb65468b73bbbe6f0b7b7e3ebbb82a4109ddb46d1",
-   "translation": "网上很有名的那个神秘景点吗！？",
+   "translation": "网上很有名的那个神秘地标吗！？",
    "status": "approved"
   },
   {
@@ -474504,7 +474504,7 @@
   {
    "layer": "display",
    "source_sha256": "92c8fe9fa1bb6bfd0b95199c840210e6ebf07ba039eaa2cd845503bac1ccd526",
-   "translation": "像这样不断提高景点的复兴度，",
+   "translation": "像这样不断提高地标的复兴度，",
    "status": "approved"
   },
   {
@@ -474516,7 +474516,7 @@
   {
    "layer": "display",
    "source_sha256": "e7beb2d8bfbe45c37a2f46571bae842bb23cb67a5e129d64b180d20c7fd46d76",
-   "translation": "而且，新的幻想乡景点",
+   "translation": "而且，新的幻想乡地标",
    "status": "approved"
   },
   {

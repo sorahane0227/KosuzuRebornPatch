@@ -2,7 +2,7 @@
 
 本工作流把本地 master 文本快照变成可发布的简体中文翻译表与 KZTP v1 翻译包。**完整日文原文、本地 master 快照、工作台和密钥只存在于 gitignored 的 `_local/`；仓库只接收译文、原文哈希、模板 label 和脱敏报告。**
 
-> 当前状态（2026-12-28）：master 文本 83 批 / 15,823 条完成后经 v2/v3 修订，共 33,953 条（15,831 display + 18,122 template）；v4 已完成独立下载剧情脚本 143 批 / 56,677 条并入 `payload/translations/zh_Hans.json`，总计 90,630 条；v5 完全移除拼音 ruby；v6 完成全量剧情风格润色、标点规范化、角色语音气泡换行整理与剧本多行块智能合并（143/143 批，严格审计 0 errors，594 条良性告警）；v7 补译 6 个漏翻项目名、新增默认队伍名“队伍1”…“队伍10”并统一“幻想回归 壹/贰/叁”；**v8（最新）**将“俱乐部”全局替换为“同好圈”（368 条 / 428 处，保留专名“秘封俱乐部”12 条），并按用户指定完成 3 组首页/编辑烘焙图标文字本地化（17 个 Texture2D，`ガチャ`→“梦见签”，写回 SpriteAtlas 打包图并新增 UI 图片 bundle 覆盖 hook）；最终 **90,660 条**（display 72,524 / template 18,136；1,040 条受保护原文），payload SHA-256 `67ac61f1…`；字形审计 1,499,001 去重码点 / 缺字 0，KZTP 9,911,444 B（`0aece5ef…`）、bundle v0.8.1 与重签 APK（118,732,531 B，`6bd13307…`）已在 Android 14 模拟器覆盖安装验证（原 UID 10196 / 约 3.0G 数据保留，`hooks=6`，中文图标、顶部“同好圈”、剧情与联网正常）。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§15，v5/v6 操作见 §8，v7 补漏见 §9，v8 见 §10。
+> 当前状态（2026-12-28）：master 文本 83 批 / 15,823 条完成后经 v2/v3 修订，共 33,953 条（15,831 display + 18,122 template）；v4 已完成独立下载剧情脚本 143 批 / 56,677 条并入 `payload/translations/zh_Hans.json`，总计 90,660 条；v5 完全移除拼音 ruby；v6 完成全量剧情风格润色、标点规范化、角色语音气泡换行整理与剧本多行块智能合并（143/143 批，严格审计 0 errors，594 条良性告警）；v7 补译 6 个漏翻项目名、新增默认队伍名“队伍1”…“队伍10”并统一“幻想回归 壹/贰/叁”；v8 将“俱乐部”全局替换为“同好圈”（368 条 / 428 处，保留专名“秘封俱乐部”12 条），并按用户指定完成 3 组首页/编辑烘焙图标文字本地化（17 个 Texture2D，`ガチャ`→“梦见签”，写回 SpriteAtlas 打包图并新增 UI 图片 bundle 覆盖 hook）；**v9（最新）**全局“景点”→“地标”（186 条 / 198 处）、“箱庭”→“幻想箱庭”（72 条 / 80 处），剧情选择 `はい` 的 display 译文改“好”（`btn_yes` 模板保持“是”），底部“弹幕神乐”字号增大一号、“幻想箱庭”同字号同位置，为 4 张剧情入口横幅 `btn_m_ep_top_1..4` 在主标题上方新增同副标题字号/颜色的中文标题并保留原主/副标题（新增 `m_ep/img.xab` 覆盖）；最终 **90,660 条**（display 72,524 / template 18,136；1,040 条受保护原文），payload SHA-256 `230bd665…`；字形审计 1,499,161 去重码点 / 缺字 0，KZTP 9,911,764 B（`d341b53d…`）、bundle v0.9.0 与重签 APK（120,128,354 B，`f98a6eb8…`）已在 Android 14 模拟器覆盖安装验证（原 UID 10196 / 约 3.0G 数据保留，`hooks=6`，三处 UI 覆盖、中文图标与 4 张剧情横幅、剧情与联网正常）。结果与哈希见 `docs/STAGE4_PRODUCTION_REPORT.md` §10–§16，v5/v6 操作见 §8，v7 补漏见 §9，v8 见 §10，v9 见 §11。
 
 前置：
 
@@ -242,3 +242,43 @@ python3 -I tools/story-prod/audit_story_results.py \
 - 原生模块 `_local/stage2/build_native/libkosuzu_patch.so` 251,864 B，SHA-256 `dbe4729b88b2d17dcc7079d00164a6617c6dbe87d32aa52592cf6dfd3150eaf8`；adapter `payload/adapters/dankagu_android_2.1.0_2092_arm64.json` 6 hooks（3,994 B，bundle 内 SHA-256 `b0ad8614…`）；wrapper `7473eab2…`；font `681263c5…`。
 - Bundle `_local/stage4/prod_v8/bundle` **v0.8.1**（7 files）；APK `_local/stage4/prod_v8/patched_stage4_v8.apk` **118,732,531 B**，SHA-256 `6bd1330766d366efbe098c9bb27b4a31b1a71fef2a821392550fe95ae76c8884`；CLI verify valid=true、7 files、v1/v2/v3 均 true；apksigner v1/v2/v3 通过。
 - 模拟器 `emulator-5554` 覆盖安装：原 UID 10196 / 约 3.0G 外部数据保留；启动日志 `pack ok: entries=90660 ... source_set=13985206876550151488`、`ui overrides: c_ui=present hako=present`、`ACTIVE ... hooks=6`、`ui override embedded: layout/c_ui/img.xab`、`ui override embedded: layout/hako/img.xab`；实机截图确认首页顶部“编辑/同好圈/剧情”、底部“商店/梦见签/角色/外出/箱庭/弹幕神乐”、编辑栏“主页设置/主页BGM/装饰物/角色/主题/一键收纳/我的预设”均为中文且颜色/字号/描边贴合原图标；无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。注意 v8 首次尝试只改独立贴图未生效（首版 APK `5b057c80…` 已废弃），确认 SpriteAtlas 实际渲染后改为打包图块级回写，v8.1 为生效版本。
+
+
+## 11. v9：术语“地标/幻想箱庭”、剧情选择“好”、按钮字号与剧情入口横幅（2026-12-28）
+
+### 11.1 全局术语与剧情选择按钮
+
+- 输入 v8 payload（`payload/translations/zh_Hans.json`，90,660 条）、合并清单 `_local/stage4/prod_v8/inventory.json` 与规则 `_local/stage4/prod_v9/rules.json`：
+  1. `spot_to_dibiao`：`景点`→`地标`，layers `display/template`；
+  2. `hakoniwa_to_gensouhakoniwa`：`箱庭`→`幻想箱庭`，layers `display/template`（替换前确认不存在“幻想箱庭”，不会出现“幻想幻想箱庭”）；
+  3. `story_yes_to_hao`：`是`→`好`，`source_exact: ["はい"]`，layers `["display"]`，模板 `btn_yes` 保持“是”。
+- 命令：`python3 -I tools/translation-prod/replace_terms.py --translations payload/translations/zh_Hans.json --inventory _local/stage4/prod_v8/inventory.json --rules _local/stage4/prod_v9/rules.json --out _local/stage4/prod_v9/payload/zh_Hans.json --report _local/stage4/prod_v9/rules_report.json`。
+- 结果：扫描 90,660 条，变更 **245 条**（display 118 / template 127）：`景点→地标` 186 条 / 198 处，`箱庭→幻想箱庭` 72 条 / 80 处，`はい→好` 1 条 / 1 处；残留“景点” 0、“幻想幻想箱庭” 0。结果写回 `payload/translations/zh_Hans.json`（保持一空格缩进格式），三条规则追加至 `payload/translations/term_replacements_zh_Hans.json`。
+- 最终 payload：18,231,111 B，SHA-256 `230bd6658ec6ef9c3b3cde3bd446d5aca229092a3146e2a9f916784032991aa2`；字形审计 90,660 条 / **1,499,161** 去重码点 / 缺字 0（`_local/stage4/prod_v9/glyph_audit.json`；普通 `python3`）。
+- KZTP：`_local/stage4/prod_v9/payload/kosuzu_zh_hans.bin` **9,911,764 B**，SHA-256 `d341b53d620370f4a1942b79400859c4217779dace979db616b3f03fb2c38e35`，`source_set_id` `16834690783564021723`，CRC32 `1314940257`，display 72,524 / template 18,136 / protected 1,040（`_local/stage4/prod_v9/source_cache.json` 沿用 74,171 源键）。
+
+### 11.2 UI 图标与剧情入口横幅
+
+- 工具 `tools/ui-localization/localize_ui_images.py` 扩展：
+  - `CIRCLE_SPECS`：`btn_c_ui_home_br_1` 弹幕神乐 ink 19→**21**；`btn_c_ui_home_br_2` 箱庭→**幻想箱庭**，采用与 `br_1` 相同的 cx 96 / cy 150 / ink 21 / 字色 (85,68,51) / stroke 2，清理原字区域后重绘，`max_w=150`。
+  - 新增 `BANNER_SPECS` 与 `--m-ep-img`（可选第 3 个输入）：4 张 `btn_m_ep_top_1..4` 在 `SpriteAtlas pack_m_ep` 定位并仅改写变化像素覆盖的 ETC2 块；主/副标题原像素保持不动，新行放在主标题上方空白天际区域（先检查该插入带为不透明浅色底）；参数 left_x 62、top_y 19、ink_height 15、color (115,110,104)、max_w 240、stroke 0，映射 主线故事/地标剧情/角色剧情/活动剧情。允许 `atlasRectOffset.x = -1`（`btn_m_ep_top_1/_4` 贴图在打包图左缘被裁 1 px）：只要求变化像素落在图集内，未改动边缘保持原样。
+- 命令：`python3 tools/ui-localization/localize_ui_images.py --c-ui-img _local/ui_localization/decrypted/android_layout_c_ui_img.xab --hako-img _local/ui_localization/decrypted/android_layout_hako_img.xab --m-ep-img _local/ui_localization/decrypted/android_layout_m_ep_img.xab --font _local/stage1/NotoSansCJKsc-Regular.otf --out-dir _local/stage4/prod_v9/ui_built --report _local/stage4/prod_v9/ui_localization_report.json --preview-dir /tmp/kp_ui_v9_preview`。
+- 输入：`c_ui/img.xab` SHA-256 `e3926741…`（2,075,744 B）、`hako/img.xab` SHA-256 `b1628bbb…`（2,781,946 B）、`m_ep/img.xab` SHA-256 `b5ed18f357822732329fef674286fdd4d61ff7c0aa32db1fab7309b672b5c3fe`（1,388,097 B）。
+- 输出（`_local/stage4/prod_v9/ui_built/`，共 21 个 Texture2D：c_ui 10 / hako 7 / m_ep 4）：
+  - `layout_c_ui_img.xab` 2,086,035 B SHA-256 `dd926ab79ab08e62eb706136824eb02ef26d03d43d53b4c8d6b434b803fb1a78`；
+  - `layout_hako_img.xab` 2,791,829 B SHA-256 `eca3332a4acd833d395279ef33d178871c76f757d2afdecfe7d259afd9828cde`（与 v8 相同）；
+  - `layout_m_ep_img.xab` 1,394,929 B SHA-256 `5a5addad455ca897b340d605fc178128431e9b465ffc737862fe87c7ac33046b`。
+
+### 11.3 运行时第 3 个 UI 覆盖与 bundle/APK
+
+- 原生：`patch_runtime.cpp` 在已有 `IsEmbeddedBundle` hook（仍为 6 个 hook，无新增 hook 数）内增加 `layout/m_ep/img.xab` 判断与 `asset_exists` 标志；loader 启动日志变为 `ui overrides: c_ui=present hako=present m_ep=present`，并按需记录 `ui override embedded: layout/m_ep/img.xab`。重建模块 `_local/stage2/build_native/libkosuzu_patch.so` **252,696 B**，SHA-256 `99ae6b977b8148220a7ba4498b5251025aa88050c4e116ed6a7b0934c01d6824`。
+- Rust：bundle 新增第 3 个可选 UI 角色 `ui_m_ep_img`（bundle `ui/layout/m_ep/img.xab` → APK `assets/layout/m_ep/img.xab`，ZIP STORED），`bundle create --ui-m-ep-image`；可选 UI 角色 3 个、总角色/文件数 **8**。Stage 3 测试 `test_optional_ui_image_bundles` 扩展至 8 角色/8 文件（12 项通过）。
+- Bundle `_local/stage4/prod_v9/bundle` id `dankagu-zh-hans-2092`，version **`0.9.0`**，8 个文件：adapter（3,994 B，SHA-256 `b0ad8614…`，仍为 6 hooks）、module（252,696 B，`99ae6b97…`）、wrapper（15,040 B，`7473eab2…`）、translation（9,911,764 B，`d341b53d…`）、font（21,996,998 B，`681263c5…`）、`ui_c_ui_img`（2,086,035 B，`dd926ab7…`）、`ui_hako_img`（2,791,829 B，`eca3332a…`）、`ui_m_ep_img`（1,394,929 B，`5a5addad…`）。
+- APK `_local/stage4/prod_v9/patched_stage4_v9.apk`：**120,128,354 B**，SHA-256 `f98a6eb82d5b8f49188a0ba0212dc9d4432ec93c1c9dd2536da6b2cda932a036`；CLI `verify` valid=true、`files_verified=8`、v1/v2/v3 true；`apksigner` v1/v2/v3 通过，证书 SHA-256 `078b07a2…`。
+
+### 11.4 模拟器验收
+
+- `adb -s emulator-5554 install -r _local/stage4/prod_v9/patched_stage4_v9.apk` 成功，原 UID 10196 / 约 3.0G 外部数据保留。
+- 启动日志：`pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=16834690783564021723`、`ui overrides: c_ui=present hako=present m_ep=present`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=6 translation=enabled`；随后依次 `ui override embedded: layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab`；无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。
+- 实机截图确认：首页顶部“编辑/同好圈/剧情”；底部“商店/梦见签/角色/外出/幻想箱庭/弹幕神乐”，其中“弹幕神乐”字号明显增大一号、“幻想箱庭”与其同字号同中心位置；编辑栏 7 个中文标签（主页设置/主页BGM/装饰物/角色/主题/一键收纳/我的预设）；剧情入口界面 4 张横幅保留原主、副标题，并在主标题上方显示“主线故事/地标剧情/角色剧情/活动剧情”中文行（与原副标题同字号同色、左对齐）；旧截图 `/tmp/kp_v9_home2.png`、`/tmp/kp_v9_edit.png`、`/tmp/kp_v9_home.png`。
+- 测试：Stage 3 12 + adapter-gen 7 + host 89 core / 113 music-part / 18 story-script + Rust 2 + translation-prod 30 + story-prod 16 + census 9 全部通过。

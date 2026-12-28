@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Localize the reviewed baked-text UI icon textures in two Unity image bundles.
+"""Localize the reviewed baked-text UI icon and episode-banner textures.
 
-Only the textures listed in TAB_SPECS / CIRCLE_SPECS are rewritten.  For each
-target the old baked label is erased inside the icon's existing plaque area,
-then Simplified Chinese text is drawn with a matching ink height, stroke and
-sampled text colour.  The encoded ETC2_RGBA8 blocks are spliced back into the
-bundle's ``.resS`` stream at the original offsets, so every other texture and
-all serialized metadata remain byte-for-byte untouched.
+Only the textures listed in TAB_SPECS / CIRCLE_SPECS / BANNER_SPECS are
+rewritten.  For the tab and circle icons the old baked label is erased inside
+the icon's existing plaque area, then Simplified Chinese text is drawn with a
+matching ink height, stroke and sampled text colour.  For the four episode
+banners both original Japanese lines are left untouched and a Chinese line
+(translation of the main title) is added above the main title using the
+subtitle's visual size and colour, left-aligned with the title.
+
+The encoded ETC2_RGBA8 blocks are spliced back into the bundle's ``.resS``
+stream at the original offsets, so every other texture and all serialized
+metadata remain byte-for-byte untouched.
 
 The tool expects original (decrypted, UnityFS) bundles, e.g. the stock
 ``layout/c_ui/img.xab`` extracted from the APK and the downloaded
-``layout/hako/img.xab`` from the device asset cache.  It is an offline build
-tool; generated bundles contain game artwork and stay under gitignored
-``_local/``.
+``layout/hako/img.xab`` / ``layout/m_ep/img.xab`` from the device asset cache.
+It is an offline build tool; generated bundles contain game artwork and stay
+under gitignored ``_local/``.
 """
 from __future__ import annotations
 
@@ -52,8 +57,8 @@ TAB_STYLE = {"color": (102, 85, 68), "stroke": 1, "max_width": 82}
 # original text mask used for background inpainting.
 # (translation, center_x, center_y, ink_height_px, rows, x_range)
 CIRCLE_SPECS = {
-    "btn_c_ui_home_br_1": ("弹幕神乐", 96, 150, 19, (125, 173), (48, 146)),
-    "btn_c_ui_home_br_2": ("箱庭", 90, 150, 17, (139, 161), (46, 134)),
+    "btn_c_ui_home_br_1": ("弹幕神乐", 96, 150, 21, (125, 173), (48, 146)),
+    "btn_c_ui_home_br_2": ("幻想箱庭", 90, 150, 21, (139, 165), (40, 140)),
     "btn_c_ui_home_br_3": ("外出", 60, 89, 17, (78, 99), (25, 97)),
     "btn_c_ui_home_br_4": ("角色", 60, 89, 17, (78, 99), (25, 97)),
     "btn_c_ui_home_br_5": ("梦见签", 60, 89, 17, (78, 100), (25, 97)),
@@ -61,6 +66,21 @@ CIRCLE_SPECS = {
 }
 
 CIRCLE_STYLE = {"color": (85, 68, 51), "stroke": 2}
+
+# Episode menu banners (736x140).  The original main title and subtitle stay
+# untouched; a new Chinese line translating the main title is inserted in the
+# blank band above the main title, left-aligned at the title's ink origin.
+# Values below were sampled from the original subtitle band: ink rows 84..98
+# (15 px tall), title/subtitle left ink edge x=62, subtitle core colour ~
+# (115, 110, 104).
+BANNER_SPECS = {
+    "btn_m_ep_top_1": "主线故事",
+    "btn_m_ep_top_2": "地标剧情",
+    "btn_m_ep_top_3": "角色剧情",
+    "btn_m_ep_top_4": "活动剧情",
+}
+BANNER_STYLE = {"color": (115, 110, 104), "stroke": 0, "ink_height": 15,
+                "left_x": 62, "top_y": 19, "max_width": 240}
 
 
 class UiLocalizeError(RuntimeError):
@@ -127,6 +147,16 @@ def paint_text(img: Image.Image, text: str, cx: int, cy: int, ink_h: int,
     layer = Image.new("RGBA", mask.size, color + (0,))
     layer.putalpha(mask)
     img.alpha_composite(layer, (round(cx - mask.width / 2), round(cy - mask.height / 2)))
+    return mask.size
+
+
+def paint_text_left(img: Image.Image, text: str, left_x: int, top_y: int,
+                    ink_h: int, color: tuple[int, int, int], font_path: Path,
+                    stroke: int, max_w: int | None) -> tuple[int, int]:
+    mask = render_text_mask(text, ink_h, font_path, stroke, max_w)
+    layer = Image.new("RGBA", mask.size, color + (0,))
+    layer.putalpha(mask)
+    img.alpha_composite(layer, (left_x, top_y))
     return mask.size
 
 
@@ -308,8 +338,15 @@ def edit_bundle(src: Path, dst: Path, edits: dict[str, Image.Image],
 
         dx = int(round(float(rd.atlasRectOffset.x)))
         dy_top = ah - int(round(float(rd.atlasRectOffset.y))) - sh
-        if dx < 0 or dy_top < 0 or dx + sw > aw or dy_top + sh > ah:
+        if dx + sw <= 0 or dx >= aw or dy_top + sh <= 0 or dy_top >= ah:
             raise UiLocalizeError(f"{name}: atlas rect ({dx},{dy_top},{sw},{sh}) outside {aw}x{ah}")
+        # Some sprites (btn_m_ep_top_1/_4) are packed at atlasRectOffset.x=-1,
+        # so the untouched outer border is clipped by the atlas edge.  Only
+        # changed pixels need to fall inside the atlas.
+        ch_y, ch_x = np.nonzero(changed)
+        at_x, at_y = dx + ch_x, dy_top + ch_y
+        if len(at_x) == 0 or int(at_x.min()) < 0 or int(at_x.max()) >= aw or int(at_y.min()) < 0 or int(at_y.max()) >= ah:
+            raise UiLocalizeError(f"{name}: changed pixels fall outside {aw}x{ah} atlas")
 
         if atlas_name not in atlas_edits:
             atlas_edits[atlas_name] = {
@@ -322,9 +359,8 @@ def edit_bundle(src: Path, dst: Path, edits: dict[str, Image.Image],
         st = atlas_edits[atlas_name]
         if st["width"] != aw or st["height"] != ah:
             raise UiLocalizeError(f"{atlas_name}: inconsistent atlas dimensions")
-        region = st["image"][dy_top:dy_top + sh, dx:dx + sw]
-        region[changed] = edit_arr[changed]
-        st["changed"][dy_top:dy_top + sh, dx:dx + sw] |= changed
+        st["image"][at_y, at_x] = edit_arr[ch_y, ch_x]
+        st["changed"][at_y, at_x] = True
         target_info[name] = {
             "bundle": bundle_name,
             "texture": name,
@@ -418,9 +454,12 @@ def edit_bundle(src: Path, dst: Path, edits: dict[str, Image.Image],
         report_textures.append(target_info[name])
 
 def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
-             report_path: Path | None = None, preview_dir: Path | None = None) -> dict:
+             report_path: Path | None = None, preview_dir: Path | None = None,
+             m_ep_src: Path | None = None) -> dict:
     if not font_path.exists():
         raise UiLocalizeError(f"font not found: {font_path}")
+    if m_ep_src is not None and not m_ep_src.exists():
+        raise UiLocalizeError(f"m_ep bundle not found: {m_ep_src}")
     c_textures = load_textures(c_ui_src)
     h_textures = load_textures(hako_src)
 
@@ -443,7 +482,7 @@ def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
         if name not in c_textures:
             raise UiLocalizeError(f"target circle texture not found: {name}")
         img = clean_circle(c_textures[name], rows, xr)
-        max_w = 150 if name.endswith("_1") else None
+        max_w = 150 if name.endswith(("_1", "_2")) else None
         size = paint_text(img, text, cx, cy, ink_h, CIRCLE_STYLE["color"], font_path,
                           CIRCLE_STYLE["stroke"], max_w)
         c_edits[name] = img
@@ -452,27 +491,71 @@ def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
                       "max_width_px": max_w, "render_center": [cx, cy],
                       "rendered_width": size[0], "rendered_height": size[1]}
 
+    mep_edits: dict[str, Image.Image] = {}
+    if m_ep_src is not None:
+        m_textures = load_textures(m_ep_src)
+        for name, text in BANNER_SPECS.items():
+            if name not in m_textures:
+                raise UiLocalizeError(f"target banner texture not found: {name}")
+            img = m_textures[name].copy()
+            size = paint_text_left(
+                img, text, BANNER_STYLE["left_x"], BANNER_STYLE["top_y"],
+                BANNER_STYLE["ink_height"], BANNER_STYLE["color"], font_path,
+                BANNER_STYLE["stroke"], BANNER_STYLE["max_width"])
+            # The insertion band must be untouched original artwork: opaque
+            # background only, with no dark ink that the new line could overpaint.
+            arr = np.array(m_textures[name])
+            lx, ly = BANNER_STYLE["left_x"], BANNER_STYLE["top_y"]
+            roi = arr[ly:ly + size[1], lx:lx + size[0]]
+            if int(roi[..., 3].min()) < 255:
+                raise UiLocalizeError(f"{name}: insertion band is not opaque background")
+            comp = (roi[..., :3].astype(int) * roi[..., 3:4].astype(int)
+                    + 255 * (255 - roi[..., 3:4].astype(int))) // 255
+            if float(comp.mean(2).min()) < 210:
+                raise UiLocalizeError(f"{name}: insertion band already contains artwork/ink")
+            mep_edits[name] = img
+            meta[name] = {"translation": text, "color_rgb": list(BANNER_STYLE["color"]),
+                          "ink_height_px": BANNER_STYLE["ink_height"],
+                          "stroke_px": BANNER_STYLE["stroke"],
+                          "max_width_px": BANNER_STYLE["max_width"],
+                          "placement": "added_above_original_title",
+                          "left_x": lx, "top_y": ly,
+                          "rendered_width": size[0], "rendered_height": size[1],
+                          "original_lines_preserved": ["main_title", "subtitle"]}
+
     out_dir.mkdir(parents=True, exist_ok=True)
     c_out = out_dir / "layout_c_ui_img.xab"
     h_out = out_dir / "layout_hako_img.xab"
     textures: list[dict] = []
     edit_bundle(c_ui_src, c_out, c_edits, "c_ui/img.xab", textures, preview_dir)
     edit_bundle(hako_src, h_out, h_edits, "hako/img.xab", textures, preview_dir)
+    m_out = None
+    if m_ep_src is not None:
+        m_out = out_dir / "layout_m_ep_img.xab"
+        edit_bundle(m_ep_src, m_out, mep_edits, "m_ep/img.xab", textures, preview_dir)
     for t in textures:
         t.update(meta[t["texture"]])
+    inputs = {
+        "c_ui_img": {"file": c_ui_src.name, "sha256": sha256_file(c_ui_src), "size": c_ui_src.stat().st_size},
+        "hako_img": {"file": hako_src.name, "sha256": sha256_file(hako_src), "size": hako_src.stat().st_size},
+    }
+    outputs = {
+        "c_ui_img": {"file": c_out.name, "sha256": sha256_file(c_out), "size": c_out.stat().st_size,
+                     "apk_path": "assets/layout/c_ui/img.xab"},
+        "hako_img": {"file": h_out.name, "sha256": sha256_file(h_out), "size": h_out.stat().st_size,
+                     "apk_path": "assets/layout/hako/img.xab"},
+    }
+    if m_ep_src is not None and m_out is not None:
+        inputs["m_ep_img"] = {"file": m_ep_src.name, "sha256": sha256_file(m_ep_src),
+                              "size": m_ep_src.stat().st_size}
+        outputs["m_ep_img"] = {"file": m_out.name, "sha256": sha256_file(m_out),
+                               "size": m_out.stat().st_size,
+                               "apk_path": "assets/layout/m_ep/img.xab"}
     report = {
         "schema": REPORT_SCHEMA,
         "font": {"file": font_path.name, "sha256": sha256_file(font_path), "size": font_path.stat().st_size},
-        "inputs": {
-            "c_ui_img": {"file": c_ui_src.name, "sha256": sha256_file(c_ui_src), "size": c_ui_src.stat().st_size},
-            "hako_img": {"file": hako_src.name, "sha256": sha256_file(hako_src), "size": hako_src.stat().st_size},
-        },
-        "outputs": {
-            "c_ui_img": {"file": c_out.name, "sha256": sha256_file(c_out), "size": c_out.stat().st_size,
-                         "apk_path": "assets/layout/c_ui/img.xab"},
-            "hako_img": {"file": h_out.name, "sha256": sha256_file(h_out), "size": h_out.stat().st_size,
-                         "apk_path": "assets/layout/hako/img.xab"},
-        },
+        "inputs": inputs,
+        "outputs": outputs,
         "textures": textures,
     }
     if report_path is not None:
@@ -487,6 +570,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="original UnityFS layout/c_ui/img.xab (contains home buttons and top tabs)")
     parser.add_argument("--hako-img", required=True, type=Path,
                         help="original UnityFS layout/hako/img.xab (contains edit toolbar tabs)")
+    parser.add_argument("--m-ep-img", type=Path,
+                        help="original UnityFS layout/m_ep/img.xab (contains four episode menu banners)")
     parser.add_argument("--font", required=True, type=Path, help="Noto Sans CJK SC OTF used to draw zh-Hans labels")
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--report", type=Path)
@@ -494,7 +579,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         report = localize(args.c_ui_img, args.hako_img, args.font, args.out_dir,
-                          args.report, args.preview_dir)
+                          args.report, args.preview_dir, m_ep_src=args.m_ep_img)
     except (UiLocalizeError, OSError, KeyError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

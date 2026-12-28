@@ -22,6 +22,7 @@ pub const TRANSLATION_APK_PATH: &str = "assets/kosuzu_zh_hans.bin";
 pub const FONT_APK_PATH: &str = "assets/font/common.xab";
 pub const UI_C_UI_IMG_APK_PATH: &str = "assets/layout/c_ui/img.xab";
 pub const UI_HAKO_IMG_APK_PATH: &str = "assets/layout/hako/img.xab";
+pub const UI_M_EP_IMG_APK_PATH: &str = "assets/layout/m_ep/img.xab";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -35,6 +36,9 @@ pub enum BundleRole {
     UiCUiImg,
     /// Optional localized `assets/layout/hako/img.xab` (home edit tabs).
     UiHakoImg,
+    /// Optional localized `assets/layout/m_ep/img.xab` (episode menu banners).
+    #[serde(rename = "ui_m_ep_img")]
+    UiMEpImg,
 }
 
 impl BundleRole {
@@ -45,8 +49,12 @@ impl BundleRole {
         BundleRole::Translation,
         BundleRole::Font,
     ];
-    pub const OPTIONAL: [BundleRole; 2] = [BundleRole::UiCUiImg, BundleRole::UiHakoImg];
-    pub const ALL: [BundleRole; 7] = [
+    pub const OPTIONAL: [BundleRole; 3] = [
+        BundleRole::UiCUiImg,
+        BundleRole::UiHakoImg,
+        BundleRole::UiMEpImg,
+    ];
+    pub const ALL: [BundleRole; 8] = [
         BundleRole::Adapter,
         BundleRole::Module,
         BundleRole::Wrapper,
@@ -54,6 +62,7 @@ impl BundleRole {
         BundleRole::Font,
         BundleRole::UiCUiImg,
         BundleRole::UiHakoImg,
+        BundleRole::UiMEpImg,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -65,6 +74,7 @@ impl BundleRole {
             BundleRole::Font => "font",
             BundleRole::UiCUiImg => "ui_c_ui_img",
             BundleRole::UiHakoImg => "ui_hako_img",
+            BundleRole::UiMEpImg => "ui_m_ep_img",
         }
     }
 
@@ -77,6 +87,7 @@ impl BundleRole {
             BundleRole::Font => FONT_APK_PATH,
             BundleRole::UiCUiImg => UI_C_UI_IMG_APK_PATH,
             BundleRole::UiHakoImg => UI_HAKO_IMG_APK_PATH,
+            BundleRole::UiMEpImg => UI_M_EP_IMG_APK_PATH,
         }
     }
 
@@ -89,6 +100,7 @@ impl BundleRole {
             BundleRole::Font => FONT_APK_PATH.to_string(),
             BundleRole::UiCUiImg => "ui/layout/c_ui/img.xab".to_string(),
             BundleRole::UiHakoImg => "ui/layout/hako/img.xab".to_string(),
+            BundleRole::UiMEpImg => "ui/layout/m_ep/img.xab".to_string(),
         }
     }
 }
@@ -323,7 +335,7 @@ pub fn validate_role_contents(
                     return Err(PatchError::invalid("bundle font asset is not a UnityFS bundle"));
                 }
             }
-            BundleRole::UiCUiImg | BundleRole::UiHakoImg => {
+            BundleRole::UiCUiImg | BundleRole::UiHakoImg | BundleRole::UiMEpImg => {
                 if !data.starts_with(b"UnityFS\0") {
                     return Err(PatchError::invalid(format!(
                         "bundle UI asset for role {} is not a UnityFS bundle",
@@ -391,6 +403,7 @@ pub struct BundleCreateRequest {
     pub font: PathBuf,
     pub ui_c_ui_image: Option<PathBuf>,
     pub ui_hako_image: Option<PathBuf>,
+    pub ui_m_ep_image: Option<PathBuf>,
     pub out: PathBuf,
     pub bundle_id: Option<String>,
     pub version: String,
@@ -440,6 +453,9 @@ pub fn create_bundle(req: &BundleCreateRequest) -> Result<BundleManifest> {
     }
     if let Some(path) = &req.ui_hako_image {
         files.insert(BundleRole::UiHakoImg, read_input(path, "UI hako image bundle")?);
+    }
+    if let Some(path) = &req.ui_m_ep_image {
+        files.insert(BundleRole::UiMEpImg, read_input(path, "UI m_ep image bundle")?);
     }
 
     let bundle_id = req

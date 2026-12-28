@@ -78,6 +78,35 @@
         "display",
         "template"
       ]
+    },
+    {
+      "id": "spot_to_dibiao",
+      "replace": "景点",
+      "with": "地标",
+      "layers": [
+        "display",
+        "template"
+      ]
+    },
+    {
+      "id": "hakoniwa_to_gensouhakoniwa",
+      "replace": "箱庭",
+      "with": "幻想箱庭",
+      "layers": [
+        "display",
+        "template"
+      ]
+    },
+    {
+      "id": "story_yes_to_hao",
+      "replace": "是",
+      "with": "好",
+      "source_exact": [
+        "はい"
+      ],
+      "layers": [
+        "display"
+      ]
     }
   ]
 }

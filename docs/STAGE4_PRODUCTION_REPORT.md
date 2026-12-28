@@ -1,7 +1,7 @@
 # Stage 4 报告：简体中文正式翻译生产（主机侧完成）
 
-- 日期：2026-12-27（v2/v3/v4/v5/v6/v7/v8 更新至 2026-12-28）
-- 状态：**v8.1 为最新最终版：在 v7 基础上将“俱乐部”全局替换为“同好圈”（保留专名“秘封俱乐部”12 条），并按用户指定完成 3 组首页/编辑界面图片烘焙图标文字（17 个 Texture2D）的简体中文本地化；新增第 6 个原生 hook `AssetBundleProvider.IsEmbeddedBundle` 与 bundle 可选 UI 图片角色，使补丁 APK 内嵌的 `assets/layout/{c_ui,hako}/img.xab` 覆盖资源并生效。Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，6 hooks ACTIVE，中文图标、“同好圈”、剧情、排版与联网正常，无网络/崩溃错误，见 §12–§15）**
+- 日期：2026-12-27（v2/v3/v4/v5/v6/v7/v8/v9 更新至 2026-12-28）
+- 状态：**v9.0 为最新最终版：在 v8.1 基础上全局“景点”→“地标”、“箱庭”→“幻想箱庭”，剧情选择“はい”显示“好”（仅 display），底部“弹幕神乐”字号增大一号、“幻想箱庭”同字号同位置；新增第 3 个 UI 覆盖 bundle `layout/m_ep/img.xab`，4 张剧情入口横幅保留原主/副标题并在主标题上方新增同副标题字号/颜色中文标题行。Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，`hooks=6`，三处 UI 覆盖 `c_ui/hako/m_ep`，中文图标、4 张剧情横幅与联网正常，无网络/崩溃错误，见 §12–§16）**
 - 目标版本：`com.dena.a12026801` 2.1.0 / versionCode 2092 / arm64-v8a
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
@@ -320,3 +320,34 @@
 - Bundle `_local/stage4/prod_v8/bundle` **v0.8.1**（7 个角色文件）；APK `_local/stage4/prod_v8/patched_stage4_v8.apk` **118,732,531 B**，SHA-256 `6bd1330766d366efbe098c9bb27b4a31b1a71fef2a821392550fe95ae76c8884`；CLI verify valid=true、7 files、v1/v2/v3 true；apksigner v1/v2/v3 与证书 SHA-256 `078b07a2…` 通过。
 - 模拟器 `emulator-5554`：`install -r` 覆盖安装保留 UID 10196 与约 3.0G 数据；启动日志 `pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=13985206876550151488`、`ui overrides: c_ui=present hako=present`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=6 translation=enabled`，随后出现 `ui override embedded: layout/c_ui/img.xab` 与 `layout/hako/img.xab`；无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。实机截图确认首页顶部“编辑/同好圈/剧情”、底部“商店/梦见签/角色/外出/箱庭/弹幕神乐”以及编辑栏“主页设置/主页BGM/装饰物/角色/主题/一键收纳/我的预设”均为中文，颜色/字号/描边贴合原图标；剧情与联网正常。
 - 测试：host 89 core + 113 music-part + 18 story-script；translation-prod 30；story-prod 16；census 9；stage3 12 + adapter-gen 7；Rust 2；全部通过。
+
+
+## 16. 2026-12-28 v9：全局术语、剧情选择“好”、按钮字号与剧情入口横幅
+
+### 16.1 术语与剧情选择按钮
+
+- 全局规则（`_local/stage4/prod_v9/rules.json`，`replace_terms.py`）：`spot_to_dibiao`（景点→地标，display+template，186 条 / 198 处）、`hakoniwa_to_gensouhakoniwa`（箱庭→幻想箱庭，display+template，72 条 / 80 处）、`story_yes_to_hao`（是→好，`source_exact:["はい"]`，仅 display，1 条 / 1 处；模板 `btn_yes` 保持“是”）。共变更 **245 条**（display 118 / template 127）；规则追加至 `payload/translations/term_replacements_zh_Hans.json`。
+- 最终 `payload/translations/zh_Hans.json`：90,660 条（display 72,524 / template 18,136；protected 1,040），**18,231,111 B**，SHA-256 `230bd6658ec6ef9c3b3cde3bd446d5aca229092a3146e2a9f916784032991aa2`；字形审计 90,660 / **1,499,161** / 缺字 0（`_local/stage4/prod_v9/glyph_audit.json`）。
+- KZTP `_local/stage4/prod_v9/payload/kosuzu_zh_hans.bin`：**9,911,764 B**，SHA-256 `d341b53d620370f4a1942b79400859c4217779dace979db616b3f03fb2c38e35`，`source_set_id` `16834690783564021723`，CRC32 `1314940257`，display 72,524 / template 18,136 / protected 1,040。
+
+### 16.2 图片烘焙图标与剧情入口横幅
+
+- 工具 `tools/ui-localization/localize_ui_images.py`：
+  - `btn_c_ui_home_br_1`（弹幕神乐）视觉字高 19→**21 px**；`btn_c_ui_home_br_2` 改为 **幻想箱庭**，与弹幕神乐相同 cx 96 / cy 150 / ink 21 / 字色 (85,68,51) / stroke 2 / max_w 150。
+  - 新增 `--m-ep-img` 与 `BANNER_SPECS`：`btn_m_ep_top_1..4` 位于 `m_ep/img.xab` 的 `sactx-0-2048x2048-ETC2-pack_m_ep-8eb25dd0`，原主/副标题像素保持不动，在主标题上方新增一行与副标题同字号（ink 15）、同色 (115,110,104)、无描边、left_x 62 左对齐中文标题：主线故事 / 地标剧情 / 角色剧情 / 活动剧情（副标题不翻译）。`btn_m_ep_top_1/_4` 的 `atlasRectOffset.x=-1`（原静态贴图在打包图左缘被裁 1 px），工具允许偏移为负并只要求变化像素落在图集内，未改动边缘保持原字节。
+- 输出（`_local/stage4/prod_v9/ui_built/`，共重写 21 个 Texture2D：c_ui 10 / hako 7 / m_ep 4；输入 `m_ep` 原件 1,388,097 B SHA-256 `b5ed18f3…`）：
+  - `layout_c_ui_img.xab` 2,086,035 B `dd926ab79ab08e62eb706136824eb02ef26d03d43d53b4c8d6b434b803fb1a78`；
+  - `layout_hako_img.xab` 2,791,829 B `eca3332a4acd833d395279ef33d178871c76f757d2afdecfe7d259afd9828cde`；
+  - `layout_m_ep_img.xab` 1,394,929 B `5a5addad455ca897b340d605fc178128431e9b465ffc737862fe87c7ac33046b`。
+
+### 16.3 运行时、Rust 与测试
+
+- `patch_runtime.cpp` 在既有第 6 个 hook `IsEmbeddedBundle` 中新增 `layout/m_ep/img.xab` 条件（hook 数量仍为 6）；启动 `asset_exists` 检测第三个覆盖并记录 `ui overrides: c_ui=present hako=present m_ep=present`，按需记录 `ui override embedded: layout/m_ep/img.xab`。原生模块重建 **252,696 B**，SHA-256 `99ae6b977b8148220a7ba4498b5251025aa88050c4e116ed6a7b0934c01d6824`。
+- Rust：bundle 第 3 个可选 UI 角色 `ui_m_ep_img`（`ui/layout/m_ep/img.xab` → `assets/layout/m_ep/img.xab`，ZIP STORED，校验 `UnityFS` 魔数），总角色 **8**；`bundle create --ui-m-ep-image`；`verify` 校验 8 个文件。Stage 3 测试扩展至 8 角色/8 文件，仍 12 项通过；adapter-gen 7 项通过；Rust 2 项通过；host 89 core + 113 music-part + 18 story-script 通过；translation-prod 30、story-prod 16、census 9 通过。
+
+### 16.4 v9.0 产物与模拟器验收
+
+- Bundle `_local/stage4/prod_v9/bundle` **v0.9.0**（id `dankagu-zh-hans-2092`，8 文件）：adapter 3,994 B `b0ad8614…`、module 252,696 B `99ae6b97…`、wrapper 15,040 B `7473eab2…`、translation 9,911,764 B `d341b53d…`、font 21,996,998 B `681263c5…`、c_ui 2,086,035 B `dd926ab7…`、hako 2,791,829 B `eca3332a…`、m_ep 1,394,929 B `5a5addad…`。
+- APK `_local/stage4/prod_v9/patched_stage4_v9.apk`：**120,128,354 B**，SHA-256 `f98a6eb82d5b8f49188a0ba0212dc9d4432ec93c1c9dd2536da6b2cda932a036`；CLI `verify` valid=true、`files_verified=8`、v1/v2/v3 true；`apksigner` v1/v2/v3 通过，证书 SHA-256 `078b07a2…`。
+- 模拟器 `emulator-5554` `install -r` 成功，UID 10196 / 约 3.0G 数据保留；日志 `pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=16834690783564021723`、`ui overrides: c_ui=present hako=present m_ep=present`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=6 translation=enabled`，并依次出现 `ui override embedded: layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab`；无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。
+- 实机截图确认：首页顶部“编辑/同好圈/剧情”，底部“商店/梦见签/角色/外出/幻想箱庭/弹幕神乐”（弹幕神乐字号增大、幻想箱庭与其同字号同中心），编辑栏 7 个中文标签正常；剧情选择界面 4 张入口横幅原主/副标题未改，上方新增“主线故事/地标剧情/角色剧情/活动剧情”且与副标题同字号同色左对齐。
