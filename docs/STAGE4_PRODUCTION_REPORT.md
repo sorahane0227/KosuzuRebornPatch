@@ -351,3 +351,29 @@
 - APK `_local/stage4/prod_v9/patched_stage4_v9.apk`：**120,128,354 B**，SHA-256 `f98a6eb82d5b8f49188a0ba0212dc9d4432ec93c1c9dd2536da6b2cda932a036`；CLI `verify` valid=true、`files_verified=8`、v1/v2/v3 true；`apksigner` v1/v2/v3 通过，证书 SHA-256 `078b07a2…`。
 - 模拟器 `emulator-5554` `install -r` 成功，UID 10196 / 约 3.0G 数据保留；日志 `pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=16834690783564021723`、`ui overrides: c_ui=present hako=present m_ep=present`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=6 translation=enabled`，并依次出现 `ui override embedded: layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab`；无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。
 - 实机截图确认：首页顶部“编辑/同好圈/剧情”，底部“商店/梦见签/角色/外出/幻想箱庭/弹幕神乐”（弹幕神乐字号增大、幻想箱庭与其同字号同中心），编辑栏 7 个中文标签正常；剧情选择界面 4 张入口横幅原主/副标题未改，上方新增“主线故事/地标剧情/角色剧情/活动剧情”且与副标题同字号同色左对齐。
+
+
+## 17. 2026-12-28 v10：非剧情主数据标点清理与 Stage 5 阶段载荷
+
+### 17.1 标点清理工具与结果
+
+- 用户 m16247 指示“只进行标点问题清理”（不继续逐界面截图/字体压测/物理真机专项）。新增 `tools/translation-prod/cleanup_master_punctuation.py`（schema `kosuzu.punctuation_cleanup_report.v1`，`--input --protected --out --report [--check]`）：
+  - 仅处理非保护文本，先屏蔽受保护专名（1,040 条）、TMP `<...>` 标签与 `{...}` 占位符；
+  - 连续省略号后的句号 `…+。`→`……`；
+  - 直角引号 `「」`→`“”`、`『』`→`‘’`（保留嵌套配对顺序）；
+  - 中文标点（`。！？…、，；：”’）】》` 等）后的全角空格 `U+3000` 去除；字面首尾空白保留；不改动受保护片段。
+- 命令：`python3 -I tools/translation-prod/cleanup_master_punctuation.py --input payload/translations/zh_Hans.json --protected _local/stage4/story_style/protected_terms.json --out _local/stage4/prod_v10/payload/zh_Hans.json --report _local/stage4/prod_v10/punctuation_cleanup_report.json`。
+- 报告（`_local/stage4/prod_v10/punctuation_cleanup_report.json`）：扫描 90,660 条，变更 **1,879 条**；`ellipsis_fullstops_removed` 31、`corner_quotes_converted` 3,516、`punctuation_spaces_removed` 430；保护词加载 1,040、相关命中 527 条、保留受保护片段 64 处。残留 68 处为源文首尾/受保护 U+3000，2 处为受保护曲名内的 `...`，无 `<style=` 标签；剧情 56,677 条在 v6 已按同规则清理。
+- 最终 `payload/translations/zh_Hans.json`：90,660 条（display 72,524 / template 18,136；protected 1,040），**18,229,737 B**，SHA-256 `b430bc953bba0fc46c8485065da733ac5b23de5e8ac25a6ba1e83404b6567056`（indent=1 + 末尾换行）。字形审计 `_local/stage4/prod_v10/glyph_audit.json`：90,660 条 / **1,498,703** 去重码点 / 缺字 0（普通 `python3` 运行 `tools/translation-prod/audit_glyphs.py`）。
+- KZTP `_local/stage4/prod_v10/payload/kosuzu_zh_hans.bin`：**9,910,848 B**，SHA-256 `03308cd108f1ff4c4fd60b18e9758fb55e6cd85364d16d83509556f613b4c6ce`，`source_set_id` `2951952190501079516`，CRC32 `2898047230`，display 72,524 / template 18,136 / protected 1,040，skipped []。
+
+### 17.2 原生模块 GCC 警告修复与 v10 最终产物
+
+- Stage 5 CI 首次运行时，Linux 可移植引擎测试因 GCC `-Werror=unused-but-set-variable` 在 `native/kosuzu_patch/core/story_script.cpp`（多行块合并用的 `line_starts` / `line_lens` 只赋值未读取）失败；移除该未使用局部变量与赋值后告警清零，行为不变（host 18 项 story-script 检查全过）。
+- 重建原生模块 `_local/stage2/build_native/libkosuzu_patch.so`：**252,648 B**，SHA-256 `90931ac180a3d7768ab5404280b5b895bd1794f69c2b7a4742b8cb21f2f3168e`（取代此前 252,696 B 的 `99ae6b97…`）。同时修复 `tests/stage3/test_stage3.py` 7 处子进程调用未显式 UTF-8 导致 Windows cp1252 解码中文输出失败的问题（`encoding="utf-8", errors="replace"`）。
+- 以新模块重新打包 `_local/stage4/prod_v10/bundle`：bundle **v0.10.0**（id `dankagu-zh-hans-2092`，8 个角色文件，manifest 2,384 B SHA-256 `f553a9666e6675f4a23b919b980240a74f57be91ef79ca3e9ff874dfa93015ce`）：
+  - adapter 3,994 B `b0ad861436d0…`（6 hooks）；module 252,648 B `90931ac180a3…`；wrapper 15,040 B `7473eab2b226…`；
+  - translation 9,910,848 B `03308cd108f1…`；font 21,996,998 B `681263c5b57f…`；`ui_c_ui_img` 2,086,035 B `dd926ab79ab0…`；`ui_hako_img` 2,791,829 B `eca3332a4acd…`；`ui_m_ep_img` 1,394,929 B `5a5addad455c…`。
+- 重签 APK `_local/stage4/prod_v10/patched_stage4_v10.apk`：**120,128,944 B**，SHA-256 `766f5a912d046184c89006a17ff149ddd2c9a767497052e32bb1b137f9a5cae8`；CLI `verify` valid=true、`files_verified=8`、v1/v2/v3 true；`apksigner` v1/v2/v3 通过、证书 SHA-256 `078b07a26595817eb0b9a196167377d6a169636b5275a3f3c8dacbf992282857`（仅未保护 META-INF 警告）。
+- 模拟器 `emulator-5554` 验证（`adb -s emulator-5554 install -r` 保留 UID 10196 / 3.0G 数据）：首页中文显示、顶部“编辑/同好圈/剧情”、底部“商店/梦见签/角色/外出/幻想箱庭/弹幕神乐”正常，剧情入口横幅与气泡正常；日志 `pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=2951952190501079516`、`ui overrides: c_ui=present hako=present m_ep=present`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=6 translation=enabled`，无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。最终重建 APK 覆盖安装后再次启动确认相同 `pack ok`/`ui overrides`/`hooks=6` 日志且无错误（`PID 5979`）；随后按用户要求停止模拟器以节省笔记本电池（`adb -s emulator-5554 emu kill`），物理真机 `3B158U003C500000` 未做任何操作。
+- 测试：Stage 3 12 项 + adapter-gen 7 项；host 89 core + 113 music-part + 18 story-script；translation-prod 34；story-prod 16；census 9；Rust workspace 2；release 6；CI 三端全部通过（详见 `docs/STAGE5_REPORT.md`）。

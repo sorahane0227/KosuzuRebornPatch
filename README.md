@@ -1,6 +1,6 @@
 # KosuzuRebornPatch
 
-> 当前状态：**Stage 1–4 主机侧均已完成，v9.0 为最新最终载荷**。在 v8.1（“俱乐部”→“同好圈”、3 组 17 个烘焙图标中文化、第 6 个 hook `IsEmbeddedBundle` 内嵌覆盖 `c_ui/hako img.xab`）基础上，v9 将 **“景点”全局改为“地标”**（186 条 / 198 处）与 **“箱庭”全局改为“幻想箱庭”**（72 条 / 80 处，含剧情与界面），把**剧情选择按钮“はい”显示改为“好”**（仅 display 层；`btn_yes` 模板仍为“是”），将底部**“弹幕神乐”按钮字号增大一号**（21 px 视觉字高），并把**“箱庭”按钮改为“幻想箱庭”并采用与“弹幕神乐”完全一致的字号与居中位置**；UI 覆盖新增第 3 个可选 bundle `layout/m_ep/img.xab`，4 张剧情入口横幅 `btn_m_ep_top_1..4` **保留原主/副标题，在主标题上方新增副标题同字号同颜色左对齐中文行**“主线故事/地标剧情/角色剧情/活动剧情”（副标题不翻译）。最终译文包仍为 **90,660 条**（72,524 display + 18,136 template；1,040 条受保护专有名词保持原文），payload SHA-256 `230bd665…`，字形审计 1,499,161 去重码点缺字 0；KZTP（9,911,764 B，`source_set_id` `16834690783564021723`）/bundle **v0.9.0**（8 个角色文件）与真实原版 APK 重签验证（APK 120,128,354 B，`f98a6eb8…`）。Android 14 模拟器覆盖安装（保留 UID 10196 / 约 3.0G 数据）验证 `hooks=6`、三处 UI 覆盖 `c_ui=present hako=present m_ep=present`、底部/编辑栏中文图标与 4 张剧情横幅、顶部“同好圈”、联网与剧情正常，完整 logcat 无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。图片烘焙文字仅做用户指定范围；**开发计划已按用户决定取消跨平台 GUI，只保留跨平台 CLI**；Stage 5 为跨平台 CLI 发布验证，Stage 6 加固未开始。详见 `docs/STAGE4_PRODUCTION_REPORT.md` §15–§16。
+> 当前状态：**Stage 1–5 已完成；v10.0 为最新最终载荷，跨平台 CLI 0.10.0 三端发布打包与 CI 已通过**。v9 已完成“景点”→“地标”、“箱庭”→“幻想箱庭”、剧情选择 `はい` 显示“好”、底部“弹幕神乐”字号增大一号与“幻想箱庭”同字号同位置、3 组 17 个烘焙图标中文化（`ガチャ`→“梦见签”）以及 4 张剧情入口横幅新增中文标题行（`m_ep/img.xab` 覆盖；仍为 6 个 hook）。**v10** 完成非剧情主数据标点清理（角括号 `「」『』`→`“”‘’`、`……。`→`……`、中文标点后全角空格清理，受保护专名/标签/占位符与首尾空白保留）：最终译文包 **90,660 条**（display 72,524 / template 18,136；1,040 条受保护专有名词保持原文），`payload/translations/zh_Hans.json` **18,229,737 B** SHA-256 `b430bc953bba0fc46c8485065da733ac5b23de5e8ac25a6ba1e83404b6567056`，字形审计 1,498,703 去重码点 / 缺字 0；KZTP **9,910,848 B** SHA-256 `03308cd108f1ff4c4fd60b18e9758fb55e6cd85364d16d83509556f613b4c6ce`（`source_set_id` `2951952190501079516`，CRC32 `2898047230`）；原生模块 252,648 B（`90931ac1…`，GCC 警告清零）；bundle **v0.10.0**（8 文件）与重签 APK **120,128,944 B**（`766f5a91…`，v1/v2/v3 验证通过）。**Stage 5** 仅保留跨平台 CLI（GUI 已取消）：CLI 帮助/错误提示/退出码提示中文化（版本 `0.10.0`），确定性发布打包脚本（Linux x86_64 musl 静态、Windows x86_64 静态 CRT、macOS universal lipo；补丁载荷 zip 不含 APK），`THIRD_PARTY_NOTICES.md`、OFL 声明与 `README-INSTALL.md`，GitHub Actions 三端构建 + Linux 可移植引擎测试全部通过；最终本地发布归档与 `SHA256SUMS` 位于 `_local/stage5/dist/`（仅本地）。Stage 6 加固/正式发布尚未开始。详见 `docs/STAGE4_PRODUCTION_REPORT.md` §15–§17、`docs/STAGE5_REPORT.md`。
 
 > 当前仓库为私有仓库。
 
@@ -40,6 +40,7 @@
 ## 文档
 
 - [完整开发计划](docs/DEVELOPMENT_PLAN.md)
+- [Stage 5 跨平台 CLI 发布报告](docs/STAGE5_REPORT.md)
 - [Stage 3 补丁器 CLI 报告](docs/STAGE3_REPORT.md)
 - [Stage 2 运行时 MVP 报告](docs/STAGE2_REPORT.md)
 - [Stage 4 远程文本普查报告](docs/STAGE4_CENSUS_REPORT.md)

@@ -123,7 +123,7 @@ kosuzu-reborn-patch [--json] export-logs --out <json> [...]
 
 1. **运行时反射符号解析未实现**：原生模块仍要求精确 build-id + RVA + anchor 导出 + prologue；adapters 仅验证缓存 RVA。`bootstrap` 提供离线重定位候选，但候选仍需真机测试。
 2. **W^X 加固未完成**：Android 14 上 `mprotect` 写后恢复 RX 被 SELinux 拒绝，当前保持 RWX；需研究匿名可执行副本或 trampoline 页等安全替代。
-3. **跨平台**：代码为 Rust 但仅 macOS 主机构建/测试；Windows/Linux 构建、签名与 CI 未验证。跨平台 GUI 已取消，Stage 5 仅保留跨平台 CLI 发布验证。
+3. **跨平台**：Stage 3 时仅 macOS 主机构建/测试；后续 Stage 5 已补齐 Linux x86_64（musl 静态）、Windows x86_64（静态 CRT）、macOS universal CLI 的 CI 构建/测试与发布打包（见 `docs/STAGE5_REPORT.md`），跨平台 GUI 已取消。
 4. **设备覆盖**：Stage 3 真实产物只在 Android 14 模拟器（4 KB 页）验证；Android 16 物理机此前验证的是 Stage 2 同源原生模块与旧测试打包脚本，16 KB 页设备未测试。
 5. **翻译内容**：仅 10 条验证译文；全类别 UI/公告/错误/剧情/动态内容翻译与富文本/占位符回归属于 Stage 4。当前大量界面仍显示原文属预期。
 6. **网络完整回归**：Stage 3 已验证启动/标题/服务器内容获取/下载确认；全新 185 MB 或 695.61 MB 完整下载、登录/引继/退款/公告全流程仍待后续专项测试。
@@ -133,4 +133,4 @@ kosuzu-reborn-patch [--json] export-logs --out <json> [...]
 
 1. 按已确认范围进入 Stage 4 翻译生产：先 UI/系统/内容元数据（含碰撞审计、保护字段、占位符/富文本），后剧情/配音台词，推文低优先级，Ruby 注音单独批次；`Music_PartN` 仅译审核通过的角色前缀。
 2. 维持 `_local/` 热更新快照与轻量 manifest；新版本先用 `adapter-gen bootstrap` 产出候选与漂移报告，再构建新 bundle。
-3. Stage 5 跨平台 CLI 发布验证与 Stage 6 加固/发布（含 16 KB 页、W^X、跨平台与完整联网回归）由用户另行确认；跨平台 GUI 已取消。
+3. Stage 5 跨平台 CLI 发布验证已完成（见 `docs/STAGE5_REPORT.md`）；Stage 6 加固/正式发布（含 16 KB 页、W^X、物理真机与完整联网回归）由用户另行确认；跨平台 GUI 已取消。

@@ -282,3 +282,12 @@ python3 -I tools/story-prod/audit_story_results.py \
 - 启动日志：`pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=16834690783564021723`、`ui overrides: c_ui=present hako=present m_ep=present`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=6 translation=enabled`；随后依次 `ui override embedded: layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab`；无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。
 - 实机截图确认：首页顶部“编辑/同好圈/剧情”；底部“商店/梦见签/角色/外出/幻想箱庭/弹幕神乐”，其中“弹幕神乐”字号明显增大一号、“幻想箱庭”与其同字号同中心位置；编辑栏 7 个中文标签（主页设置/主页BGM/装饰物/角色/主题/一键收纳/我的预设）；剧情入口界面 4 张横幅保留原主、副标题，并在主标题上方显示“主线故事/地标剧情/角色剧情/活动剧情”中文行（与原副标题同字号同色、左对齐）；旧截图 `/tmp/kp_v9_home2.png`、`/tmp/kp_v9_edit.png`、`/tmp/kp_v9_home.png`。
 - 测试：Stage 3 12 + adapter-gen 7 + host 89 core / 113 music-part / 18 story-script + Rust 2 + translation-prod 30 + story-prod 16 + census 9 全部通过。
+
+
+## 12. v10：非剧情主数据标点清理（2026-12-28）
+
+- 工具 `tools/translation-prod/cleanup_master_punctuation.py`（schema `kosuzu.punctuation_cleanup_report.v1`）：只处理非受保护文本，先屏蔽 `protected_terms.json`（1,040 条）、TMP `<...>` 标签与 `{...}` 名称占位符；规则：`…+。`→`……`、`「」`→`“”`、`『』`→`‘’`、中文标点后 `U+3000` 去除；字面首尾空白保留；`--check` 可在发现待改项时返回码 1；`--out` 不允许等于 `--input`。
+- 命令：`python3 -I tools/translation-prod/cleanup_master_punctuation.py --input payload/translations/zh_Hans.json --protected _local/stage4/story_style/protected_terms.json --out _local/stage4/prod_v10/payload/zh_Hans.json --report _local/stage4/prod_v10/punctuation_cleanup_report.json`。
+- 结果（`_local/stage4/prod_v10/punctuation_cleanup_report.json`）：扫描 90,660、变更 1,879；`ellipsis_fullstops_removed` 31、`corner_quotes_converted` 3,516、`punctuation_spaces_removed` 430；`protected_terms_loaded` 1,040、`protected_relevant_entries` 527、`protected_spans_preserved` 64；不改受保护曲名内 `...`（2 处）与源文首尾空白（68 处）。结果写回 `payload/translations/zh_Hans.json`（indent=1 + 末尾换行）：18,229,737 B，SHA-256 `b430bc953bba0fc46c8485065da733ac5b23de5e8ac25a6ba1e83404b6567056`。
+- 字形审计：`python3 tools/translation-prod/audit_glyphs.py --translations payload/translations/zh_Hans.json --font _local/stage1/NotoSansCJKsc-Regular.otf --report _local/stage4/prod_v10/glyph_audit.json` → 90,660 条 / 1,498,703 去重码点 / 缺字 0（须用普通 `python3`，`fontTools` 处于用户 site-packages）。
+- 测试：`tests/translation-prod/test_translation_prod.py` 34 项通过；v10 KZTP / bundle / APK 见 `docs/STAGE4_PRODUCTION_REPORT.md` §17；Stage 5 发布打包见 `docs/STAGE5_REPORT.md`。

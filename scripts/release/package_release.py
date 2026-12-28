@@ -252,7 +252,8 @@ def cmd_sums(args: argparse.Namespace) -> dict[str, Any]:
             entries.append((sha256_bytes(p.read_bytes()), p.name))
     if not entries:
         raise ReleaseError("no release files found for SHA256SUMS")
-    target.write_text("".join(f"{digest}  {name}\n" for digest, name in entries), encoding="utf-8")
+    with target.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write("".join(f"{digest}  {name}\n" for digest, name in entries))
     return {"kind": "sums", "out": str(target), "count": len(entries)}
 
 
