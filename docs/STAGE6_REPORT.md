@@ -40,7 +40,7 @@
 
 实际审计结果（`_local/stage6/release_audit.json`，退出码 0）：
 
-- 仓库：123 个跟踪文件，0 个问题；无禁止二进制、无真实私钥、无 `_local/` 跟踪文件。文档中仅出现本地密钥路径文字（`_local/stage3/stage3_real_key.json`），非密钥材料。
+- 仓库：最终（全部 Stage 6 文档提交后）126 个跟踪文件，0 个问题；无禁止二进制、无真实私钥、无 `_local/` 跟踪文件。文档中仅出现本地密钥路径文字（`_local/stage3/stage3_real_key.json`），非密钥材料。
 - 发布归档（Stage 6 最终 `dist/` 4 个归档）：CLI 归档各 4 个成员，载荷归档 13 个成员，0 个问题；`PAYLOAD_MANIFEST.json` 声明 `apk_included=false`；0 个 `.apk`；`SHA256SUMS` 全部匹配。
 
 ### 3.2 第三方声明与许可
@@ -100,7 +100,7 @@
 | `SHA256SUMS` | 416 | `9080164795bd0e247861a12674116d1107bc529e0049089a1b3b77a75484165d` |
 
 - 归档内容：CLI 归档各 4 个成员（二进制、`README-INSTALL.md`、`THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`）；`patch-bundle-0.11.0.zip` 13 个成员（8 个 bundle 文件 + `PAYLOAD_MANIFEST.json` + 3 个文档/许可 + OFL），`PAYLOAD_MANIFEST.json` 的 `apk_included=false`、无任何 APK。
-- 最终发布目录再次运行 `audit_release.py --repo . --dist _local/stage6/dist --out _local/stage6/release_audit.json`：`ok=true`，仓库 125 个跟踪文件 0 问题（当时新增文档 `docs/STAGE6_REPORT.md` 尚未提交；提交后跟踪文件数为 126，仍需保持无禁止文件），4 个归档 0 问题（`KosuzuRebornPatch-0.11.0-linux-x64.tar.gz` 4 项、`KosuzuRebornPatch-0.11.0-macos-universal.zip` 4 项、`KosuzuRebornPatch-0.11.0-windows-x64.zip` 4 项、`patch-bundle-0.11.0.zip` 13 项），`SHA256SUMS` 全部匹配。
+- 最终发布目录运行 `audit_release.py --repo . --dist _local/stage6/dist --out _local/stage6/release_audit.json`：`ok=true`，仓库 126 个跟踪文件 0 问题，4 个归档 0 问题（`KosuzuRebornPatch-0.11.0-linux-x64.tar.gz` 4 项、`KosuzuRebornPatch-0.11.0-macos-universal.zip` 4 项、`KosuzuRebornPatch-0.11.0-windows-x64.zip` 4 项、`patch-bundle-0.11.0.zip` 13 项），`SHA256SUMS` 全部匹配。（首次把报告提交后重跑时，报告里对审计规则的说明文字触发了私钥文本特征误报，已改写该句并复核通过。）
 - 解包冒烟：解压 macOS CLI 归档执行 `kosuzu-reborn-patch --version` 输出 `kosuzu-reborn-patch 0.11.0`；解压载荷归档执行 `bundle verify` 输出 `valid=true`、bundle `0.11.0`、8 个文件、`entry_count=90660`、`display_count=72524`、`template_count=18136`、`protected_count=1040`、`crc32=2898047230`、`source_set_id=2951952190501079516`；`PAYLOAD_MANIFEST.json` 的 `apk_included=false`。
 - 可复现性说明沿用 Stage 5 结论：Linux/macOS 归档可复现；Windows 可执行文件不逐字节可复现（链接器时间戳等），以最终 `SHA256SUMS` 为准。
 
