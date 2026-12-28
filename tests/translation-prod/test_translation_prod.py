@@ -23,6 +23,7 @@ import validate_result as vr  # noqa: E402
 import strip_pinyin_ruby as strip  # noqa: E402
 import reflow_bubble_newlines as bubble  # noqa: E402
 import apply_additions as addl  # noqa: E402
+import cleanup_master_punctuation as punct  # noqa: E402
 import build_translation_pack as pack  # noqa: E402
 
 
@@ -637,6 +638,99 @@ class ApplyAdditionsTests(unittest.TestCase):
             {"source": "ぼんぼり", "translation": "灯笼", "template_labels": []}]}
         with self.assertRaises(addl.AdditionError):
             addl.load_additions(dup)
+
+
+class MasterPunctuationCleanupTests(unittest.TestCase):
+    def payload(self, values):
+        return {
+            "schema": "kosuzu.translations.v1", "language": "zh-Hans",
+            "source_language": "ja-JP",
+            "entries": [
+                {"layer": "display", "source_sha256": sha(f"s{index}"),
+                 "translation": value, "status": "approved"}
+                for index, value in enumerate(values)
+            ],
+        }
+
+    def test_quotes_ellipsis_spaces_and_edge_whitespace(self):
+        protected = ["他の保護語"]
+        values = [
+            "「你好！」　他说……。\u3000",
+            "\u3000『外层『里层』』　测试…。",
+            "ねえねえ、知ってる？\u3000",
+            "“前文。\u3000后文”\n……仍然。\u3000",
+        ]
+        out, report = punct.cleanup_payload(self.payload(values), protected)
+        got = [e["translation"] for e in out["entries"]]
+        self.assertEqual(got[0], "“你好！”他说……\u3000")
+        self.assertEqual(got[1], "\u3000‘外层‘里层’’测试……")
+        self.assertEqual(got[2], "ねえねえ、知ってる？\u3000")
+        self.assertEqual(got[3], "“前文。后文”\n……仍然。\u3000")
+        self.assertEqual(report["entries_scanned"], 4)
+        self.assertEqual(report["entries_changed"], 3)
+        self.assertEqual(report["ellipsis_fullstops_removed"], 2)
+        self.assertEqual(report["corner_quotes_converted"], 6)
+        self.assertEqual(report["punctuation_spaces_removed"], 3)
+        # Idempotent and the input document is not mutated.
+        again, again_report = punct.cleanup_payload(out, protected)
+        self.assertEqual(again, out)
+        self.assertEqual(again_report["entries_changed"], 0)
+        self.assertEqual(out["entries"][0]["translation"],
+                         "“你好！”他说……\u3000")
+        self.assertEqual(values[0], "「你好！」　他说……。\u3000")
+
+    def test_protected_terms_tags_placeholders_and_ascii_dots(self):
+        protected = [
+            "竹符「バンブースピアダンス」\u3000（X案）",
+            "「ジオメトリッククリーチャー」（X案）",
+            "紅楼\u3000～ Eastern Dream...",
+        ]
+        values = [
+            "技能「竹符「バンブースピアダンス」\u3000（X案）」　发动……。",
+            "卡牌「ジオメトリッククリーチャー」（X案）……。",
+            "使用神乐通关「紅楼\u3000～ Eastern Dream...」",
+            "<color=#fff>「标签内」</color>　{「占位」……。}测试…。",
+            "保留<sprite name=\"「x」\">「正文」",
+        ]
+        out, report = punct.cleanup_payload(self.payload(values), protected)
+        got = [e["translation"] for e in out["entries"]]
+        self.assertEqual(got[0], "技能“竹符「バンブースピアダンス」\u3000（X案）”发动……")
+        self.assertEqual(got[1], "卡牌「ジオメトリッククリーチャー」（X案）……")
+        self.assertEqual(got[2], "使用神乐通关“紅楼\u3000～ Eastern Dream...”")
+        self.assertEqual(got[3], "<color=#fff>“标签内”</color>　{「占位」……。}测试……")
+        self.assertEqual(got[4], "保留<sprite name=\"「x」\">“正文”")
+        self.assertEqual(report["entries_changed"], 5)
+
+    def test_wrong_schema_and_bad_entries_rejected(self):
+        with self.assertRaises(punct.PunctuationCleanupError):
+            punct.cleanup_payload({"schema": "wrong", "entries": []}, [])
+        with self.assertRaises(punct.PunctuationCleanupError):
+            punct.cleanup_payload({"schema": "kosuzu.translations.v1",
+                                   "entries": [{"layer": "display"}]}, [])
+
+    def test_cli_check_mode_writes_report_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inp = root / "in.json"
+            out = root / "out.json"
+            prot = root / "protected.json"
+            report = root / "report.json"
+            inp.write_text(json.dumps(self.payload(["「测试」……。"])), encoding="utf-8")
+            prot.write_text(json.dumps({"schema": "kosuzu.protected_terms.v1",
+                                        "terms": ["保護"]}), encoding="utf-8")
+            rc = punct.main(["--input", str(inp), "--protected", str(prot),
+                             "--out", str(out), "--report", str(report), "--check"])
+            self.assertEqual(rc, 1)
+            self.assertFalse(out.exists())
+            self.assertTrue(report.exists())
+            rc = punct.main(["--input", str(inp), "--protected", str(prot),
+                             "--out", str(out)])
+            self.assertEqual(rc, 0)
+            saved = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(saved["entries"][0]["translation"], "“测试”……")
+            rc = punct.main(["--input", str(out), "--protected", str(prot),
+                             "--out", str(root / "again.json"), "--check"])
+            self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

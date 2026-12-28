@@ -14,10 +14,12 @@ use std::path::{Path, PathBuf};
 #[command(
     name = "kosuzu-reborn-patch",
     version,
-    about = "Offline Simplified Chinese patch builder for Dankagu Reborn (Android arm64-v8a)"
+    about = "《弹幕神乐 Reborn》简体中文离线补丁器（Android arm64-v8a）",
+    long_about = "《弹幕神乐 Reborn》（com.dena.a12026801 2.1.0 / 2092，arm64-v8a）简体中文离线补丁器。\n在本地为原版 APK 注入中文字体、翻译包、运行时补丁模块与可选界面图标，并重新签名；\n不修改联网协议、登录流程、master tar、缓存或完整性校验逻辑，发布包不包含游戏 APK。",
+    after_help = "退出码：0 成功；1 I/O 或内部错误；3 不支持的输入/版本；4 完整性校验失败；5 参数或格式无效；6 密钥错误。\n重要提示：首次打补丁会生成本机签名密钥，请立即用 `key export --out <文件>` 离线备份；\n后续覆盖安装或升级 patched APK 必须使用同一密钥。覆盖已有输出文件需显式加 --force。"
 )]
 struct Cli {
-    /// Emit a single machine-readable JSON envelope on stdout.
+    /// 以单行 JSON 信封格式输出到标准输出（便于自动化调用；人类可读提示请勿加此参数）。
     #[arg(long, global = true)]
     json: bool,
     #[command(subcommand)]
@@ -26,59 +28,73 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Inspect an APK manifest, native libraries and signature presence.
+    /// 检查 APK 的清单、架构、原生库指纹、签名状态与可选适配器兼容性。
     Inspect {
+        /// 待检查的原版 APK 路径。
         apk: PathBuf,
-        /// Optional adapter JSON to check compatibility against.
+        /// 可选：用于兼容性比对的版本适配器 JSON 文件。
         #[arg(long)]
         adapter: Option<PathBuf>,
     },
-    /// Check the tool, optional bundle and optional keystore health.
+    /// 检查工具、可选补丁包与可选签名密钥的健康状态。
     Doctor {
+        /// 可选：检查补丁包目录。
         #[arg(long)]
         bundle: Option<PathBuf>,
+        /// 可选：检查签名密钥文件（缺省检查本机默认密钥）。
         #[arg(long)]
         key: Option<PathBuf>,
     },
-    /// Apply a validated bundle to an original APK and sign it locally.
+    /// 将已校验的补丁包应用到原版 APK 并在本地重新签名。
     Patch {
+        /// 原版 APK 路径（不会修改该文件）。
         apk: PathBuf,
+        /// 输出 patched APK 路径（必须不同于输入 APK）。
         #[arg(short, long)]
         output: PathBuf,
+        /// 补丁包目录（可用 `bundle verify` 预先校验）。
         #[arg(long)]
         bundle: PathBuf,
+        /// 签名密钥文件（缺省使用本机默认密钥；不存在时自动生成，请及时备份）。
         #[arg(long)]
         key: Option<PathBuf>,
+        /// 允许覆盖已存在的输出文件（覆盖安装前请确认已备份密钥）。
         #[arg(long)]
         force: bool,
     },
-    /// Verify a patched APK (signatures + embedded bundle + injection).
+    /// 校验 patched APK 的签名、内嵌补丁包与注入结果。
     Verify {
+        /// 待校验的 patched APK 路径。
         apk: PathBuf,
-        /// Also require the embedded bundle to match this bundle directory.
+        /// 可选：同时要求内嵌补丁包与此补丁包目录完全一致。
         #[arg(long)]
         bundle: Option<PathBuf>,
     },
-    /// Manage the local signing key.
+    /// 管理本机签名密钥：查看、生成、导出、导入或轮换。
     Key {
         #[command(subcommand)]
         command: KeyCommands,
     },
-    /// Create or verify a patch bundle directory.
+    /// 创建或校验补丁包目录。
     Bundle {
         #[command(subcommand)]
         command: BundleCommands,
     },
-    /// Write a non-secret diagnostic JSON file.
+    /// 导出脱敏诊断 JSON 文件（不包含密钥、原文或绝对敏感路径）。
     ExportLogs {
+        /// 诊断 JSON 输出路径。
         #[arg(long)]
         out: PathBuf,
+        /// 可选：待检查的原版 APK 路径。
         #[arg(long)]
         input: Option<PathBuf>,
+        /// 可选：配合 --input 使用的适配器 JSON。
         #[arg(long)]
         adapter: Option<PathBuf>,
+        /// 可选：待检查的补丁包目录。
         #[arg(long)]
         bundle: Option<PathBuf>,
+        /// 允许覆盖已存在的诊断文件。
         #[arg(long)]
         force: bool,
     },
@@ -86,37 +102,54 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum KeyCommands {
+    /// 显示当前密钥的 ID、路径与算法。
     Show {
+        /// 密钥文件路径（缺省为本机默认密钥）。
         #[arg(long)]
         key: Option<PathBuf>,
     },
+    /// 生成新的本机签名密钥（权限 0600）；请立即备份。
     Generate {
+        /// 密钥文件路径（缺省为本机默认密钥）。
         #[arg(long)]
         key: Option<PathBuf>,
+        /// 允许覆盖已存在的密钥文件（旧密钥将无法找回）。
         #[arg(long)]
         force: bool,
     },
+    /// 将签名密钥导出为备份文件（权限 0600；请妥善离线保管）。
     Export {
+        /// 导出备份文件路径。
         #[arg(long)]
         out: PathBuf,
+        /// 要导出的密钥文件路径（缺省为本机默认密钥）。
         #[arg(long)]
         key: Option<PathBuf>,
+        /// 允许覆盖已存在的导出文件。
         #[arg(long)]
         force: bool,
     },
+    /// 从备份文件导入签名密钥。
     Import {
+        /// 备份文件路径。
         #[arg(long)]
         input: PathBuf,
+        /// 导入到的密钥文件路径（缺省为本机默认密钥）。
         #[arg(long)]
         key: Option<PathBuf>,
+        /// 允许覆盖已存在的本机密钥（请先备份旧密钥）。
         #[arg(long)]
         force: bool,
     },
+    /// 生成新密钥并轮换本机密钥，同时把旧密钥导出到备份文件。
     Rotate {
+        /// 本机密钥文件路径（缺省为本机默认密钥）。
         #[arg(long)]
         key: Option<PathBuf>,
+        /// 旧密钥备份输出路径（缺省为密钥路径加时间戳后缀）。
         #[arg(long)]
         backup: Option<PathBuf>,
+        /// 允许覆盖已存在的备份文件。
         #[arg(long)]
         force: bool,
     },
@@ -124,36 +157,48 @@ enum KeyCommands {
 
 #[derive(Subcommand)]
 enum BundleCommands {
+    /// 从组件与翻译载荷构建补丁包目录（含清单和 SHA-256 校验）。
     Create {
+        /// 版本适配器 JSON。
         #[arg(long)]
         adapter: PathBuf,
+        /// 原生补丁模块 libkosuzu_patch.so。
         #[arg(long)]
         module: PathBuf,
+        /// 包装器 libmain.so。
         #[arg(long)]
         wrapper: PathBuf,
+        /// KZTP 翻译载荷 kosuzu_zh_hans.bin。
         #[arg(long)]
         translation: PathBuf,
+        /// 本地化字体 bundles 文件 common.xab。
         #[arg(long)]
         font: PathBuf,
-        /// Optional localized UI image bundle for assets/layout/c_ui/img.xab.
+        /// 可选：已本地化界面图标包 assets/layout/c_ui/img.xab（UnityFS）。
         #[arg(long)]
         ui_c_ui_image: Option<PathBuf>,
-        /// Optional localized UI image bundle for assets/layout/hako/img.xab.
+        /// 可选：已本地化界面图标包 assets/layout/hako/img.xab（UnityFS）。
         #[arg(long)]
         ui_hako_image: Option<PathBuf>,
-        /// Optional localized UI image bundle for assets/layout/m_ep/img.xab.
+        /// 可选：已本地化界面图标包 assets/layout/m_ep/img.xab（UnityFS）。
         #[arg(long)]
         ui_m_ep_image: Option<PathBuf>,
+        /// 补丁包输出目录。
         #[arg(long)]
         out: PathBuf,
+        /// 可选：补丁包 ID（缺省由适配器推导）。
         #[arg(long)]
         bundle_id: Option<String>,
+        /// 补丁包版本号。
         #[arg(long = "bundle-version", default_value = "0.1.0")]
         version: String,
+        /// 允许覆盖已存在的输出目录。
         #[arg(long)]
         force: bool,
     },
+    /// 校验补丁包目录的清单、组件哈希与翻译载荷。
     Verify {
+        /// 补丁包目录。
         dir: PathBuf,
     },
 }
@@ -502,7 +547,7 @@ fn print_human(command: &str, result: &Value) {
     match command {
         "patch" => {
             println!(
-                "patched APK: {}\nsha256: {}\nsize: {}\nkey_id: {}\nverified: true",
+                "已生成 patched APK：{}\nSHA-256：{}\n大小：{}\n密钥 ID：{}\n校验通过：true\n提示：请立即离线备份签名密钥（key export --out <文件>）；后续覆盖安装或升级 patched APK 必须使用同一密钥。",
                 result["output"].as_str().unwrap_or("?"),
                 result["output_sha256"].as_str().unwrap_or("?"),
                 result["output_size"].as_u64().unwrap_or(0),
@@ -511,7 +556,7 @@ fn print_human(command: &str, result: &Value) {
         }
         "verify" => {
             println!(
-                "verified patched APK: {}\nsha256: {}\nbundle: {} {}\nsignatures: v1={} v2={} v3={}",
+                "已校验 patched APK：{}\nSHA-256：{}\n补丁包：{} {}\n签名：v1={} v2={} v3={}",
                 result["valid"].as_bool().unwrap_or(false),
                 result["apk_sha256"].as_str().unwrap_or("?"),
                 result["bundle"]["bundle_id"].as_str().unwrap_or("?"),
@@ -523,22 +568,25 @@ fn print_human(command: &str, result: &Value) {
         }
         "key show" | "key generate" | "key import" => {
             println!(
-                "key_id: {}\npath: {}\nalgorithm: {}",
+                "密钥 ID：{}\n路径：{}\n算法：{}",
                 result["key_id"].as_str().unwrap_or("?"),
                 result["path"].as_str().unwrap_or("?"),
                 result["algorithm"].as_str().unwrap_or("?"),
             );
+            if command == "key generate" || command == "key import" {
+                println!("提示：请立即离线备份签名密钥（key export --out <文件>），并妥善保管。");
+            }
         }
         "key export" => {
             println!(
-                "exported key_id: {} to {}",
+                "已导出密钥 {} 到 {}\n提示：备份文件包含私钥，请离线妥善保管，切勿泄露。",
                 result["key_id"].as_str().unwrap_or("?"),
                 result["out"].as_str().unwrap_or("?"),
             );
         }
         "key rotate" => {
             println!(
-                "rotated key: {} -> {}\nbackup: {}",
+                "已轮换密钥：{} -> {}\n旧密钥备份：{}\n提示：旧密钥已保留用于旧 patched APK；后续新 patched APK 请统一使用新密钥。",
                 result["old_key_id"].as_str().unwrap_or("?"),
                 result["new_key"]["key_id"].as_str().unwrap_or("?"),
                 result["backup"].as_str().unwrap_or("?"),
@@ -546,7 +594,7 @@ fn print_human(command: &str, result: &Value) {
         }
         "bundle create" => {
             println!(
-                "created bundle {} {} at {}\nadapter: {} files: {}",
+                "已创建补丁包 {} {}，位置：{}\n适配器：{} 文件数：{}",
                 result["bundle"]["bundle_id"].as_str().unwrap_or("?"),
                 result["bundle"]["version"].as_str().unwrap_or("?"),
                 result["out"].as_str().unwrap_or("?"),
@@ -556,7 +604,7 @@ fn print_human(command: &str, result: &Value) {
         }
         "bundle verify" => {
             println!(
-                "valid bundle {} {}\nroot: {}\nentries: {} template: {} protected: {}",
+                "补丁包有效：{} {}\n目录：{}\n条目总数：{} 模板：{} 受保护词：{}",
                 result["bundle"]["bundle_id"].as_str().unwrap_or("?"),
                 result["bundle"]["version"].as_str().unwrap_or("?"),
                 result["root"].as_str().unwrap_or("?"),
@@ -567,7 +615,7 @@ fn print_human(command: &str, result: &Value) {
         }
         "export-logs" => {
             println!(
-                "wrote diagnostics to {}",
+                "已写入诊断日志：{}",
                 result["out"].as_str().unwrap_or("?")
             );
         }
@@ -577,6 +625,24 @@ fn print_human(command: &str, result: &Value) {
                 Err(_) => println!("{}", result),
             }
         }
+    }
+}
+
+fn error_hint(err: &PatchError) -> &'static str {
+    match err.code() {
+        "key_error" => "请检查签名密钥文件与备份文件：路径是否存在、权限是否为 0600、内容是否完整。首次使用可运行 `key generate`；备份请用 `key export --out <文件>`。切勿丢失密钥，否则已安装的 patched 版本可能无法覆盖升级。",
+        "invalid_input" => {
+            if err.message.contains("already exists") {
+                "目标文件或目录已存在。确认覆盖请加 --force；覆盖前请确认已备份原密钥和原始 APK。"
+            } else {
+                "请检查命令参数与文件路径（可用 `kosuzu-reborn-patch <命令> --help` 查看说明）；错误详情见上行。"
+            }
+        }
+        "unsupported_target" => "该 APK、版本或架构不受当前适配器支持。本工具面向 com.dena.a12026801 2.1.0 (2092) arm64-v8a 原版 APK；请确认输入文件未被修改过。",
+        "integrity_failure" => "文件完整性校验失败：可能下载损坏、补丁包被篡改或签名不匹配。请重新获取原始 APK 或重建补丁包，不要使用来源不明的文件。",
+        "io_error" => "请检查文件或目录是否存在、读写权限是否足够以及磁盘剩余空间。",
+        "internal_error" => "发生内部错误。可运行 `export-logs` 导出脱敏诊断 JSON 后反馈。",
+        _ => "",
     }
 }
 
@@ -605,7 +671,11 @@ fn main() {
                 });
                 println!("{}", envelope);
             } else {
-                eprintln!("error [{}]: {}", err.code(), err.message);
+                eprintln!("错误 [{}]（退出码 {}）：{}", err.code(), err.exit_code(), err.message);
+                let hint = error_hint(&err);
+                if !hint.is_empty() {
+                    eprintln!("提示：{}", hint);
+                }
             }
             std::process::exit(err.exit_code());
         }

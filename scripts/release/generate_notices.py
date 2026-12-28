@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Generate THIRD_PARTY_NOTICES.md from the pinned Cargo dependency snapshot.
+
+The snapshot (third_party_crates.json) is produced from `cargo metadata` and
+keeps release packaging deterministic and offline: no network or Cargo registry
+access is needed during CI packaging.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SNAPSHOT = Path(__file__).resolve().parent / "third_party_crates.json"
+DEFAULT_OUT = ROOT / "THIRD_PARTY_NOTICES.md"
+
+
+def generate_notices(snapshot_path: Path = SNAPSHOT) -> str:
+    crates = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    if not isinstance(crates, list) or not crates:
+        raise ValueError("third-party crate snapshot is empty or malformed")
+    lines: list[str] = [
+        "# Third-Party Notices",
+        "",
+        "KosuzuRebornPatch（`kosuzu-reborn-patch` 补丁器本体）源代码许可证尚未确定（`LicenseRef-KosuzuRebornPatch-Undecided`）。",
+        "本文件列出发行二进制中使用的第三方 Rust crate 与内嵌字体声明；各第三方组件仍适用其自身许可证。",
+        "",
+        "## Rust crates",
+        "",
+        "以下列表由 `cargo metadata --locked` 导出并固定在 `scripts/release/third_party_crates.json`；"
+        "版本与 `Cargo.lock` 一致。许可证全文与版权声明见各 crate 仓库或 crates.io 发布包。",
+        "",
+        "| Crate | Version | License expression | Repository |",
+        "| --- | --- | --- | --- |",
+    ]
+    for c in crates:
+        name = str(c.get("name", "")).replace("|", "\\|")
+        version = str(c.get("version", "")).replace("|", "\\|")
+        lic = str(c.get("license") or "UNKNOWN").replace("|", "\\|")
+        repo = str(c.get("repository") or "").replace("|", "\\|")
+        lines.append(f"| `{name}` | `{version}` | {lic} | {repo} |")
+    lines += [
+        "",
+        "## Fonts",
+        "",
+        "- **Noto Sans CJK SC**（内嵌于本地化字体资产 `common.xab` 的生产构建中，用于简体中文字形；发行载荷 `patch-bundle` 同时附带完整许可证文本 `licenses/OFL-NotoSansCJKsc.txt`）：",
+        "  - Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.",
+        "  - Noto is a trademark of Google Inc.",
+        "  - Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org / http://scripts.sil.org/OFL).",
+        "",
+        "## Other bundled components",
+        "",
+        "- 补丁载荷还包含本项目构建的原生补丁模块 `libkosuzu_patch.so`、包装器 `libmain.so`、版本适配器、翻译载荷 `kosuzu_zh_hans.bin` 及本地化界面图片 bundle；不含完整游戏 APK，也不分发原版字体。",
+        "- 构建与测试脚本使用 Python 标准库、fontTools（仅开发期字形审计，不随 CLI 发行）等工具；其各自许可证见对应项目。",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Generate third-party notices Markdown.")
+    ap.add_argument("--snapshot", type=Path, default=SNAPSHOT)
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    args = ap.parse_args()
+    text = generate_notices(args.snapshot)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(text, encoding="utf-8")
+    print(f"wrote {args.out} ({len(text)} chars)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
