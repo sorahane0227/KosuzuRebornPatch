@@ -162,6 +162,26 @@
           "System.String"
         ]
       }
+    },
+    {
+      "id": "set_target_frame_rate",
+      "enabled": true,
+      "rva": "0x33e86f0",
+      "prologue": [
+        "0xd100c3ff",
+        "0xa9017bfd",
+        "0xa9024ff4",
+        "0x910043fd"
+      ],
+      "metadata": {
+        "assembly": "UnityEngine.CoreModule",
+        "namespace": "UnityEngine",
+        "type": "Application",
+        "method": "set_targetFrameRate",
+        "params": [
+          "System.Int32"
+        ]
+      }
     }
   ]
 }

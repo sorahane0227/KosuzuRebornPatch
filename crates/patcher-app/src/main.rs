@@ -58,6 +58,9 @@ enum Commands {
         /// 签名密钥文件（缺省使用本机默认密钥；不存在时自动生成，请及时备份）。
         #[arg(long)]
         key: Option<PathBuf>,
+        /// 可选：启用非默认附加功能，可重复指定。目前支持：high-fps（可选高帧率：菜单 30→60，游戏 60→120）。
+        #[arg(long = "feature", value_name = "FEATURE")]
+        feature: Vec<String>,
         /// 允许覆盖已存在的输出文件（覆盖安装前请确认已备份密钥）。
         #[arg(long)]
         force: bool,
@@ -371,7 +374,7 @@ fn dispatch(command: &Commands) -> Result<Value> {
                 "bundle": bundle_report,
             }))
         }
-        Commands::Patch { apk, output, bundle, key, force } => {
+        Commands::Patch { apk, output, bundle, key, feature, force } => {
             if output.exists() && !*force {
                 return Err(PatchError::invalid(format!(
                     "output {} already exists (use --force to overwrite)",
@@ -386,7 +389,7 @@ fn dispatch(command: &Commands) -> Result<Value> {
             let loaded_bundle = load_bundle(bundle)?;
             let kp = key_path(key.clone());
             let material = keystore::ensure_key(&kp)?;
-            let output_data = patch_apk_bytes(&original, &loaded_bundle, &material)?;
+            let output_data = patch_apk_bytes(&original, &loaded_bundle, &material, feature)?;
             write_output_atomic(output, &output_data.bytes, *force)?;
             Ok(json!({
                 "output": output.display().to_string(),
@@ -547,24 +550,46 @@ fn dispatch(command: &Commands) -> Result<Value> {
     }
 }
 
+fn feature_display_names(value: &Value) -> String {
+    let Some(items) = value.as_array() else {
+        return "无".to_string();
+    };
+    let mut names = Vec::new();
+    for item in items {
+        if let Some(name) = item.as_str() {
+            names.push(match name {
+                "high-fps" => "高帧率模式（high-fps）",
+                other => other,
+            });
+        }
+    }
+    if names.is_empty() {
+        "无".to_string()
+    } else {
+        names.join("、")
+    }
+}
+
 fn print_human(command: &str, result: &Value) {
     match command {
         "patch" => {
             println!(
-                "已生成 patched APK：{}\nSHA-256：{}\n应用名称：{}\n大小：{}\n密钥 ID：{}\n校验通过：true\n提示：请立即离线备份签名密钥（key export --out <文件>）；后续覆盖安装或升级 patched APK 必须使用同一密钥。",
+                "已生成 patched APK：{}\nSHA-256：{}\n应用名称：{}\n可选功能：{}\n大小：{}\n密钥 ID：{}\n校验通过：true\n提示：请立即离线备份签名密钥（key export --out <文件>）；后续覆盖安装或升级 patched APK 必须使用同一密钥。",
                 result["output"].as_str().unwrap_or("?"),
                 result["output_sha256"].as_str().unwrap_or("?"),
                 result["verification"]["app_label"].as_str().unwrap_or("（未设置）"),
+                feature_display_names(&result["verification"]["features"]),
                 result["output_size"].as_u64().unwrap_or(0),
                 result["key_id"].as_str().unwrap_or("?"),
             );
         }
         "verify" => {
             println!(
-                "已校验 patched APK：{}\nSHA-256：{}\n应用名称：{}\n补丁包：{} {}\n签名：v1={} v2={} v3={}",
+                "已校验 patched APK：{}\nSHA-256：{}\n应用名称：{}\n可选功能：{}\n补丁包：{} {}\n签名：v1={} v2={} v3={}",
                 result["valid"].as_bool().unwrap_or(false),
                 result["apk_sha256"].as_str().unwrap_or("?"),
                 result["app_label"].as_str().unwrap_or("（未设置）"),
+                feature_display_names(&result["features"]),
                 result["bundle"]["bundle_id"].as_str().unwrap_or("?"),
                 result["bundle"]["version"].as_str().unwrap_or("?"),
                 result["signatures"]["v1"].as_bool().unwrap_or(false),

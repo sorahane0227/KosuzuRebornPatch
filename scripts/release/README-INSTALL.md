@@ -48,6 +48,18 @@
    - 首次运行会在本机默认位置生成 ECDSA P-256 签名密钥（Unix 权限 `0600`）。
    - 输出 patched APK 的桌面应用名称会改写为“东方弹幕神乐 Reborn”；包名 `com.dena.a12026801`、版本 2.1.0 / 2092、权限、组件与联网行为不变。`inspect`/`verify` 会显示 `app_label`，`verify` 也会校验该名称。
 
+### 可选功能：高帧率模式（非默认）
+
+默认 `patch` 不启用任何可选功能（不安装高帧率 hook，保持游戏原始帧率设置）。若设备屏幕与系统支持高刷新率，可在 `patch` 命令追加 `--feature high-fps`：
+
+```bash
+kosuzu-reborn-patch patch <原版APK> --bundle <补丁包目录> --output patched.apk --feature high-fps
+```
+
+- 开启后仅按简单映射调整游戏对 `Application.targetFrameRate` 的请求：**菜单 30 → 60 fps，游戏内 60 → 120 fps**，介于两者之外的其它帧率请求原样传递。
+- 不修改时间缩放、音频驱动或节奏判定逻辑；实际能否达到 60/120 fps 取决于设备的显示刷新率、温控与系统省电策略。
+- `patch --feature high-fps` 会在补丁 APK 内嵌 27 字节启用标记 `assets/kosuzu_feature_high_fps`；`verify` 会显示 `可选功能：高帧率模式（high-fps）`。未追加该参数生成的 APK 不包含此标记，运行时不会安装高帧率 hook。
+
 4. 校验生成结果：
 
    ```bash

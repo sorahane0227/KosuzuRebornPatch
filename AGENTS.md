@@ -57,7 +57,7 @@ Android 游戏《弹幕神乐 Reborn》（`com.dena.a12026801`，2.1.0 / 2092，
     ```
     期望 terminology `errors` 为 0（现有 1 条人工复核 warning 保留）；测试 35 项通过。
   - 完整标签/占位符/保护词/源哈希校验、KZTP 打包、字形审计与贴图重建需要本地 `_local/` 数据，公开仓库无法独立执行；不要声称已运行未实际运行的审计。
-  - 当前公开测试项数：Rust workspace 2；host 89 core + 113 music-part + 18 story-script；translation-prod 35；story-prod 16；census 9；stage3 12；adapter-gen 7；release 9。若新增用例请同步文档。
+  - 当前公开测试项数：Rust workspace 4；host 100 core + 113 music-part + 18 story-script；translation-prod 37；story-prod 16；census 9；stage3 13；adapter-gen 7；release 9。若新增用例请同步文档。
 - **禁止伪造数据或验证结果**：不要编造原文、哈希、报告或截图；修改后必须如实报告跑了哪些测试、哪些没跑。
 
 ## 3. 代码与工具规则
@@ -65,11 +65,12 @@ Android 游戏《弹幕神乐 Reborn》（`com.dena.a12026801`，2.1.0 / 2092，
 - **结构**：`crates/patch-core`（库）、`crates/patcher-app`（CLI）、`native/kosuzu_patch`（Android arm64 C++17 无 STL/异常/RTTI）、`tools/*`（Python 标准库工具）、`scripts/*`、`tests/*`。
 - **三端文本校验器同步**：`tools/translation-pack/build_translation_pack.py`、`tools/story-prod/story_result_lib.py`（Python）、`crates/patch-core/src/kztp.rs`（Rust）、`native/kosuzu_patch/core/text_validator.cpp`（C++）的规则必须一致（标签、占位符、拼音 `<style>` 禁止、受保护词、省略号等）。修改规则要同时改三端并补测试；不得只放宽一端绕过校验。
 - **原生 hook**：
-  - 适配器 `payload/adapters/dankagu_android_2.1.0_2092_arm64.json` 当前 6 个 hook：TMP `PopulateTextBackingArray` 3 个重载、`MessageMapAccessor.GetMessageByLabel`、`GameEventScriptCommandList.SetCommandList`、`AssetBundleProvider.IsEmbeddedBundle`。
+  - 适配器 `payload/adapters/dankagu_android_2.1.0_2092_arm64.json` 当前 7 个 hook：6 个默认安装的 TMP `PopulateTextBackingArray` 3 个重载、`MessageMapAccessor.GetMessageByLabel`、`GameEventScriptCommandList.SetCommandList`、`AssetBundleProvider.IsEmbeddedBundle`，外加可选 `UnityEngine.Application.set_targetFrameRate`（id `set_target_frame_rate`，仅当 APK 存在 `assets/kosuzu_feature_high_fps` 标记时校验入口并安装；默认补丁日志 `hooks=6`，启用 `--feature high-fps` 后为 `hooks=7`）。
   - 定位依赖精确 RVA + 入口 prologue 机器码 + 构建 ID/锚点校验；**不要引入模糊扫描或跳过验证**。
   - 新增/调整 hook 需同步 `tools/adapter-gen/adapter_gen.py` 的 `KNOWN_HOOKS`、`crates/patch-core/src/adapter.rs` 的允许 hook 列表、重新生成 native 配置、更新 `patch_runtime.cpp`，以及 `tests/stage3/fixtures.py` 与 host 测试；未知 hook 不得被静默接受。
   - 任何失败必须回滚到原版行为并记录受控日志；不要引入可能导致半初始化的改动。
-- **UI 贴图覆盖**：`AssetBundleProvider.IsEmbeddedBundle` 仅对 `layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab` 生效；Rust bundle 角色 `ui_c_ui_img`、`ui_hako_img`、`ui_m_ep_img` 为可选角色（`UiCUiImg` / `UiHakoImg` / `UiMEpImg`），打包为 ZIP_STORED。修改这些必须同时更新 native asset 检测、bundle 角色、patcher、CLI 参数与 Stage3 测试。
+- **UI 贴图覆盖**：`AssetBundleProvider.IsEmbeddedBundle` 仅对 `layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab`、`layout/m_event/img.xab` 生效；Rust bundle 角色 `ui_c_ui_img`、`ui_hako_img`、`ui_m_ep_img`、`ui_m_event_img` 为可选角色（`UiCUiImg` / `UiHakoImg` / `UiMEpImg` / `UiMEventImg`），打包为 ZIP_STORED。修改这些必须同时更新 native asset 检测、bundle 角色、patcher、CLI 参数与 Stage3 测试。
+- **可选功能框架**：`patch --feature <NAME>` 可重复指定，白名单在 `crates/patch-core/src/patcher.rs`（`FEATURE_HIGH_FPS = "high-fps"`，未知功能报 `invalid_input`）；`high-fps` 通过向 APK 追加 27 B 标记资源 `assets/kosuzu_feature_high_fps`（内容 `kosuzu.feature.high_fps.v1\n`）启用，只有该标记存在时原生层才安装第 7 个 hook。映射逻辑集中在 `native/kosuzu_patch/core/frame_rate_policy.h`（菜单 30→60、游戏 60→120，其他值不变）；新增可选功能请沿用“显式标记 + 默认关闭 + verify 报告 features + 测试覆盖”的模式。
 - **应用名称**：patched APK 必须把 manifest `application` label 设为「东方弹幕神乐 Reborn」（`PATCHED_APP_LABEL` / `axml::set_application_label`），`verify` 强制校验；不要改包名与 versionCode。
 - **兼容性/安全**：保持离线、确定性（固定时间戳/排序）、最小权限；不引入遥测/联网上传；不读取或输出用户账号信息。
 - **构建/测试**（详见 CONTRIBUTING）：

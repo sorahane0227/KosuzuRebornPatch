@@ -6,6 +6,8 @@
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
 > 本报告不记录原版 APK、原始日文/解密 master、工作台原文、密钥、私钥或完整翻译源文。原文与中间产物只保存在 gitignored 的 `_local/`；仓库只接收译文、源文哈希、模板 label 与脱敏统计。
+
+> **v13 更新（2026-12-29）**：新增**非默认可选功能** `--feature high-fps` 高帧率模式（菜单 30→60 fps、游戏内 60→120 fps，其他请求不变）；译文/KZTP/UI 贴图沿用 v12（payload 100,376 条、KZTP `caf698f8…` 不变），仅适配器/原生模块/CLI/文档与 APK 变化。详见 §20。
 >
 > §1–§9 为 2026-12-27 v1 首轮生产记录；2026-12-28 v2 修订、全量 label 模板、新哈希与模拟器验证见 §10。
 
@@ -456,3 +458,20 @@
 - 重签 APK `_local/stage4/prod_v12/patched_stage4_v12.apk`：**122,032,370 B**，SHA-256 `1c682798d72ce4b0e1ab1fabdf00dc637fb9218870f6def49893629595a02c68`；CLI `verify` valid=true、`files_verified=9`、v1/v2/v3 true、app_label `东方弹幕神乐 Reborn`，包名/版本不变（`com.dena.a12026801`、2.1.0 / 2092、minSdk 23）；`apksigner` v1/v2/v3 通过，证书 SHA-256 `078b07a26595817eb0b9a196167377d6a169636b5275a3f3c8dacbf992282857`（仅未保护 META-INF 警告）。报告位于 `_local/stage4/prod_v12/`；已确认 APK 内 `c_ui` / `m_ep` / `m_event` 条目的 SHA-256 与 `ui_built` 一致（`e5801059…` / `5a5addad…` / `747b9210…`）。
 - **未在模拟器或真机运行**：遵守用户电池要求（模拟器保持关闭）及物理真机需用户连接/授权；v12 APK 待用户真机验收：神乐连奏/外出圆钮比例、角色详情图标与弹窗标题、偏好设置、活动名统一、联网回归。
 - 测试：Rust workspace 3；translation-prod 37；story-prod 16；census 9；release 9；stage3 12；adapter-gen 7；host 89 core + 113 music-part + 18 story-script。全部通过。
+
+## 20. 2026-12-29 v13：可选非默认高帧率模式（high-fps）
+
+### 20.1 实现摘要
+
+- 用户 m19535 提出调查菜单 30 fps / 游戏内 60 fps 与渲染帧率解耦，用户 m19704 决定“先采用简单映射，开始实现，最后由我来真机验证，通过后再发布”。
+- 映射规则（`native/kosuzu_patch/core/frame_rate_policy.h`）：启用时仅将 `Application.set_targetFrameRate` 的 30 映射为 60、60 映射为 120，其他值原样传递；不修改动画、音频驱动、节奏判定或时间缩放。默认不启用。
+- 适配器新增可选第 7 hook `set_target_frame_rate`（RVA `0x33e86f0`，prologue `d100c3ff a9017bfd a9024ff4 910043fd`）；`patch_runtime.cpp` 仅在 APK 存在 27 B 标记 `assets/kosuzu_feature_high_fps`（`kosuzu.feature.high_fps.v1\n`）时校验其入口并安装。默认构建日志 `optional features: high_fps=disabled`、`hooks=6`；启用构建 `optional features: high_fps=enabled`、`hooks=7`，首次映射日志 `apply high-fps: targetFrameRate 30 -> 60` 或 `60 -> 120`。
+- CLI：`patch --feature high-fps`（可重复；未知功能 `invalid_input`）；JSON `patch`/`verify` 新增 `features` 字段；人类输出新增“可选功能：高帧率模式（high-fps）”/“无”。`verify` 强制核对标记资源存在且内容正确。
+- 版本号升至 **0.14.0**；独立完成新增测试并保持原测试全部通过。**未运行模拟器/真机**，等待用户用真机验证后发布。
+
+### 20.2 构建产物与校验
+
+- 原生模块 `_local/stage2/build_native/libkosuzu_patch.so`：**255,208 B**，SHA-256 `2bb43f7bda9905c4e72990f4c056899e1a01b7487a42ec1661af22660e2d90fc`；adapter `payload/adapters/dankagu_android_2.1.0_2092_arm64.json`：4,446 B，SHA-256 `e695cbb46f789eafd5c4f0538328bb8918e06f0b51a32a36dffeef0e1fc2fd76`（7 hooks）。
+- Bundle `_local/stage4/prod_v13/bundle` **v0.14.0**（id `dankagu-zh-hans-2092`，9 文件，`bundle_create.json`/`bundle_verify.json` 已生成）：adapter `e695cbb4…`、module `2bb43f7b…`、wrapper `7473eab2…`、translation 11,003,436 B `caf698f8…`（v12 不变）、font 21,996,998 B `681263c5…`、c_ui 2,086,131 B `e5801059…`、hako 2,791,829 B `eca3332a…`、m_ep 1,394,929 B `5a5addad…`、m_event 1,331,603 B `747b9210…`。bundle verify：valid、file_count 9、entry 100376。
+- 高帧率 APK `_local/stage4/prod_v13/patched_stage4_v13_highfps.apk`：**122,033,424 B**，SHA-256 `e6020cbc432e385a2e711d61adf62c3633f8f352845af1e5ddce249257f62128`；CLI verify valid=true、`files_verified=9`、`features=["high-fps"]`、`app_label` 东方弹幕神乐 Reborn、v1/v2/v3 true；`apksigner` v1/v2/v3 通过（证书 `078b07a2…`）；APK 含 27 B 标记 `assets/kosuzu_feature_high_fps`、adapter（7 hooks）、KZTP（v12）、`libkosuzu_patch.so`。默认不带 `--feature high-fps` 时仍生成 6 hook 行为且无标记（由 Stage3 测试覆盖）。
+- 测试：Rust workspace **4**；host **100** core（含 frame-rate policy 11 项断言）+ 113 music-part + 18 story-script；Stage 3 **13**（新增 `test_optional_high_fps_feature`）+ adapter-gen 7；其余测试未受改动影响，保持通过。完整说明见 `docs/TECHNICAL_BASELINE.md` 的 v13 节。

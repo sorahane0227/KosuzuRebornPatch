@@ -152,11 +152,12 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
 
 - **加载方式**：`libmain.so` 替换为薄包装器，先转发原版 `JNI_OnLoad`，再加载 `libkosuzu_patch.so`。
 - **启动校验**：原生模块不依赖 STL/异常/RTTI；启动时校验 `libil2cpp.so`/`libunity.so` build-id、锚点符号、hook 入口机器码与 KZTP 载荷 CRC，任一项失败即回滚，不改变游戏行为。
-- **6 个运行时 hook**：版本适配器按精确地址与入口指纹定位——
+- **6 个默认运行时 hook + 1 个可选高帧率 hook**：版本适配器按精确地址与入口指纹定位——
   1. `TMP_Text.PopulateTextBackingArray` 三个重载：按原文哈希替换界面与内容文本（显示层）。
   2. `MessageMapAccessor.GetMessageByLabel`：返回模板译文并还原运行时占位符（模板层）。
   3. `GameEventScriptCommandList.SetCommandList`：替换已解密剧情脚本中的文本，并合并被日文排版拆开的多行块。
-  4. `AssetBundleProvider.IsEmbeddedBundle`：让三处本地化贴图 `layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab` 直接从 APK 加载，不改游戏缓存与服务器数据。
+  4. `AssetBundleProvider.IsEmbeddedBundle`：让四处本地化贴图 `layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab`、`layout/m_event/img.xab` 直接从 APK 加载，不改游戏缓存与服务器数据。
+  5. `UnityEngine.Application.set_targetFrameRate`（可选，默认不安装）：仅当 `patch` 命令追加 `--feature high-fps` 时安装，把菜单 30 fps 请求映射为 60、游戏内 60 fps 请求映射为 120，其余请求原样传递；不改时间缩放、音频驱动或判定逻辑，实际帧率仍取决于设备显示刷新率与系统策略。
 - **安全与日志**：译文校验占位符、TMP 标签、受保护专有名词与换行边界，并禁止拼音 `<style=pN>` 注音；本地日志由 `debug.kosuzu_patch.log` 控制（0 关闭，默认 3），不记录账号敏感信息。
 
 ---

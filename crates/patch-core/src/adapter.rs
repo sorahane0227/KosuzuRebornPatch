@@ -10,13 +10,14 @@ pub const REQUIRED_HOOKS: [&str; 4] = [
     "populate_chararray",
     "getmessage_by_label",
 ];
-pub const KNOWN_HOOKS: [&str; 6] = [
+pub const KNOWN_HOOKS: [&str; 7] = [
     "populate_string",
     "populate_stringbuilder",
     "populate_chararray",
     "getmessage_by_label",
     "set_command_list",
     "is_embedded_bundle",
+    "set_target_frame_rate",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

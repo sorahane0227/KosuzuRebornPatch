@@ -20,6 +20,35 @@ const LIBORIG_PATH: &str = "lib/arm64-v8a/liborig.so";
 /// Launcher / system application name written to the patched APK manifest.
 pub const PATCHED_APP_LABEL: &str = "东方弹幕神乐 Reborn";
 
+/// Optional non-default patch features selected at patch time.
+pub const FEATURE_HIGH_FPS: &str = "high-fps";
+pub const KNOWN_FEATURES: [&str; 1] = [FEATURE_HIGH_FPS];
+/// Marker asset read by the native module to enable high-fps mapping. When it
+/// is absent the frame-rate hook stays uninstalled and behavior is unchanged.
+pub const FEATURE_HIGH_FPS_MARKER_PATH: &str = "assets/kosuzu_feature_high_fps";
+const FEATURE_HIGH_FPS_MARKER_DATA: &[u8] = b"kosuzu.feature.high_fps.v1\n";
+
+/// Validates requested optional features and returns canonical, deduplicated
+/// names in stable order.
+pub fn normalize_features(features: &[String]) -> Result<Vec<String>> {
+    for feature in features {
+        if !KNOWN_FEATURES.contains(&feature.as_str()) {
+            return Err(PatchError::invalid(format!(
+                "unsupported feature {:?} (supported: {})",
+                feature,
+                KNOWN_FEATURES.join(", ")
+            )));
+        }
+    }
+    let mut normalized = Vec::new();
+    for known in KNOWN_FEATURES {
+        if features.iter().any(|feature| feature == known) {
+            normalized.push(known.to_string());
+        }
+    }
+    Ok(normalized)
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct SignaturePresence {
     pub v1_jar: bool,
@@ -287,6 +316,8 @@ pub struct VerifyReport {
     pub bundle: bundle::BundleSummary,
     pub adapter_id: String,
     pub files_verified: usize,
+    /// Optional non-default features embedded in this patched APK.
+    pub features: Vec<String>,
     pub translation: PackSummary,
 }
 
@@ -374,6 +405,17 @@ pub fn verify_patched_apk_bytes(bytes: &[u8], bundle: Option<&PatchBundle>) -> R
         )));
     }
 
+    let mut features: Vec<String> = Vec::new();
+    if let Some(marker) = find_entry(&zip, FEATURE_HIGH_FPS_MARKER_PATH) {
+        let marker_data = marker
+            .read_data()
+            .map_err(|e| PatchError::integrity(format!("cannot read feature marker: {}", e.message)))?;
+        if marker_data != FEATURE_HIGH_FPS_MARKER_DATA {
+            return Err(PatchError::integrity("high-fps feature marker has unexpected content"));
+        }
+        features.push(FEATURE_HIGH_FPS.to_string());
+    }
+
     let liborig = facts
         .native_data
         .get(LIBORIG_PATH)
@@ -397,13 +439,20 @@ pub fn verify_patched_apk_bytes(bytes: &[u8], bundle: Option<&PatchBundle>) -> R
         bundle: embedded_manifest.summary(),
         adapter_id: adapter.adapter_id,
         files_verified: embedded_manifest.files.len(),
+        features,
         translation: validation.pack,
     })
 }
 
 /// Transforms an original APK into a signed patched APK entirely in memory.
 /// The caller writes the returned bytes atomically after this succeeds.
-pub fn patch_apk_bytes(original: &[u8], bundle: &PatchBundle, key: &KeyMaterial) -> Result<PatchOutput> {
+pub fn patch_apk_bytes(
+    original: &[u8],
+    bundle: &PatchBundle,
+    key: &KeyMaterial,
+    features: &[String],
+) -> Result<PatchOutput> {
+    let features = normalize_features(features)?;
     let zip = parse_apk(original)?;
     let facts = gather_facts(&zip)?;
     if facts.manifest.extract_native_libs != Some(true) {
@@ -423,7 +472,14 @@ pub fn patch_apk_bytes(original: &[u8], bundle: &PatchBundle, key: &KeyMaterial)
     }
 
     let existing_names: BTreeSet<&str> = zip.entries.iter().map(|e| e.name.as_str()).collect();
-    for name in [ADAPTER_APK_PATH, EMBEDDED_MANIFEST_PATH, TRANSLATION_APK_PATH, MODULE_APK_PATH, LIBORIG_PATH] {
+    for name in [
+        ADAPTER_APK_PATH,
+        EMBEDDED_MANIFEST_PATH,
+        TRANSLATION_APK_PATH,
+        MODULE_APK_PATH,
+        LIBORIG_PATH,
+        FEATURE_HIGH_FPS_MARKER_PATH,
+    ] {
         if existing_names.contains(name) {
             return Err(PatchError::unsupported(format!(
                 "input APK already contains patch artifact {}",
@@ -493,6 +549,12 @@ pub fn patch_apk_bytes(original: &[u8], bundle: &PatchBundle, key: &KeyMaterial)
     for (name, data) in additions {
         content_entries.push(OutEntry::new_deflated(name, data)?);
     }
+    if features.iter().any(|feature| feature == FEATURE_HIGH_FPS) {
+        content_entries.push(OutEntry::new_deflated(
+            FEATURE_HIGH_FPS_MARKER_PATH,
+            FEATURE_HIGH_FPS_MARKER_DATA,
+        )?);
+    }
 
     if facts.manifest.min_sdk < 24 {
         let (jar_manifest, jar_sf, jar_pkcs7) =
@@ -518,4 +580,21 @@ pub fn patch_apk_bytes(original: &[u8], bundle: &PatchBundle, key: &KeyMaterial)
         verification,
     };
     Ok(PatchOutput { bytes, report })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn optional_features_are_validated_and_canonicalized() {
+        assert_eq!(normalize_features(&[]).unwrap(), Vec::<String>::new());
+        assert_eq!(
+            normalize_features(&["high-fps".to_string(), "high-fps".to_string()]).unwrap(),
+            vec!["high-fps".to_string()]
+        );
+        let err = normalize_features(&["turbo".to_string()]).unwrap_err();
+        assert_eq!(err.kind, ErrorKind::InvalidInput);
+        assert!(err.message.contains("high-fps"));
+    }
 }

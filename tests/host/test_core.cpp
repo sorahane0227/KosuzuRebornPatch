@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "frame_rate_policy.h"
 #include "text_validator.h"
 #include "translation_pack.h"
 #include "utf16.h"
@@ -170,6 +171,23 @@ static void test_validator() {
     CHECK(!bind_ok(u"%d items", u"共 %s 项"));
 }
 
+static void test_frame_rate_policy() {
+    using kosuzu::map_target_frame_rate;
+    // Disabled: every requested rate is passed through untouched.
+    CHECK(map_target_frame_rate(30, false) == 30);
+    CHECK(map_target_frame_rate(60, false) == 60);
+    CHECK(map_target_frame_rate(120, false) == 120);
+    CHECK(map_target_frame_rate(0, false) == 0);
+    // Enabled: simple approved mapping only for the game's two base states.
+    CHECK(map_target_frame_rate(30, true) == 60);
+    CHECK(map_target_frame_rate(60, true) == 120);
+    CHECK(map_target_frame_rate(120, true) == 120);
+    CHECK(map_target_frame_rate(90, true) == 90);
+    CHECK(map_target_frame_rate(100, true) == 100);
+    CHECK(map_target_frame_rate(0, true) == 0);
+    CHECK(map_target_frame_rate(-1, true) == -1);
+}
+
 static void test_pack_good(const std::vector<uint8_t>& bytes) {
     TranslationEngine engine;
     CHECK(engine.init(bytes.data(), bytes.size()) == PackStatus::kOk);
@@ -256,6 +274,7 @@ int main(int argc, char** argv) {
     }
     test_utf16();
     test_validator();
+    test_frame_rate_policy();
     test_pack_good(good);
     test_pack_protected(protected_pack);
     test_pack_corruption(good);

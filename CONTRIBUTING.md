@@ -116,15 +116,15 @@ python3 -I tests/translation-prod/test_translation_prod.py
 ### 3. 本地构建与测试命令
 
 ```bash
-# 1) Rust workspace 测试（当前 2 项）与 CLI 构建
+# 1) Rust workspace 测试（当前 4 项）与 CLI 构建
 cargo test --workspace --locked
 cargo build --release --locked -p patcher-app
 # 产物：target/release/kosuzu-reborn-patch（Windows 为 .exe）
 
-# 2) 可移植引擎 host 测试（需要 C++17 编译器；当前 89 + 113 + 18 项）
+# 2) 可移植引擎 host 测试（需要 C++17 编译器；当前 100 + 113 + 18 项）
 bash tests/host/run_host_tests.sh
 
-# 3) Stage3 端到端测试（当前 12 项）与 adapter-gen 测试（当前 7 项）
+# 3) Stage3 端到端测试（当前 13 项）与 adapter-gen 测试（当前 7 项）
 bash tests/stage3/run_stage3_tests.sh
 # 或显式指定二进制与 apksigner：
 # KOSUZU_PATCH_BIN="$PWD/target/release/kosuzu-reborn-patch" \
@@ -133,7 +133,7 @@ bash tests/stage3/run_stage3_tests.sh
 python3 -I tests/adapter-gen/test_adapter_gen.py
 
 # 4) Python 工具测试
-python3 -I tests/translation-prod/test_translation_prod.py   # 35 项
+python3 -I tests/translation-prod/test_translation_prod.py   # 37 项
 python3 -I tests/story-prod/test_story_prod.py               # 16 项
 python3 -I tests/census/test_master_census.py                # 9 项
 python3 -I tests/release/test_package_release.py             # 9 项

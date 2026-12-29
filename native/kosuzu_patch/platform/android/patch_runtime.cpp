@@ -14,6 +14,7 @@
 
 #include "asset_loader.h"
 #include "elf_guard.h"
+#include "frame_rate_policy.h"
 #include "hash.h"
 #include "hook.h"
 #include "kosuzu_patch.h"
@@ -36,6 +37,7 @@ enum HandlerKind : uint32_t {
     kHandlerGetMessageByLabel = 3,
     kHandlerSetCommandList = 4,
     kHandlerIsEmbeddedBundle = 5,
+    kHandlerSetTargetFrameRate = 6,
 };
 }  // namespace generated
 }  // namespace kosuzu
@@ -47,6 +49,7 @@ extern "C" void kp_tramp_populate_chararray(void* self, void* text, int start, i
 extern "C" void* kp_tramp_getmessage_by_label(void* self, void* ctx, void* label);
 extern "C" bool kp_tramp_set_command_list(void* self, void* file);
 extern "C" bool kp_tramp_is_embedded_bundle(void* self, void* name);
+extern "C" void kp_tramp_set_target_frame_rate(int requested);
 
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_string = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_stringbuilder = nullptr;
@@ -54,6 +57,7 @@ extern "C" __attribute__((visibility("hidden"))) void* kp_ret_populate_chararray
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_getmessage_by_label = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_set_command_list = nullptr;
 extern "C" __attribute__((visibility("hidden"))) void* kp_ret_is_embedded_bundle = nullptr;
+extern "C" __attribute__((visibility("hidden"))) void* kp_ret_set_target_frame_rate = nullptr;
 
 namespace {
 
@@ -61,6 +65,7 @@ using kosuzu::TranslationEngine;
 using kosuzu::PackStatus;
 
 constexpr const char* kPackAssetName = "kosuzu_zh_hans.bin";
+constexpr const char* kHighFpsFeatureAssetName = "kosuzu_feature_high_fps";
 constexpr int kMaxHooks = 8;
 constexpr uint32_t kMaxBackingUnits = 16384;
 constexpr uint32_t kMaxLabelUnits = 256;
@@ -98,6 +103,9 @@ int g_ui_logged_cui = 0;        // atomic
 int g_ui_logged_hako = 0;       // atomic
 int g_ui_logged_m_ep = 0;       // atomic
 int g_ui_logged_m_event = 0;    // atomic
+int g_feature_high_fps = 0;     // atomic: optional high-fps marker present in APK
+int g_feature_logged_fps_30 = 0;  // atomic
+int g_feature_logged_fps_60 = 0;  // atomic
 
 // Bounded thread-safe dedup log set (only used for diagnostics).
 struct DedupSet {
@@ -348,6 +356,32 @@ extern "C" bool kosuzu_hook_set_command_list(void* self, void* file) {
     return kp_tramp_set_command_list(self, file);
 }
 
+// UnityEngine.Application.set_targetFrameRate(int): optional non-default high
+// frame rate feature. Only installed when the marker asset exists; maps the
+// game's 30 fps menu requests to 60 and 60 fps gameplay requests to 120. The
+// mapped value is forwarded to the real setter so get_targetFrameRate and all
+// time-based logic observe the same value.
+extern "C" void kosuzu_hook_set_target_frame_rate(int requested) {
+    int mapped = requested;
+    if (__atomic_load_n(&g_feature_high_fps, __ATOMIC_ACQUIRE) != 0) {
+        mapped = kosuzu::map_target_frame_rate(requested, true);
+        if (mapped != requested && kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
+            int* logged = nullptr;
+            if (requested == kosuzu::kDefaultMenuTargetFrameRate) {
+                logged = &g_feature_logged_fps_30;
+            } else if (requested == kosuzu::kDefaultGameTargetFrameRate) {
+                logged = &g_feature_logged_fps_60;
+            }
+            if (logged && __atomic_exchange_n(logged, 1, __ATOMIC_ACQ_REL) == 0) {
+                kosuzu::platform::log_printf(ANDROID_LOG_INFO,
+                                             "apply high-fps: targetFrameRate %d -> %d", requested,
+                                             mapped);
+            }
+        }
+    }
+    kp_tramp_set_target_frame_rate(mapped);
+}
+
 // AssetBundleProvider.IsEmbeddedBundle(string): when the patched APK ships a
 // localized layout/{c_ui,hako,m_ep,m_event}/img.xab under assets/, force the original
 // embedded path so Unity loads it through Application.streamingAssetsPath
@@ -396,6 +430,7 @@ void* handler_for(uint32_t kind) {
         case kHandlerGetMessageByLabel: return reinterpret_cast<void*>(&kosuzu_hook_getmessage_by_label);
         case kHandlerSetCommandList: return reinterpret_cast<void*>(&kosuzu_hook_set_command_list);
         case kHandlerIsEmbeddedBundle: return reinterpret_cast<void*>(&kosuzu_hook_is_embedded_bundle);
+        case kHandlerSetTargetFrameRate: return reinterpret_cast<void*>(&kosuzu_hook_set_target_frame_rate);
         default: return nullptr;
     }
 }
@@ -408,6 +443,7 @@ void** return_slot_for(uint32_t kind) {
         case kHandlerGetMessageByLabel: return &kp_ret_getmessage_by_label;
         case kHandlerSetCommandList: return &kp_ret_set_command_list;
         case kHandlerIsEmbeddedBundle: return &kp_ret_is_embedded_bundle;
+        case kHandlerSetTargetFrameRate: return &kp_ret_set_target_frame_rate;
         default: return nullptr;
     }
 }
@@ -428,6 +464,7 @@ void rollback_hooks() {
     kp_ret_getmessage_by_label = nullptr;
     kp_ret_set_command_list = nullptr;
     kp_ret_is_embedded_bundle = nullptr;
+    kp_ret_set_target_frame_rate = nullptr;
     g_enabled_hook_count = 0;
 }
 
@@ -503,11 +540,19 @@ void* loader_main(void*) {
         return nullptr;
     }
 
+    const bool high_fps_feature = platform::asset_exists(g_vm, kHighFpsFeatureAssetName);
+    __atomic_store_n(&g_feature_high_fps, high_fps_feature ? 1 : 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_feature_logged_fps_30, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_feature_logged_fps_60, 0, __ATOMIC_RELEASE);
+    platform::log_printf(ANDROID_LOG_INFO, "optional features: high_fps=%s",
+                         high_fps_feature ? "enabled" : "disabled");
+
     static_assert(kHookCount <= kMaxHooks, "adapter has too many hooks");
     int enabled_count = 0;
     for (uint32_t i = 0; i < kHookCount; ++i) {
         const HookDescriptor& h = kHooks[i];
         if (!h.enabled) continue;
+        if (h.handler == kHandlerSetTargetFrameRate && !high_fps_feature) continue;
         if (!handler_for(h.handler)) {
             platform::log_printf(ANDROID_LOG_ERROR, "guard: unsupported handler kind %u", h.handler);
             return nullptr;
@@ -582,6 +627,7 @@ void* loader_main(void*) {
     for (uint32_t i = 0; i < kHookCount; ++i) {
         const HookDescriptor& h = kHooks[i];
         if (!h.enabled) continue;
+        if (h.handler == kHandlerSetTargetFrameRate && !high_fps_feature) continue;
         const uintptr_t target = il2cpp.base + h.rva;
         void* handler = handler_for(h.handler);
         void** slot = return_slot_for(h.handler);
@@ -649,6 +695,9 @@ extern "C" __attribute__((visibility("default"))) void kosuzu_patch_shutdown(voi
     __atomic_store_n(&g_ui_logged_hako, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_m_ep, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_m_event, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_feature_high_fps, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_feature_logged_fps_30, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_feature_logged_fps_60, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_init_started, 0, __ATOMIC_RELEASE);
 }
 

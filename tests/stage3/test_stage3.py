@@ -278,6 +278,51 @@ class Stage3CliTests(unittest.TestCase):
                                  msg="UI bundles must stay stored for AssetBundle.LoadFromFile")
                 self.assertEqual(z.read(roles[role]["apk_path"]), payload)
 
+    def test_optional_high_fps_feature(self) -> None:
+        bundle = self.create_bundle()
+        key = self.root / "feature-key.json"
+        marker_name = "assets/kosuzu_feature_high_fps"
+        marker_data = b"kosuzu.feature.high_fps.v1\n"
+
+        # Default patch: feature is off, no marker asset is embedded.
+        out_default = self.root / "default.apk"
+        r = self.cli("patch", str(self.fs.original_apk), "-o", str(out_default),
+                     "--bundle", str(bundle), "--key", str(key))["result"]
+        self.assertEqual(r["verification"]["features"], [])
+        with zipfile.ZipFile(out_default) as z:
+            self.assertNotIn(marker_name, z.namelist())
+        v = self.cli("verify", str(out_default))["result"]
+        self.assertEqual(v["features"], [])
+
+        # Opt-in feature: marker asset embeds the choice into the patched APK.
+        out_feature = self.root / "highfps.apk"
+        r = self.cli("patch", str(self.fs.original_apk), "-o", str(out_feature),
+                     "--bundle", str(bundle), "--key", str(key),
+                     "--feature", "high-fps", "--feature", "high-fps")["result"]
+        self.assertEqual(r["verification"]["features"], ["high-fps"])
+        with zipfile.ZipFile(out_feature) as z:
+            self.assertEqual(z.read(marker_name), marker_data)
+        v = self.cli("verify", str(out_feature))["result"]
+        self.assertEqual(v["features"], ["high-fps"])
+
+        # Unknown feature is rejected before creating output.
+        out_bad = self.root / "bad-feature.apk"
+        data = self.cli("patch", str(self.fs.original_apk), "-o", str(out_bad),
+                        "--bundle", str(bundle), "--key", str(key),
+                        "--feature", "turbo", expect=5)
+        self.assertEqual(data["error"]["code"], "invalid_input")
+        self.assertIn("high-fps", data["error"]["message"])
+        self.assertFalse(out_bad.exists())
+
+        # Human-readable output exposes the selected feature state.
+        proc = subprocess.run(
+            [BIN, "patch", str(self.fs.original_apk), "-o", str(self.root / "human-feature.apk"),
+             "--bundle", str(bundle), "--key", str(key), "--feature", "high-fps"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
+        self.assertIn("可选功能：高帧率模式（high-fps）", proc.stdout)
+
     # -- patch / verify roundtrip ---------------------------------------
 
     def test_patch_and_verify_roundtrip_minsdk23(self) -> None:

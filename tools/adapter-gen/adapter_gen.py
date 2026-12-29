@@ -32,6 +32,7 @@ KNOWN_HOOKS = {
     "getmessage_by_label": 3,
     "set_command_list": 4,
     "is_embedded_bundle": 5,
+    "set_target_frame_rate": 6,
 }
 # The original four hooks remain mandatory so older fixtures stay valid; the
 # story script hook is optional until an adapter enables it.

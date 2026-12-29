@@ -5,8 +5,9 @@
 ## 项目现状（截至 2026-12-29）
 
 - 面向 Android《弹幕神乐 Reborn》2.1.0（2092）arm64-v8a 的离线简体中文本地化，**当前仅支持 Android**；CLI 补丁器可在 Windows / macOS / Linux 运行。
-- 最新数据（v12）：100,376 条译文（82,240 display + 18,136 template；含剧情 56,677 行、地标角色气泡 9,712 条、下载中变体 3 条、Clear 语义修正 3 条模板），1,040 条受保护专名原文；payload 20,356,046 B，SHA-256 `65a9a905…`。原生 6 个 hook；KZTP 条目上限 500,000；UI 贴图覆盖 `c_ui` / `hako` / `m_ep` / `m_event` 四个 bundle（24 个图标 + 4 张剧情横幅）。v12 修正“こだわり”按钮译文为“偏好设置”、统一活动名“纯白之刃与六月新娘游戏，决战！”、补充运行时字面量“キャラ詳細”→角色详情；重绘 `btn_c_ui_home_br_7` 外出、按 `br_1` 等比缩放重绘 `br_8` 神乐连奏与 `br_7`（ink 19、中心 (91,143)）、新增活动页 `btn_m_event_sub_1` 角色详情。v12 已生成 CLI 0.13.0、bundle 0.13.0（9 文件，28 个贴图改动）与本地重签 APK，但**未在模拟器或真机实测**（遵守用户电池与未授权设备约束）。
-- 最近已发布 v0.11.0 GitHub Release（三端 CLI + 补丁载荷 + 校验和，不含 APK）；应用名「东方弹幕神乐 Reborn」。当前开发版本为 0.13.0，尚未创建新 Release。
+- 最新数据（v12）：100,376 条译文（82,240 display + 18,136 template；含剧情 56,677 行、地标角色气泡 9,712 条、下载中变体 3 条、Clear 语义修正 3 条模板），1,040 条受保护专名原文；payload 20,356,046 B，SHA-256 `65a9a905…`。适配器 7 个 hook（6 个默认安装；`set_target_frame_rate` 仅在 `--feature high-fps` 高帧率模式下安装）；KZTP 条目上限 500,000；UI 贴图覆盖 `c_ui` / `hako` / `m_ep` / `m_event` 四个 bundle（24 个图标 + 4 张剧情横幅）。v12 修正“こだわり”按钮译文为“偏好设置”、统一活动名“纯白之刃与六月新娘游戏，决战！”、补充运行时字面量“キャラ詳細”→角色详情；重绘 `btn_c_ui_home_br_7` 外出、按 `br_1` 等比缩放重绘 `br_8` 神乐连奏与 `br_7`（ink 19、中心 (91,143)）、新增活动页 `btn_m_event_sub_1` 角色详情。v12 已生成 CLI 0.13.0、bundle 0.13.0（9 文件，28 个贴图改动）与本地重签 APK，但**未在模拟器或真机实测**（遵守用户电池与未授权设备约束）。
+- 最近已发布 v0.13.0 GitHub Release（三端 CLI + 补丁载荷 + 校验和，不含 APK）；应用名「东方弹幕神乐 Reborn」。v12 已由用户在 Android 17 真机覆盖安装验收通过。
+- 当前开发版本 **0.14.0（v13）**：新增**非默认可选** `--feature high-fps` 高帧率模式（菜单 30→60 fps、游戏内 60→120 fps，其余请求不变；APK 内嵌 27 B 标记 `assets/kosuzu_feature_high_fps`，默认不安装第 7 个 hook）；译文/KZTP/UI 贴图沿用 v12；bundle v0.14.0（9 文件，adapter 7 hook 声明 + 新 module `2bb43f7b…`）与 `_local/stage4/prod_v13/patched_stage4_v13_highfps.apk`（SHA-256 `e6020cbc…`）已生成并通过主机侧校验，**等待用户真机验收 `--feature high-fps` 后再发布**。
 - 仓库进入公开准备：**MIT License**（`LICENSE`）、README 重写、CONTRIBUTING/AGENTS 完善；历史 v0.11.0 归档尚未含 LICENSE，下次发布生效。
 - 未完成/待授权：Stage 6 设备侧验收（真机/模拟器，未经用户明确同意不得操作）；原生 W^X 加固、反射符号定位；范围外图片文字/服务器公告/WebView。**不启动 Stage 7 / iOS。**
 
@@ -14,6 +15,7 @@
 
 - **不要使用 `git worktree`**；单仓库，本地开发直接在当前 `main` 工作树修改，保持可构建、可回退。
 - **仅跨平台 CLI**：不提供 GUI/TUI；不新增 GUI 功能。
+- **可选功能默认关闭**：`patch --feature` 仅接受白名单（当前 `high-fps`）；高帧率必须通过 APK 标记 `assets/kosuzu_feature_high_fps` 显式启用，映射表在 `core/frame_rate_policy.h`（30→60、60→120、其他不变），不改时间/判定/音频逻辑；不得改为默认开启或在未标记的 APK 上安装该 hook。
 - **不破坏联网**：禁止修改 TLS、登录、master tar、`CheckSchemaHash`、缓存加密或服务器协议；仅客户端文本/本地贴图替换。
 - **内容边界**：绝不提交原版 APK、patched APK、原版解包/解密资源、原版字体、完整 `global-metadata.dat`、原始日文文本、签名私钥/账号凭据/`_local/`；公开文档不写个人绝对路径、真机序列号、UID。翻译只存译文 + 原文哈希/label。
 - **受保护专名保持原文**；不通过 substring/正则/模糊匹配修改。当前关键术语：少女、同好圈、社团、地标、幻想箱庭、梦见签（仅按钮贴图；ガチャ一般文本为扭蛋）；「秘封俱乐部」保留。
@@ -29,9 +31,9 @@
 # 构建/测试
 cargo test --workspace --locked
 cargo build --release --locked -p patcher-app
-bash tests/host/run_host_tests.sh                 # 89 core + 113 music-part + 18 story-script
-bash tests/stage3/run_stage3_tests.sh             # stage3 12 + adapter-gen 7
-python3 -I tests/translation-prod/test_translation_prod.py   # 35
+bash tests/host/run_host_tests.sh                 # 100 core + 113 music-part + 18 story-script
+bash tests/stage3/run_stage3_tests.sh             # stage3 13 + adapter-gen 7
+python3 -I tests/translation-prod/test_translation_prod.py   # 37
 python3 -I tests/story-prod/test_story_prod.py               # 16
 python3 -I tests/census/test_master_census.py                # 9
 python3 -I tests/release/test_package_release.py             # 9
