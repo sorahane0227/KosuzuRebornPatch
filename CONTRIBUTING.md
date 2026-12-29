@@ -17,8 +17,8 @@
 
 所有已入库译文位于：
 
-- [`payload/translations/zh_Hans.json`](payload/translations/zh_Hans.json)：当前 90,660 条译文（`kosuzu.translations.v1`）。
-  - `layer: "display"`：按原文 UTF-16LE 的 SHA-256（`source_sha256`）索引的显示文本，共 72,524 条；**不存原始日文**。
+- [`payload/translations/zh_Hans.json`](payload/translations/zh_Hans.json)：当前 100,376 条译文（`kosuzu.translations.v1`）。
+  - `layer: "display"`：按原文 UTF-16LE 的 SHA-256（`source_sha256`）索引的显示文本，共 82,240 条；**不存原始日文**。
   - `layer: "template"`：按消息标签（`label`，例如 `MessageMap_...`、`Character_NameDispText_1`）索引的模板文本，共 18,136 条；`{0}`、`{name}` 等占位符在运行时由游戏绑定。
   - 每条还包含 `status`（当前为 `approved`）及 `translation`；**只能修改 `translation` 字段**，不要改动 `layer`、`source_sha256`、`label`、`status` 或条目顺序/数量。
 - [`payload/translations/term_replacements_zh_Hans.json`](payload/translations/term_replacements_zh_Hans.json)：历史全局术语替换规则记录，仅用于审计与维护者重放。**它不是幂等脚本，请勿修改或在本地重放**；新增全局术语调整由维护者按流程处理。
