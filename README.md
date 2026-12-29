@@ -31,7 +31,7 @@
   - 其中 **82,240** 条为按原文哈希索引的显示文本，**18,136** 条为带占位符的模板文本（`{0}`、`{name}` 等），运行时会还原占位符。
   - **1,040** 个受保护专有名词（曲名、原曲名、作曲/作词/演唱/谱面/绘制者等）保持原文。
   - 统一核心术语（如「少女」「同好圈」「地标」「幻想箱庭」「梦见签」「御灵」等），清理了注音 ruby、直角引号、`……。` 与中文标点后的多余空格；角色气泡、地标角色气泡与多行剧情块会按句子自然重排。
-- **部分预烘焙贴图文字**：使用与原文一致的颜色、字号与位置，重绘了 24 张界面图标贴图的烘焙文字（首页顶部标签、首页底部 6 个圆形入口、箱庭编辑栏 7 个标签、活动页左下 5 个图标、“外出”圆钮与“神乐连奏”圆钮），并为 4 张剧情入口横幅新增一行中文标题；
+- **部分预烘焙贴图文字**：使用与原文一致的颜色、字号与位置，重绘了 25 张界面图标贴图的烘焙文字（首页顶部标签、首页底部 6 个圆形入口、箱庭编辑栏 7 个标签、活动页左下 5 个图标、好友云右下“选择角色”圆钮、“外出”圆钮与“神乐连奏”圆钮），并为 4 张剧情入口横幅新增一行中文标题；
 - **中文字体**：内置 Noto Sans CJK SC 动态字体图集，运行时按需生成字形，覆盖全部译文用字。
 
 ### 已知不足与边界
@@ -156,7 +156,7 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
   1. `TMP_Text.PopulateTextBackingArray` 三个重载：按原文哈希替换界面与内容文本（显示层）。
   2. `MessageMapAccessor.GetMessageByLabel`：返回模板译文并还原运行时占位符（模板层）。
   3. `GameEventScriptCommandList.SetCommandList`：替换已解密剧情脚本中的文本，并合并被日文排版拆开的多行块。
-  4. `AssetBundleProvider.IsEmbeddedBundle`：让四处本地化贴图 `layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab`、`layout/m_event/img.xab` 直接从 APK 加载，不改游戏缓存与服务器数据。
+  4. `AssetBundleProvider.IsEmbeddedBundle`：让五处本地化贴图 `layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab`、`layout/m_event/img.xab`、`layout/m_cloud/img.xab` 直接从 APK 加载，不改游戏缓存与服务器数据。
   5. `UnityEngine.Application.set_targetFrameRate`（可选，默认不安装）：仅当 `patch` 命令追加 `--feature high-fps` 时安装，把菜单 30 fps 请求映射为 60、游戏内 60 fps 请求映射为 120，其余请求原样传递；不改时间缩放、音频驱动或判定逻辑，实际帧率仍取决于设备显示刷新率与系统策略。
 - **安全与日志**：译文校验占位符、TMP 标签、受保护专有名词与换行边界，并禁止拼音 `<style=pN>` 注音；本地日志由 `debug.kosuzu_patch.log` 控制（0 关闭，默认 3），不记录账号敏感信息。
 

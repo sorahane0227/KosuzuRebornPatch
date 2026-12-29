@@ -2,7 +2,7 @@
 """Localize the reviewed baked-text UI icon and episode-banner textures.
 
 Only the textures listed in TAB_SPECS / CIRCLE_SPECS / LARGE_BUTTONS /
-EVENT_ICON_SPECS / BANNER_SPECS are rewritten.  For the tab and circle icons the old baked label is erased inside
+EVENT_ICON_SPECS / BANNER_SPECS / M_CLOUD_BUTTON are rewritten.  For the tab and circle icons the old baked label is erased inside
 the icon's existing plaque area, then Simplified Chinese text is drawn with a
 matching ink height, stroke and sampled text colour.  For the four episode
 banners both original Japanese lines are left untouched and a Chinese line
@@ -15,8 +15,8 @@ metadata remain byte-for-byte untouched.
 
 The tool expects original (decrypted, UnityFS) bundles, e.g. the stock
 ``layout/c_ui/img.xab`` extracted from the APK and the downloaded
-``layout/hako/img.xab`` / ``layout/m_ep/img.xab`` / ``layout/m_event/img.xab``
-from the device asset cache.
+``layout/hako/img.xab`` / ``layout/m_ep/img.xab`` / ``layout/m_event/img.xab`` /
+``layout/m_cloud/img.xab`` from the device asset cache.
 It is an offline build tool; generated bundles contain game artwork and stay
 under gitignored ``_local/``.
 """
@@ -109,6 +109,22 @@ EVENT_ICON_SPECS = {
     "btn_m_event_sub_5": ("详情", 50, 76, 17, 74),
 }
 EVENT_ICON_STYLE = {"color": (102, 85, 68), "stroke": 1}
+
+# Nakayoshi Cloud character-select round button (m_cloud/img.xab, 120x120):
+# icon + gold plaque.  Original baked label 「キャラ選択」 has ink bbox
+# x=21..94, rows 80..97 (18 px tall), core text colour (85, 68, 51).
+M_CLOUD_BUTTON = {
+    "btn_m_cloud_br": {
+        "translation": "选择角色",
+        "render_center": (58, 89),
+        "ink_height_px": 18,
+        "rows": (78, 101),
+        "x_range": (12, 112),
+        "max_width_px": 92,
+        "smooth_iters": 120,
+    },
+}
+M_CLOUD_STYLE = {"color": (85, 68, 51), "stroke": 2}
 
 # Episode menu banners (736x140).  The original main title and subtitle stay
 # untouched; a new Chinese line translating the main title is inserted in the
@@ -524,13 +540,16 @@ def edit_bundle(src: Path, dst: Path, edits: dict[str, Image.Image],
 def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
              report_path: Path | None = None, preview_dir: Path | None = None,
              m_ep_src: Path | None = None,
-             m_event_src: Path | None = None) -> dict:
+             m_event_src: Path | None = None,
+             m_cloud_src: Path | None = None) -> dict:
     if not font_path.exists():
         raise UiLocalizeError(f"font not found: {font_path}")
     if m_ep_src is not None and not m_ep_src.exists():
         raise UiLocalizeError(f"m_ep bundle not found: {m_ep_src}")
     if m_event_src is not None and not m_event_src.exists():
         raise UiLocalizeError(f"m_event bundle not found: {m_event_src}")
+    if m_cloud_src is not None and not m_cloud_src.exists():
+        raise UiLocalizeError(f"m_cloud bundle not found: {m_cloud_src}")
     c_textures = load_textures(c_ui_src)
     h_textures = load_textures(hako_src)
 
@@ -604,6 +623,30 @@ def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
                 "plaque_bg_rgb": list(bg),
             }
 
+    mcloud_edits: dict[str, Image.Image] = {}
+    if m_cloud_src is not None:
+        mcloud_textures = load_textures(m_cloud_src)
+        for name, spec in M_CLOUD_BUTTON.items():
+            if name not in mcloud_textures:
+                raise UiLocalizeError(f"target cloud button texture not found: {name}")
+            img = clean_circle(mcloud_textures[name], spec["rows"],
+                               spec["x_range"], spec.get("smooth_iters", 0))
+            cx, cy = spec["render_center"]
+            size = paint_text(img, spec["translation"], cx, cy,
+                              spec["ink_height_px"], M_CLOUD_STYLE["color"],
+                              font_path, M_CLOUD_STYLE["stroke"],
+                              spec["max_width_px"])
+            mcloud_edits[name] = img
+            meta[name] = {
+                "translation": spec["translation"],
+                "color_rgb": list(M_CLOUD_STYLE["color"]),
+                "ink_height_px": spec["ink_height_px"],
+                "stroke_px": M_CLOUD_STYLE["stroke"],
+                "max_width_px": spec["max_width_px"],
+                "render_center": [cx, cy],
+                "rendered_width": size[0], "rendered_height": size[1],
+            }
+
     mep_edits: dict[str, Image.Image] = {}
     if m_ep_src is not None:
         m_textures = load_textures(m_ep_src)
@@ -650,6 +693,10 @@ def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
     if m_event_src is not None:
         mevent_out = out_dir / "layout_m_event_img.xab"
         edit_bundle(m_event_src, mevent_out, mevent_edits, "m_event/img.xab", textures, preview_dir)
+    mcloud_out = None
+    if m_cloud_src is not None:
+        mcloud_out = out_dir / "layout_m_cloud_img.xab"
+        edit_bundle(m_cloud_src, mcloud_out, mcloud_edits, "m_cloud/img.xab", textures, preview_dir)
     for t in textures:
         t.update(meta[t["texture"]])
     inputs = {
@@ -674,6 +721,12 @@ def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
         outputs["m_event_img"] = {"file": mevent_out.name, "sha256": sha256_file(mevent_out),
                                   "size": mevent_out.stat().st_size,
                                   "apk_path": "assets/layout/m_event/img.xab"}
+    if m_cloud_src is not None and mcloud_out is not None:
+        inputs["m_cloud_img"] = {"file": m_cloud_src.name, "sha256": sha256_file(m_cloud_src),
+                                 "size": m_cloud_src.stat().st_size}
+        outputs["m_cloud_img"] = {"file": mcloud_out.name, "sha256": sha256_file(mcloud_out),
+                                  "size": mcloud_out.stat().st_size,
+                                  "apk_path": "assets/layout/m_cloud/img.xab"}
     report = {
         "schema": REPORT_SCHEMA,
         "font": {"file": font_path.name, "sha256": sha256_file(font_path), "size": font_path.stat().st_size},
@@ -697,6 +750,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="original UnityFS layout/m_ep/img.xab (contains four episode menu banners)")
     parser.add_argument("--m-event-img", type=Path,
                         help="original UnityFS layout/m_event/img.xab (contains event helper icons)")
+    parser.add_argument("--m-cloud-img", type=Path,
+                        help="original UnityFS layout/m_cloud/img.xab (contains Nakayoshi Cloud character-select button)")
     parser.add_argument("--font", required=True, type=Path, help="Noto Sans CJK SC OTF used to draw zh-Hans labels")
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--report", type=Path)
@@ -705,7 +760,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = localize(args.c_ui_img, args.hako_img, args.font, args.out_dir,
                           args.report, args.preview_dir, m_ep_src=args.m_ep_img,
-                          m_event_src=args.m_event_img)
+                          m_event_src=args.m_event_img, m_cloud_src=args.m_cloud_img)
     except (UiLocalizeError, OSError, KeyError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

@@ -24,6 +24,7 @@ pub const UI_C_UI_IMG_APK_PATH: &str = "assets/layout/c_ui/img.xab";
 pub const UI_HAKO_IMG_APK_PATH: &str = "assets/layout/hako/img.xab";
 pub const UI_M_EP_IMG_APK_PATH: &str = "assets/layout/m_ep/img.xab";
 pub const UI_M_EVENT_IMG_APK_PATH: &str = "assets/layout/m_event/img.xab";
+pub const UI_M_CLOUD_IMG_APK_PATH: &str = "assets/layout/m_cloud/img.xab";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -43,6 +44,9 @@ pub enum BundleRole {
     /// Optional localized `assets/layout/m_event/img.xab` (event helper icons).
     #[serde(rename = "ui_m_event_img")]
     UiMEventImg,
+    /// Optional localized `assets/layout/m_cloud/img.xab` (Nakayoshi Cloud character-select button).
+    #[serde(rename = "ui_m_cloud_img")]
+    UiMCloudImg,
 }
 
 impl BundleRole {
@@ -53,13 +57,14 @@ impl BundleRole {
         BundleRole::Translation,
         BundleRole::Font,
     ];
-    pub const OPTIONAL: [BundleRole; 4] = [
+    pub const OPTIONAL: [BundleRole; 5] = [
         BundleRole::UiCUiImg,
         BundleRole::UiHakoImg,
         BundleRole::UiMEpImg,
         BundleRole::UiMEventImg,
+        BundleRole::UiMCloudImg,
     ];
-    pub const ALL: [BundleRole; 9] = [
+    pub const ALL: [BundleRole; 10] = [
         BundleRole::Adapter,
         BundleRole::Module,
         BundleRole::Wrapper,
@@ -69,6 +74,7 @@ impl BundleRole {
         BundleRole::UiHakoImg,
         BundleRole::UiMEpImg,
         BundleRole::UiMEventImg,
+        BundleRole::UiMCloudImg,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -82,6 +88,7 @@ impl BundleRole {
             BundleRole::UiHakoImg => "ui_hako_img",
             BundleRole::UiMEpImg => "ui_m_ep_img",
             BundleRole::UiMEventImg => "ui_m_event_img",
+            BundleRole::UiMCloudImg => "ui_m_cloud_img",
         }
     }
 
@@ -96,6 +103,7 @@ impl BundleRole {
             BundleRole::UiHakoImg => UI_HAKO_IMG_APK_PATH,
             BundleRole::UiMEpImg => UI_M_EP_IMG_APK_PATH,
             BundleRole::UiMEventImg => UI_M_EVENT_IMG_APK_PATH,
+            BundleRole::UiMCloudImg => UI_M_CLOUD_IMG_APK_PATH,
         }
     }
 
@@ -110,6 +118,7 @@ impl BundleRole {
             BundleRole::UiHakoImg => "ui/layout/hako/img.xab".to_string(),
             BundleRole::UiMEpImg => "ui/layout/m_ep/img.xab".to_string(),
             BundleRole::UiMEventImg => "ui/layout/m_event/img.xab".to_string(),
+            BundleRole::UiMCloudImg => "ui/layout/m_cloud/img.xab".to_string(),
         }
     }
 }
@@ -216,7 +225,7 @@ pub fn validate_manifest_shape(m: &BundleManifest) -> Result<()> {
     }
     if m.files.len() < BundleRole::REQUIRED.len() || m.files.len() > BundleRole::ALL.len() {
         return Err(PatchError::invalid(
-            "bundle must contain the five required files and at most three optional UI image bundles",
+            "bundle must contain the five required files and only recognized optional UI image bundles",
         ));
     }
     let mut seen_roles = Vec::new();
@@ -344,7 +353,7 @@ pub fn validate_role_contents(
                     return Err(PatchError::invalid("bundle font asset is not a UnityFS bundle"));
                 }
             }
-            BundleRole::UiCUiImg | BundleRole::UiHakoImg | BundleRole::UiMEpImg | BundleRole::UiMEventImg => {
+            BundleRole::UiCUiImg | BundleRole::UiHakoImg | BundleRole::UiMEpImg | BundleRole::UiMEventImg | BundleRole::UiMCloudImg => {
                 if !data.starts_with(b"UnityFS\0") {
                     return Err(PatchError::invalid(format!(
                         "bundle UI asset for role {} is not a UnityFS bundle",
@@ -414,6 +423,7 @@ pub struct BundleCreateRequest {
     pub ui_hako_image: Option<PathBuf>,
     pub ui_m_ep_image: Option<PathBuf>,
     pub ui_m_event_image: Option<PathBuf>,
+    pub ui_m_cloud_image: Option<PathBuf>,
     pub out: PathBuf,
     pub bundle_id: Option<String>,
     pub version: String,
@@ -469,6 +479,9 @@ pub fn create_bundle(req: &BundleCreateRequest) -> Result<BundleManifest> {
     }
     if let Some(path) = &req.ui_m_event_image {
         files.insert(BundleRole::UiMEventImg, read_input(path, "UI m_event image bundle")?);
+    }
+    if let Some(path) = &req.ui_m_cloud_image {
+        files.insert(BundleRole::UiMCloudImg, read_input(path, "UI m_cloud image bundle")?);
     }
 
     let bundle_id = req

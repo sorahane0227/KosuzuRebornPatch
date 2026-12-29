@@ -258,7 +258,7 @@
   {
    "layer": "display",
    "source_sha256": "f8f35cab8ac31bebab9fa3d1c59ba38f293461752acb88c24809517b913730f9",
-   "translation": "# 什么是连奏大奖赛\n通过游玩由3个关卡组成的神乐连奏，\n争夺大奖赛积分的排行榜功能。\n\n连奏大奖赛分为多个被称为赛期的期间。\n每个赛期都会准备由3个关卡组成的神乐连奏，\n比拼分数的总和。\n根据在神乐连奏中记录的最高连奏分，\n可获得的大奖赛积分数量以及被称为级别的阶级会发生变化。\n\n# 连奏大奖赛说明\n## 连奏大奖赛期间图\n$FreeSizeImage res_grp_00000001,texture/res_grp/res_grp_00000001,992,216\n\n## 连奏大奖赛的期间\n连奏大奖赛由多个期间构成。\n各期间称为赛期，最终赛期的统计结束后，连奏大奖赛即告结束。\n\n## 关于级别\n级别是连奏大奖赛的阶级。\n阶级共有4个级别，级别越高可获得的奖励越豪华。\n$FreeSizeImage res_grp_00000006,texture/res_grp/res_grp_00000006,640,256\n\n## 级别排名与分组\n每个级别包含多个分组，被分配到哪个分组将随机决定。\n在被分配到的分组内，玩家之间竞争级别排名。\n最高连奏分越高，级别排名越靠前。\n<color=#ee290c>※若存在最高连奏分相同的玩家，</color>\n　<color=#ee290c>则最高连奏分记录日期更早的玩家排名更靠前。</color>\n\n## 关于赛期\n赛期共有第5赛期为止。\n在各赛期的开始期间至结束期间内游玩神乐连奏，\n即可记录最高连奏分。\n此外，赛期切换时，以下内容将会变更。\n·根据赛期结束时的级别排名，被分配新的级别和分组。\n·最高连奏分按赛期分别记录，因此在赛期开始时将被重置。\n·神乐连奏的关卡将切换。\n·将发放级别以及级别排名对应的奖励。\n<color=#ee290c>※关于举办时间，请查看赛期日程安排。</color>\n\n## 赛期日程安排\n赛期 1\n举办期间:2022/8/1   15:00 ～ 2022/8/14 20:59 \n统计期间:2022/8/14 21:00 ～ 2022/8/15 14:59\n\n赛期 2\n举办期间:2022/8/15 15:00 ～ 2022/8/31 20:59\n统计期间:2022/8/31 21:00 ～ 2022/9/1   14:59\n\n赛期 3\n举办期间:2022/9/1   15:00 ～ 2022/9/14 20:59\n统计期间:2022/9/14 21:00 ～ 2022/9/15 14:59\n\n赛期 4\n举办期间:2022/9/15 15:00 ～ 2022/9/30 20:59\n统计期间:2022/9/30 21:00 ～ 2022/10/1 14:59\n\n赛期 5\n举办期间:2022/10/1   15:00 ～ 2022/10/14 20:59\n统计期间:2022/10/14 21:00 ～ 2022/10/15 14:59\n\n<color=#ee290c>※奖励领取期间:2022/8/15 15:00 ～ 2022/10/28 19:59为止</color>\n\n## 关于统计期间\n从前一次赛期结束到下一次赛期开始之间的期间为统计期间。\n在此期间，由于要统计上一次赛期获得的最高连奏分，\n无法游玩神乐连奏及查看排行榜。\n此外，可以重新参加，但在下一次赛期之前将处于未属于任何级别的状态，\n同样无法游玩神乐连奏及查看排行榜。\n\n## 关于级别的变化\n每次各赛期开始时，将以前一次赛期的级别排名为基准，决定新的级别。\n1．级别提升：晋升到更高级别。\n2．级别保持：维持当前级别。\n3．级别下降：降级到更低级别。\n\n$FreeSizeImage res_grp_00000002,texture/res_grp/res_grp_00000002,396,92\n可在连奏大奖赛画面和神乐连奏画面确认下次级别变化预测。\n级别提升线上显示的分数，即为级别提升所需达到的最高连奏分。\n可以确认下次赛期的级别会如何变化，\n以及距离级别提升还需要多少最高连奏分。\n\n## 关于连奏大奖赛的休眠状态\n在属于青铜级别的情况下，直到赛期结束都未记录最高连奏分（为0）时，\n将进入休眠状态，下次赛期将变为未所属级别。\n此外，再次参加时，与初次参加相同，将从青铜级别开始。\n<color=#ee290c>※在休眠状态下无法获得级别奖励和级别排名奖励。</color>\n<color=#ee290c>※在属于白金、黄金、白银级别的情况下，从赛期开始到结束为止，</color>\n　<color=#ee290c>若最高连奏分记录为0，则级别下降，也无法获得级别奖励。</color>\n\n## 关于神乐连奏\n$FreeSizeImage res_grp_00000003,texture/res_grp/res_grp_00000003,624,180\n被选出的3个关卡，可在赛期开始到结束期间以任意时机逐关游玩。\n此外，下一次赛期开始时将切换为新的关卡连奏。\n\n神乐连奏消耗1张连奏券，即可挑战3个关卡。\n挑战之前，需统一选择3个关卡的难度。\n此外，若未持有票券，可消耗30个御灵石恢复1张连奏券。\n<color=#ee290c>※连奏券每12小时恢复1张，最多可持有5张。</color>\n\n神乐连奏无法续关、重试，因此若游戏结束或中途放弃，\n该关卡的分数不会被记录，并进入下一关卡。\n此外，即使只通关1个关卡，也会记录参加中赛期的最高连奏分。\n\n## 关于连奏队伍的编成\n每个关卡需编成1支队伍，共需编成3个关卡的队伍。\n已编入其他队伍的同名少女和御灵卡，无法再次编成。\n\n## 关于奖励发放\n发放到礼物盒的所有奖励，可在连奏大奖赛结束后2周内\n（2022/10/28 19:59）之前领取。\n<color=#ee290c>※仅大奖赛积分不会发放至礼物盒，而是直接加算。</color>\n\n级别奖励，将在相应赛期开始时所属级别的奖励，\n于最高连奏分统计结束的同时发放。\n<color=#ee290c>※部分奖励将发送至礼物盒。</color>\n\n级别排名奖励，将在相应赛期结束时所属级别排名的奖励，\n于最高连奏分统计结束的同时发放。\n<color=#ee290c>※部分奖励将发送至礼物盒。</color>\n\n大奖赛表彰是在连奏大奖赛期间结束后，\n颁发给大奖赛积分前10名玩家的表彰。\n详情请点击连奏大奖赛画面的奖励按钮，查看大奖赛表彰。\n<color=#ee290c>※大奖赛积分是在各赛期统计后，根据级别排名奖励和最高连奏分</color>\n　<color=#ee290c>换算并赋予的积分。</color>\n　<color=#ee290c>累计大奖赛积分越多，在大奖赛排行榜上排名越靠前，</color>\n　<color=#ee290c>大奖赛积分相同的玩家将并列相同名次。</color>\n\n# 级别奖励一览\n## 白金级别\n御灵石：6000个\n万能碎片：4000个\n强化紫铃：200个\n情感开花的至宝：10个\n情感开花的宝珠：50个\n潇洒开花的至宝：10个\n潇洒开花宝珠：50个\n浪漫开花的至宝：10个\n浪漫开花的宝珠：50个\n昏暗深渊万花筒：2个\n深邃水底万花筒：6个\n梦之水滴：800000个\n\n## 黄金级别\n御灵石：4500个\n万能碎片：3000个\n强化紫铃：160个\n情感开花的至宝：7个\n情感开花的宝珠：40个\n潇洒开花的至宝：7个\n潇洒开花宝珠：40个\n浪漫开花的至宝：7个\n浪漫开花的宝珠：40个\n昏暗深渊万花筒：1个\n深邃水底万花筒：4个\n梦之水滴：600000个\n\n## 白银级别\n御灵石：3000个\n万能碎片：2000个\n强化紫铃：120个\n情感开花的至宝：5个\n情感开花的宝珠：30个\n潇洒开花的至宝：5个\n潇洒开花宝珠：30个\n浪漫开花的至宝：5个\n浪漫开花的宝珠：30个\n深邃水底万花筒：2个\n昏暗深渊镜片：40个\n梦之水滴：500000个\n\n## 青铜级别\n御灵石：1500个\n万能碎片：1000个\n强化紫铃：90个\n情感开花的至宝：3个\n情感开花的宝珠：20个\n潇洒开花的至宝：3个\n潇洒开花宝珠：20个\n浪漫开花的至宝：3个\n浪漫开花的宝珠：20个\n昏暗深渊镜片：20个\n深邃水底镜片：30个\n梦之水滴：300000个\n\n# 级别排名奖励一览\n## 白金级别\n·大奖赛积分获得量\n   1位：2500Pt\n   2位：2400Pt\n   3位：2300Pt\n   4位：2200Pt\n   5位：2150Pt\n   6位：2100Pt\n   7位：2050Pt\n   8位：2000Pt\n   9位：1950Pt\n 10位：1940Pt\n 11位：1930Pt\n 12位：1920Pt\n 13位：1910Pt\n 14位：1900Pt\n 15位：1890Pt\n 16位：1880Pt\n 17位：1870Pt\n 18位：1860Pt\n 19位：1850Pt\n 20位～：1840Pt\n\n·其他奖励\n1位：御灵石 x1000个\n2位：御灵石 x950个\n3位：御灵石 x900个\n\n## 黄金级别\n·大奖赛积分获得量\n   1位：1800Pt\n   2位：1750Pt\n   3位：1700Pt\n   4位：1650Pt\n   5位：1625Pt\n   6位：1600Pt\n   7位：1575Pt\n   8位：1550Pt\n   9位：1525Pt\n 10位：1510Pt\n 11位：1500Pt\n 12位：1490Pt\n 13位：1480Pt\n 14位：1470Pt\n 15位：1460Pt\n 16位：1450Pt\n 17位：1440Pt\n 18位：1430Pt\n 19位：1420Pt\n 20位～：1410Pt\n\n·其他奖励\n1位：御灵石 x850个\n2位：御灵石 x800个\n3位：御灵石 x750个\n\n## 白银级别\n·大奖赛积分获得量\n   1位：1300Pt\n   2位：1250Pt\n   3位：1200Pt\n   4位：1150Pt\n   5位：1125Pt\n   6位：1100Pt\n   7位：1075Pt\n   8位：1050Pt\n   9位：1025Pt\n 10位：1010Pt\n 11位：1000Pt\n 12位：990Pt\n 13位：980Pt\n 14位：970Pt\n 15位：960Pt\n 16位：950Pt\n 17位：940Pt\n 18位：930Pt\n 19位：920Pt\n 20位～：910Pt\n\n·其他奖励\n1位：御灵石 x700个\n2位：御灵石 x650个\n3位：御灵石 x600个\n\n## 青铜级别\n·大奖赛积分获得量\n   1位：800Pt\n   2位：750Pt\n   3位：700Pt\n   4位：650Pt\n   5位：625Pt\n   6位：600Pt\n   7位：575Pt\n   8位：550Pt\n   9位：525Pt\n 10位：510Pt\n 11位：500Pt\n 12位：490Pt\n 13位：480Pt\n 14位：470Pt\n 15位：460Pt\n 16位：450Pt\n 17位：440Pt\n 18位：430Pt\n 19位：420Pt\n 20位～：410Pt\n\n·其他奖励\n1位：御灵石 x550个\n2位：御灵石 x500个\n3位：御灵石 x450个\n\n## 关于由最高连奏分换算的大奖赛积分\n在赛期结束时，最高连奏分的1/10000将换算为大奖赛积分，\n并加算在级别排名奖励之外。\n<color=#ee290c>※小数将四舍五入。</color>\n\n例如，\n在青铜级别中最高连奏分为12345000、获得第10名时，\n由最高连奏分换算的大奖赛积分为，\n12345000/10000=1234.5，四舍五入后为1235积分。\n再加上青铜级别第10名的奖励510积分，\n1235+510=1745积分即为可获得的大奖赛积分合计。\n\n# 注意事项\n·举办日程可能会在无预告的情况下变更。\n·连奏大奖赛需玩家Lv10以上才可游玩。\n·神乐连奏中无法使用自动、跳过、练习、御灵爆发自动发动功能。\n·在游玩神乐连奏时若游戏结束，无法消耗御灵石进行续关。\n·游玩神乐连奏时，不会影响其他活动的进度。\n·游玩神乐连奏也可获得普通关卡的各种达成奖励。\n·在神乐连奏中获得的各乐曲达成奖励，在普通关卡侧也会被视为已获得。\n·在神乐连奏中游玩的乐曲最高分也会记录在普通关卡侧。\n·相反，在普通关卡游玩神乐连奏的课题曲，不会反映到神乐连奏侧。\n·若在连奏中途放弃，分数将记为0。\n·连奏大奖赛中的级别、大奖赛积分，\n　将在连奏大奖赛期间结束时同时重置。\n·若在关卡游玩途中因通信错误窗口等返回标题画面，\n　该关卡将视为放弃。\n　建议在通信环境良好的地方游玩。\n·最终赛期（赛期5）结束后，主页画面、排行榜画面、\n　个人资料等处显示的所属级别将为最终赛期时的级别。\n　不会反映最终赛期级别排名对应的级别变化。\n　<color=#ee290c>※但级别奖励可获得反映变化后的奖励。</color>",
+   "translation": "# 什么是连奏大奖赛\n通过游玩由3个关卡组成的神乐连奏，\n争夺大奖赛积分的排行榜功能。\n\n连奏大奖赛分为多个被称为赛期的期间。\n每个赛期都会准备由3个关卡组成的神乐连奏，\n比拼分数的总和。\n根据在神乐连奏中记录的最高连奏分，\n可获得的大奖赛积分数量以及被称为级别的阶级会发生变化。\n\n# 连奏大奖赛说明\n## 连奏大奖赛期间图\n$FreeSizeImage res_grp_00000001,texture/res_grp/res_grp_00000001,992,216\n\n## 连奏大奖赛的期间\n连奏大奖赛由多个期间构成。\n各期间称为赛期，最终赛期的统计结束后，连奏大奖赛即告结束。\n\n## 关于级别\n级别是连奏大奖赛的阶级。\n阶级共有4个级别，级别越高可获得的奖励越豪华。\n$FreeSizeImage res_grp_00000006,texture/res_grp/res_grp_00000006,640,256\n\n## 级别排名与分组\n每个级别包含多个分组，被分配到哪个分组将随机决定。\n在被分配到的分组内，玩家之间竞争级别排名。\n最高连奏分越高，级别排名越靠前。\n<color=#ee290c>※若存在最高连奏分相同的玩家，</color>\n　<color=#ee290c>则最高连奏分记录日期更早的玩家排名更靠前。</color>\n\n## 关于赛期\n赛期共有第5赛期为止。\n在各赛期的开始期间至结束期间内游玩神乐连奏，\n即可记录最高连奏分。\n此外，赛期切换时，以下内容将会变更。\n·根据赛期结束时的级别排名，被分配新的级别和分组。\n·最高连奏分按赛期分别记录，因此在赛期开始时将被重置。\n·神乐连奏的关卡将切换。\n·将发放级别以及级别排名对应的奖励。\n<color=#ee290c>※关于举办时间，请查看赛期日程安排。</color>\n\n## 赛期日程安排\n赛期 1\n举办期间:2022/8/1   15:00 ～ 2022/8/14 20:59 \n统计期间:2022/8/14 21:00 ～ 2022/8/15 14:59\n\n赛期 2\n举办期间:2022/8/15 15:00 ～ 2022/8/31 20:59\n统计期间:2022/8/31 21:00 ～ 2022/9/1   14:59\n\n赛期 3\n举办期间:2022/9/1   15:00 ～ 2022/9/14 20:59\n统计期间:2022/9/14 21:00 ～ 2022/9/15 14:59\n\n赛期 4\n举办期间:2022/9/15 15:00 ～ 2022/9/30 20:59\n统计期间:2022/9/30 21:00 ～ 2022/10/1 14:59\n\n赛期 5\n举办期间:2022/10/1   15:00 ～ 2022/10/14 20:59\n统计期间:2022/10/14 21:00 ～ 2022/10/15 14:59\n\n<color=#ee290c>※奖励领取期间:2022/8/15 15:00 ～ 2022/10/28 19:59为止</color>\n\n## 关于统计期间\n从前一次赛期结束到下一次赛期开始之间的期间为统计期间。\n在此期间，由于要统计上一次赛期获得的最高连奏分，\n无法游玩神乐连奏及查看排行榜。\n此外，可以重新参加，但在下一次赛期之前将处于未属于任何级别的状态，\n同样无法游玩神乐连奏及查看排行榜。\n\n## 关于级别的变化\n每次各赛期开始时，将以前一次赛期的级别排名为基准，决定新的级别。\n1．级别提升：晋升到更高级别。\n2．级别保持：维持当前级别。\n3．级别下降：降级到更低级别。\n\n$FreeSizeImage res_grp_00000002,texture/res_grp/res_grp_00000002,396,92\n可在连奏大奖赛画面和神乐连奏画面确认下次级别变化预测。\n级别提升线上显示的分数，即为级别提升所需达到的最高连奏分。\n可以确认下次赛期的级别会如何变化，\n以及距离级别提升还需要多少最高连奏分。\n\n## 关于连奏大奖赛的休眠状态\n在属于青铜级别的情况下，直到赛期结束都未记录最高连奏分（为0）时，\n将进入休眠状态，下次赛期将变为未所属级别。\n此外，再次参加时，与初次参加相同，将从青铜级别开始。\n<color=#ee290c>※在休眠状态下无法获得级别奖励和级别排名奖励。</color>\n<color=#ee290c>※在属于白金、黄金、白银级别的情况下，从赛期开始到结束为止，</color>\n　<color=#ee290c>若最高连奏分记录为0，则级别下降，也无法获得级别奖励。</color>\n\n## 关于神乐连奏\n$FreeSizeImage res_grp_00000003,texture/res_grp/res_grp_00000003,624,180\n被选出的3个关卡，可在赛期开始到结束期间以任意时机逐关游玩。\n此外，下一次赛期开始时将切换为新的关卡连奏。\n\n神乐连奏消耗1张连奏券，即可挑战3个关卡。\n挑战之前，需统一选择3个关卡的难度。\n此外，若未持有票券，可消耗30个御灵石恢复1张连奏券。\n<color=#ee290c>※连奏券每12小时恢复1张，最多可持有5张。</color>\n\n神乐连奏无法续关、重试，因此若游戏结束或中途放弃，\n该关卡的分数不会被记录，并进入下一关卡。\n此外，即使只通关1个关卡，也会记录参加中赛期的最高连奏分。\n\n## 关于连奏队伍的编成\n每个关卡需编成1支队伍，共需编成3个关卡的队伍。\n已编入其他队伍的同名少女和御灵卡，无法再次编成。\n\n## 关于奖励发放\n发放到礼物盒的所有奖励，可在连奏大奖赛结束后2周内\n（2022/10/28 19:59）之前领取。\n<color=#ee290c>※仅大奖赛积分不会发放至礼物盒，而是直接加算。</color>\n\n级别奖励，将在相应赛期开始时所属级别的奖励，\n于最高连奏分统计结束的同时发放。\n<color=#ee290c>※部分奖励将发送至礼物盒。</color>\n\n级别排名奖励，将在相应赛期结束时所属级别排名的奖励，\n于最高连奏分统计结束的同时发放。\n<color=#ee290c>※部分奖励将发送至礼物盒。</color>\n\n大奖赛表彰是在连奏大奖赛期间结束后，\n颁发给大奖赛积分前10名玩家的表彰。\n详情请点击连奏大奖赛画面的奖励按钮，查看大奖赛表彰。\n<color=#ee290c>※大奖赛积分是在各赛期统计后，根据级别排名奖励和最高连奏分</color>\n　<color=#ee290c>换算并赋予的积分。</color>\n　<color=#ee290c>累计大奖赛积分越多，在大奖赛排行榜上排名越靠前，</color>\n　<color=#ee290c>大奖赛积分相同的玩家将并列相同名次。</color>\n\n# 级别奖励一览\n## 白金级别\n御灵石：6000个\n万能碎片：4000个\n强化紫铃：200个\n情感开花的至宝：10个\n情感开花的宝珠：50个\n潇洒开花的至宝：10个\n潇洒开花宝珠：50个\n浪漫开花的至宝：10个\n浪漫开花的宝珠：50个\n昏暗深渊万花筒：2个\n深邃水底万花筒：6个\n梦之露水：800000个\n\n## 黄金级别\n御灵石：4500个\n万能碎片：3000个\n强化紫铃：160个\n情感开花的至宝：7个\n情感开花的宝珠：40个\n潇洒开花的至宝：7个\n潇洒开花宝珠：40个\n浪漫开花的至宝：7个\n浪漫开花的宝珠：40个\n昏暗深渊万花筒：1个\n深邃水底万花筒：4个\n梦之露水：600000个\n\n## 白银级别\n御灵石：3000个\n万能碎片：2000个\n强化紫铃：120个\n情感开花的至宝：5个\n情感开花的宝珠：30个\n潇洒开花的至宝：5个\n潇洒开花宝珠：30个\n浪漫开花的至宝：5个\n浪漫开花的宝珠：30个\n深邃水底万花筒：2个\n昏暗深渊镜片：40个\n梦之露水：500000个\n\n## 青铜级别\n御灵石：1500个\n万能碎片：1000个\n强化紫铃：90个\n情感开花的至宝：3个\n情感开花的宝珠：20个\n潇洒开花的至宝：3个\n潇洒开花宝珠：20个\n浪漫开花的至宝：3个\n浪漫开花的宝珠：20个\n昏暗深渊镜片：20个\n深邃水底镜片：30个\n梦之露水：300000个\n\n# 级别排名奖励一览\n## 白金级别\n·大奖赛积分获得量\n   1位：2500Pt\n   2位：2400Pt\n   3位：2300Pt\n   4位：2200Pt\n   5位：2150Pt\n   6位：2100Pt\n   7位：2050Pt\n   8位：2000Pt\n   9位：1950Pt\n 10位：1940Pt\n 11位：1930Pt\n 12位：1920Pt\n 13位：1910Pt\n 14位：1900Pt\n 15位：1890Pt\n 16位：1880Pt\n 17位：1870Pt\n 18位：1860Pt\n 19位：1850Pt\n 20位～：1840Pt\n\n·其他奖励\n1位：御灵石 x1000个\n2位：御灵石 x950个\n3位：御灵石 x900个\n\n## 黄金级别\n·大奖赛积分获得量\n   1位：1800Pt\n   2位：1750Pt\n   3位：1700Pt\n   4位：1650Pt\n   5位：1625Pt\n   6位：1600Pt\n   7位：1575Pt\n   8位：1550Pt\n   9位：1525Pt\n 10位：1510Pt\n 11位：1500Pt\n 12位：1490Pt\n 13位：1480Pt\n 14位：1470Pt\n 15位：1460Pt\n 16位：1450Pt\n 17位：1440Pt\n 18位：1430Pt\n 19位：1420Pt\n 20位～：1410Pt\n\n·其他奖励\n1位：御灵石 x850个\n2位：御灵石 x800个\n3位：御灵石 x750个\n\n## 白银级别\n·大奖赛积分获得量\n   1位：1300Pt\n   2位：1250Pt\n   3位：1200Pt\n   4位：1150Pt\n   5位：1125Pt\n   6位：1100Pt\n   7位：1075Pt\n   8位：1050Pt\n   9位：1025Pt\n 10位：1010Pt\n 11位：1000Pt\n 12位：990Pt\n 13位：980Pt\n 14位：970Pt\n 15位：960Pt\n 16位：950Pt\n 17位：940Pt\n 18位：930Pt\n 19位：920Pt\n 20位～：910Pt\n\n·其他奖励\n1位：御灵石 x700个\n2位：御灵石 x650个\n3位：御灵石 x600个\n\n## 青铜级别\n·大奖赛积分获得量\n   1位：800Pt\n   2位：750Pt\n   3位：700Pt\n   4位：650Pt\n   5位：625Pt\n   6位：600Pt\n   7位：575Pt\n   8位：550Pt\n   9位：525Pt\n 10位：510Pt\n 11位：500Pt\n 12位：490Pt\n 13位：480Pt\n 14位：470Pt\n 15位：460Pt\n 16位：450Pt\n 17位：440Pt\n 18位：430Pt\n 19位：420Pt\n 20位～：410Pt\n\n·其他奖励\n1位：御灵石 x550个\n2位：御灵石 x500个\n3位：御灵石 x450个\n\n## 关于由最高连奏分换算的大奖赛积分\n在赛期结束时，最高连奏分的1/10000将换算为大奖赛积分，\n并加算在级别排名奖励之外。\n<color=#ee290c>※小数将四舍五入。</color>\n\n例如，\n在青铜级别中最高连奏分为12345000、获得第10名时，\n由最高连奏分换算的大奖赛积分为，\n12345000/10000=1234.5，四舍五入后为1235积分。\n再加上青铜级别第10名的奖励510积分，\n1235+510=1745积分即为可获得的大奖赛积分合计。\n\n# 注意事项\n·举办日程可能会在无预告的情况下变更。\n·连奏大奖赛需玩家Lv10以上才可游玩。\n·神乐连奏中无法使用自动、跳过、练习、御灵爆发自动发动功能。\n·在游玩神乐连奏时若游戏结束，无法消耗御灵石进行续关。\n·游玩神乐连奏时，不会影响其他活动的进度。\n·游玩神乐连奏也可获得普通关卡的各种达成奖励。\n·在神乐连奏中获得的各乐曲达成奖励，在普通关卡侧也会被视为已获得。\n·在神乐连奏中游玩的乐曲最高分也会记录在普通关卡侧。\n·相反，在普通关卡游玩神乐连奏的课题曲，不会反映到神乐连奏侧。\n·若在连奏中途放弃，分数将记为0。\n·连奏大奖赛中的级别、大奖赛积分，\n　将在连奏大奖赛期间结束时同时重置。\n·若在关卡游玩途中因通信错误窗口等返回标题画面，\n　该关卡将视为放弃。\n　建议在通信环境良好的地方游玩。\n·最终赛期（赛期5）结束后，主页画面、排行榜画面、\n　个人资料等处显示的所属级别将为最终赛期时的级别。\n　不会反映最终赛期级别排名对应的级别变化。\n　<color=#ee290c>※但级别奖励可获得反映变化后的奖励。</color>",
    "status": "approved"
   },
   {
@@ -24600,49 +24600,49 @@
   {
    "layer": "display",
    "source_sha256": "22ae779490d54c803f5b0fafc9bba8ed9966f0e9bdcf8dad293115bdfc812a77",
-   "translation": "{0}的好友云",
+   "translation": "{0}的友谊云",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "NakayoshiCloudProfileLabel",
-   "translation": "{0}的好友云",
+   "translation": "{0}的友谊云",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "15fa97f78e25426d59828e4d63a76cf4035d37689883d0fcfbe853094d810ff7",
-   "translation": "{0}的我的空间",
+   "translation": "{0}的个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "VisitSpot",
-   "translation": "{0}的我的空间",
+   "translation": "{0}的个人空间",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "b92af99b1a5cbf3b55b724dde60a71a99dd9e91d530d3d0472ad7abe0bcec09f",
-   "translation": "已向{0}的我的空间送出点赞。",
+   "translation": "已向{0}的个人空间送出点赞。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "DialogMsg7",
-   "translation": "已向{0}的我的空间送出点赞。",
+   "translation": "已向{0}的个人空间送出点赞。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "140cc205f11a34b74bc3f444bd9841648046b1fbe75f5399cb786cc83e42efd0",
-   "translation": "今天已为{0}的我的空间点过赞了。",
+   "translation": "今天已为{0}的个人空间点过赞了。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "DialogMsg7_2",
-   "translation": "今天已为{0}的我的空间点过赞了。",
+   "translation": "今天已为{0}的个人空间点过赞了。",
    "status": "approved"
   },
   {
@@ -29592,13 +29592,13 @@
   {
    "layer": "display",
    "source_sha256": "ea93a61469d39a9b410f3f96c924437e8056a6377be94b744451faabdde05d02",
-   "translation": "【<color=#ff4985>{0}</color>】\n现在可以在我的空间中设置BGM了。",
+   "translation": "【<color=#ff4985>{0}</color>】\n现在可以在个人空间中设置BGM了。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "BGMUnlocked_Msg",
-   "translation": "【<color=#ff4985>{0}</color>】\n现在可以在我的空间中设置BGM了。",
+   "translation": "【<color=#ff4985>{0}</color>】\n现在可以在个人空间中设置BGM了。",
    "status": "approved"
   },
   {
@@ -35664,25 +35664,25 @@
   {
    "layer": "display",
    "source_sha256": "cdc2edfc7e684f808afaa65c650923faa0959c85910d52fa1299b0e5d9384812",
-   "translation": "通过外出获得的梦之水滴<color_st_?1>+?1%<color_ed_?1>",
+   "translation": "通过外出获得的梦之露水<color_st_?1>+?1%<color_ed_?1>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ExpeditionSkill_Description_2010",
-   "translation": "通过外出获得的梦之水滴<color_st_?1>+?1%<color_ed_?1>",
+   "translation": "通过外出获得的梦之露水<color_st_?1>+?1%<color_ed_?1>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ExpeditionSkill_Description_3010",
-   "translation": "通过外出获得的梦之水滴<color_st_?1>+?1%<color_ed_?1>",
+   "translation": "通过外出获得的梦之露水<color_st_?1>+?1%<color_ed_?1>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ExpeditionSkill_Description_4010",
-   "translation": "通过外出获得的梦之水滴<color_st_?1>+?1%<color_ed_?1>",
+   "translation": "通过外出获得的梦之露水<color_st_?1>+?1%<color_ed_?1>",
    "status": "approved"
   },
   {
@@ -44508,13 +44508,13 @@
   {
    "layer": "display",
    "source_sha256": "5057bb8ebfd31256eb3b9095146c7c473bc3b3b5a316152f53c1efbe0045a413",
-   "translation": "要进一步推进复兴，\n仅有梦之水滴是不够的。",
+   "translation": "要进一步推进复兴，\n仅有梦之露水是不够的。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "TutorialAdv_Msg_1001601",
-   "translation": "要进一步推进复兴，\n仅有梦之水滴是不够的。",
+   "translation": "要进一步推进复兴，\n仅有梦之露水是不够的。",
    "status": "approved"
   },
   {
@@ -44862,13 +44862,13 @@
   {
    "layer": "display",
    "source_sha256": "cc0ee79c19cf0c90288664e90af786b2aa2f0bbc49a434afba989acb253fed6d",
-   "translation": "说不定能遇到很棒的我的空间……？\n觉得不错的内容就参考一下吧。",
+   "translation": "说不定能遇到很棒的个人空间……？\n觉得不错的内容就参考一下吧。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Description_2001605",
-   "translation": "说不定能遇到很棒的我的空间……？\n觉得不错的内容就参考一下吧。",
+   "translation": "说不定能遇到很棒的个人空间……？\n觉得不错的内容就参考一下吧。",
    "status": "approved"
   },
   {
@@ -52638,13 +52638,13 @@
   {
    "layer": "display",
    "source_sha256": "406034a732c92b11ddf81151447ccd4b1b575242afc0f197962837cc69d5d899",
-   "translation": "收集更多梦之滴吧！",
+   "translation": "收集更多梦之露水吧！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ExpeditionMission_Name_90206",
-   "translation": "收集更多梦之滴吧！",
+   "translation": "收集更多梦之露水吧！",
    "status": "approved"
   },
   {
@@ -54534,13 +54534,13 @@
   {
    "layer": "display",
    "source_sha256": "f42cd1f5e025a383b8189bba01163f6d8f1b2e99d4811bb54eee3da9e0e5404a",
-   "translation": "可以不消耗道具解锁爆发链接的仅限1张。\n推荐用于经常使用的SSR御灵卡。\n确定使用这张卡牌吗？\n<color=#ee290c>※第2张起需要可通过梦见签等获得的开花至宝和梦之水滴。</color>",
+   "translation": "可以不消耗道具解锁爆发链接的仅限1张。\n推荐用于经常使用的SSR御灵卡。\n确定使用这张卡牌吗？\n<color=#ee290c>※第2张起需要可通过梦见签等获得的开花至宝和梦之露水。</color>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "BurstLinkFirstUnlockCaution",
-   "translation": "可以不消耗道具解锁爆发链接的仅限1张。\n推荐用于经常使用的SSR御灵卡。\n确定使用这张卡牌吗？\n<color=#ee290c>※第2张起需要可通过梦见签等获得的开花至宝和梦之水滴。</color>",
+   "translation": "可以不消耗道具解锁爆发链接的仅限1张。\n推荐用于经常使用的SSR御灵卡。\n确定使用这张卡牌吗？\n<color=#ee290c>※第2张起需要可通过梦见签等获得的开花至宝和梦之露水。</color>",
    "status": "approved"
   },
   {
@@ -69144,13 +69144,13 @@
   {
    "layer": "display",
    "source_sha256": "1149b2ed7f1fdc58268566eb7f1648cd19a44d359d42b23df7dbac46c23404dc",
-   "translation": "解锁同好圈需要{0}个梦之滴。\n要解锁吗？",
+   "translation": "解锁同好圈需要{0}个梦之露水。\n要解锁吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClubReleaseMsg",
-   "translation": "解锁同好圈需要{0}个梦之滴。\n要解锁吗？",
+   "translation": "解锁同好圈需要{0}个梦之露水。\n要解锁吗？",
    "status": "approved"
   },
   {
@@ -73446,13 +73446,13 @@
   {
    "layer": "display",
    "source_sha256": "d8c68668432d46bcaf1f3d3e3c58af74df0e852984a930993518f83e35d85ada",
-   "translation": "镜头",
+   "translation": "射击",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Shot_LB",
-   "translation": "镜头",
+   "translation": "射击",
    "status": "approved"
   },
   {
@@ -76044,13 +76044,13 @@
   {
    "layer": "display",
    "source_sha256": "0c2b8b5c0cd526dc07f5c002736a750d4dacdbff234422d860f176c2e8087556",
-   "translation": "由于已完成2个地标的复兴，\n我的空间功能已解锁！\n\n点击主界面的“编辑”按钮，\n即可自由布置已获得的角色和装饰物。",
+   "translation": "由于已完成2个地标的复兴，\n个人空间功能已解锁！\n\n点击主界面的“编辑”按钮，\n即可自由布置已获得的角色和装饰物。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "MySpotUnlockDialogDetail",
-   "translation": "由于已完成2个地标的复兴，\n我的空间功能已解锁！\n\n点击主界面的“编辑”按钮，\n即可自由布置已获得的角色和装饰物。",
+   "translation": "由于已完成2个地标的复兴，\n个人空间功能已解锁！\n\n点击主界面的“编辑”按钮，\n即可自由布置已获得的角色和装饰物。",
    "status": "approved"
   },
   {
@@ -81264,85 +81264,85 @@
   {
    "layer": "display",
    "source_sha256": "ed8018412671870f7bdd90819e44e638bbbf8eaeeb4394b883d4285acca8b17a",
-   "translation": "好友Pt",
+   "translation": "友谊Pt",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "FriendPt",
-   "translation": "好友Pt",
+   "translation": "友谊Pt",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_103",
-   "translation": "好友Pt",
+   "translation": "友谊Pt",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_208",
-   "translation": "好友Pt",
+   "translation": "友谊Pt",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Sort_Friend",
-   "translation": "好友Pt",
+   "translation": "友谊Pt",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "f8e0843b2cf9a8233be3f84dd83f44d61d1f695bda9cfcfb9ed9d0adc9a655d2",
-   "translation": "好友Pt越多，角色越亲近",
+   "translation": "友谊Pt越多，角色越亲近",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "NakayoshiCloudTitleInfo",
-   "translation": "好友Pt越多，角色越亲近",
+   "translation": "友谊Pt越多，角色越亲近",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "b9818266c8648ae4206267c1595ea1935eb3c05410d71de36d101069b029dc3c",
-   "translation": "好友云",
+   "translation": "友谊云",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "NakayoshiCloud",
-   "translation": "好友云",
+   "translation": "友谊云",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnlockTitle_NakayoshiCloud",
-   "translation": "好友云",
+   "translation": "友谊云",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "99f66884ce15ede435a01f751db3fe66c3dab4e7644bb9cf42aa55e47e590164",
-   "translation": "好友云在满足以下条件后解锁。\n<color=#ee290c>在“少女养成”中召唤新的少女</color>",
+   "translation": "友谊云在满足以下条件后解锁。\n<color=#ee290c>在“少女养成”中召唤新的少女</color>",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnlockText_NakayoshiCloud1",
-   "translation": "好友云在满足以下条件后解锁。\n<color=#ee290c>在“少女养成”中召唤新的少女</color>",
+   "translation": "友谊云在满足以下条件后解锁。\n<color=#ee290c>在“少女养成”中召唤新的少女</color>",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "1428de9721c7703349c5990eeb9962c2063f01a12eb030557d6dcf6baa89ae99",
-   "translation": "好友云解锁",
+   "translation": "友谊云解锁",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnlockTitle_NakayoshiCloud1",
-   "translation": "好友云解锁",
+   "translation": "友谊云解锁",
    "status": "approved"
   },
   {
@@ -88398,13 +88398,13 @@
   {
    "layer": "display",
    "source_sha256": "0b77a32b61f28530f0e2db7f6e8a09652b20b57b75323a86ca649175c278ec74",
-   "translation": "主界面设置当前为御灵卡。\n要更改为我的空间并返回吗？",
+   "translation": "主界面设置当前为御灵卡。\n要更改为个人空间并返回吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "NoMySpotEditCfmDlgDetail",
-   "translation": "主界面设置当前为御灵卡。\n要更改为我的空间并返回吗？",
+   "translation": "主界面设置当前为御灵卡。\n要更改为个人空间并返回吗？",
    "status": "approved"
   },
   {
@@ -90072,1723 +90072,1723 @@
   {
    "layer": "display",
    "source_sha256": "dd470af565a27dc8f73b7a6435a701f7dafb17d72ab2e1918e538f1922211352",
-   "translation": "我的空间",
+   "translation": "个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ClearanceSpot",
-   "translation": "我的空间",
+   "translation": "个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001601",
-   "translation": "我的空间",
+   "translation": "个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001602",
-   "translation": "我的空间",
+   "translation": "个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001603",
-   "translation": "我的空间",
+   "translation": "个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001604",
-   "translation": "我的空间",
+   "translation": "个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Name_2001605",
-   "translation": "我的空间",
+   "translation": "个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "MySpot",
-   "translation": "我的空间",
+   "translation": "个人空间",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "f40ea2fbd08a7ab09491226559862a95026194b8be7a864dd4e09840ee925c3e",
-   "translation": "可设置在我的空间的背景主题",
+   "translation": "可设置在个人空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotTheme_Description_2",
-   "translation": "可设置在我的空间的背景主题",
+   "translation": "可设置在个人空间的背景主题",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "5031edb1ee76b59a2869629cada09ef93b95411e4f24006d8a0a1c156b3794c0",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10801",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10802",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10803",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10804",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_10805",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_110100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_110200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_110300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_110400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_110500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_110600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_110700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_110800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11601",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_11900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_120100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_120200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_120300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_120400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_120500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_120600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_120700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_120800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_120900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_130100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_130101",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_130200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_130300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_130400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_130500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_130600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_130700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_140100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_140200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_140300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_140400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_140500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_140600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_140700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_140800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_150100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_150200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_150300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_150400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_150500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_150600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_150700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_150800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_150900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_170100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_170200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_170300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_170400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_170500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_170600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_170700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_170800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_170900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_180100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_180200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_180300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_180400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_180500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_180600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_180700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_180800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_180900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_181000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_181100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_190100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_190200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_190300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_190400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_190500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_190600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_190700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_190800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_190900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_191100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_191200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_191300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_200100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_200200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_200300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_200400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_200500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_200600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_200700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_200800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_200900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_20100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_201000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_201001",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_201002",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_20200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_20300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_20400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_20500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_20600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_20700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_20800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_210100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_210200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_210300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_210400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_210500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_210600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_210700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_210800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_210900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_220100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_220200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_220201",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_220300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_220400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_220500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_220600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_220700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_220800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_230100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_230200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_230300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_230400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_230500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_230600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_230700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_230800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_230900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_231000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_231100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_231200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_231300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_231400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_40100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_40200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_40300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_40400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_40500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_40600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_40700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_40800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_40900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_5000100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_5000101",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_5000200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_5000201",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_5000300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_5000301",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_50100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_50200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_50300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_50400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_50500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_50600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_50700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_50800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_6000100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_6000200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_6000300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_6000400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_60100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_60200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_60300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_60400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_60500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_60600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_60700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_60800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7002600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7002700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7002800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7002900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7003900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7004000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_7004100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_70100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_70200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_70300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_70400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_70500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_70600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8000100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8000200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8000300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8000400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8000500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8000600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8000700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8000800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8000900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8001000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8001100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_8001200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_80100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_80200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_80300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_80400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_80500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_80600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_80601",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_80700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_80800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9000400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9000500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9000600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9000700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9000800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9000900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9001900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9002000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9002100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9002200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9002500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9002600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9002700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9002800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9002900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9003000",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9003100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9003200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9003300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9003400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_90100",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_90200",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_90300",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_90400",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_90500",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_90600",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_90700",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_90800",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_90900",
-   "translation": "可设置在我的空间的装饰物",
+   "translation": "可设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "28031cee20fc0d2285fc18a188931507865230bc29e3a80a90cf44bfcf62cfcf",
-   "translation": "解锁我的空间后即可使用。\n首先，让我们完成2处地标的复兴吧。",
+   "translation": "解锁个人空间后即可使用。\n首先，让我们完成2处地标的复兴吧。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "HomeStgUnlockSpotDetail",
-   "translation": "解锁我的空间后即可使用。\n首先，让我们完成2处地标的复兴吧。",
+   "translation": "解锁个人空间后即可使用。\n首先，让我们完成2处地标的复兴吧。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "ccdcbfc9376b84156745841da4333777a19f3f1e53ea1e2872adc520dab022e9",
-   "translation": "我的空间主题解锁！",
+   "translation": "个人空间主题解锁！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Release_MySpotTheme",
-   "translation": "我的空间主题解锁！",
+   "translation": "个人空间主题解锁！",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "c012e03a1eb8cf62410b7975a362b594089c29008c1d96c7c2dca3c3297f270c",
-   "translation": "我的空间未解锁",
+   "translation": "个人空间未解锁",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "HomeStgUnlockSpotDlgTitle",
-   "translation": "我的空间未解锁",
+   "translation": "个人空间未解锁",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "cf0b70ef7b4739f08320d3487a6615e65fd12614bb072b5bbb0ee27f567cce8d",
-   "translation": "编辑我的空间",
+   "translation": "编辑个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "MySpotEdit",
-   "translation": "编辑我的空间",
+   "translation": "编辑个人空间",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "275523659222028650bfb9d448e4c059e2075ebd925c74995fd8623856236138",
-   "translation": "解锁我的空间",
+   "translation": "解锁个人空间",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "MySpotUnlockDialogTitle",
-   "translation": "解锁我的空间",
+   "translation": "解锁个人空间",
    "status": "approved"
   },
   {
@@ -92730,25 +92730,25 @@
   {
    "layer": "display",
    "source_sha256": "9642c58c3795b50aa7ed2a52ee69b36f9ab7778be55a18e48eb437207c2762ff",
-   "translation": "可装饰御灵、能够设置在我的空间的装饰物",
+   "translation": "可装饰御灵、能够设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9000100",
-   "translation": "可装饰御灵、能够设置在我的空间的装饰物",
+   "translation": "可装饰御灵、能够设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9000200",
-   "translation": "可装饰御灵、能够设置在我的空间的装饰物",
+   "translation": "可装饰御灵、能够设置在个人空间的装饰物",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpotObjectItem_Description_9000300",
-   "translation": "可装饰御灵、能够设置在我的空间的装饰物",
+   "translation": "可装饰御灵、能够设置在个人空间的装饰物",
    "status": "approved"
   },
   {
@@ -94992,277 +94992,277 @@
   {
    "layer": "display",
    "source_sha256": "edaa582b649471ebfc5393a241b8b3d546121c0ddc4cdf7bf0ea0c3d306889a3",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Coin_Name_10001",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "MoneyString",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100001_ProductName_6",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100002_ProductName_6",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100003_ProductName_6",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100004_ProductName_6",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100005_ProductName_6",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100011_ProductName_16",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100012_ProductName_18",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100013_ProductName_21",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100014_ProductName_16",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100015_ProductName_6",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100021_ProductName_20",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100022_ProductName_22",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100023_ProductName_21",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_100024_ProductName_20",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_4_ProductName_30",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_7_ProductName_112",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90002_ProductName_27",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90002_ProductName_34",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90005_ProductName_27",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90008_ProductName_27",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90011_ProductName_21",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90014_ProductName_21",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90017_ProductName_21",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90020_ProductName_21",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90023_ProductName_21",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90026_ProductName_22",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90028_ProductName_16",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90029_ProductName_22",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90031_ProductName_16",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90034_ProductName_16",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90035_ProductName_22",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90037_ProductName_16",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90040_ProductName_22",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ShopProduct_90041_ProductName_16",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Yumenoshizuku",
-   "translation": "梦之水滴",
+   "translation": "梦之露水",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "59752a649e694cecd73ad1ce44b02685137ade39ae7dff49db600f61299d8b47",
-   "translation": "梦之水滴UP_R2",
+   "translation": "梦之露水UP_R2",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ExpeditionSkill_Name_2010",
-   "translation": "梦之水滴UP_R2",
+   "translation": "梦之露水UP_R2",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "0d28eb4b19e1da774dc99b0982057acc0521d12adbcd7fd8211cf2e2840234b9",
-   "translation": "梦之水滴UP_R3",
+   "translation": "梦之露水UP_R3",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ExpeditionSkill_Name_3010",
-   "translation": "梦之水滴UP_R3",
+   "translation": "梦之露水UP_R3",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "d9617662a2f0bfa569dd62dbda5c86d06e1bee4f633235adb3d37290f308e8c5",
-   "translation": "梦之水滴UP_R4",
+   "translation": "梦之露水UP_R4",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ExpeditionSkill_Name_4010",
-   "translation": "梦之水滴UP_R4",
+   "translation": "梦之露水UP_R4",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "0d19b729243ffa25c6cb311f074bdae6ab427535ef0ae43332c74b2bd626c356",
-   "translation": "收集梦之水滴吧！",
+   "translation": "收集梦之露水吧！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ExpeditionMission_Name_10071",
-   "translation": "收集梦之水滴吧！",
+   "translation": "收集梦之露水吧！",
    "status": "approved"
   },
   {
@@ -111468,37 +111468,37 @@
   {
    "layer": "display",
    "source_sha256": "b55eed4f5defa7cbc19a230bc55277339e9597bff325f5a28bf50398c4849112",
-   "translation": "为他人的我的空间点赞",
+   "translation": "为他人的个人空间点赞",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_1_Description_20",
-   "translation": "为他人的我的空间点赞",
+   "translation": "为他人的个人空间点赞",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_1_Description_33",
-   "translation": "为他人的我的空间点赞",
+   "translation": "为他人的个人空间点赞",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "4dcd84fa0f488cf5f070dfe983a00c0c39068b52b8aac4d8f71338f0d2f1bce2",
-   "translation": "为他人的我的空间点赞5次",
+   "translation": "为他人的个人空间点赞5次",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_3_Description_22",
-   "translation": "为他人的我的空间点赞5次",
+   "translation": "为他人的个人空间点赞5次",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Mission_3_Description_39",
-   "translation": "为他人的我的空间点赞5次",
+   "translation": "为他人的个人空间点赞5次",
    "status": "approved"
   },
   {
@@ -114636,13 +114636,13 @@
   {
    "layer": "display",
    "source_sha256": "60850ca704c97de246ad37d4122dc085e5f01d35657e6ae58d1a9f5cb5c572e4",
-   "translation": "恢复原状的话，似乎可以获得新的装饰物。\n我的空间或许也会更接近理想哦。",
+   "translation": "恢复原状的话，似乎可以获得新的装饰物。\n个人空间或许也会更接近理想哦。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ImageHelp_Description_2002502",
-   "translation": "恢复原状的话，似乎可以获得新的装饰物。\n我的空间或许也会更接近理想哦。",
+   "translation": "恢复原状的话，似乎可以获得新的装饰物。\n个人空间或许也会更接近理想哦。",
    "status": "approved"
   },
   {
@@ -129834,13 +129834,13 @@
   {
    "layer": "display",
    "source_sha256": "917ad92baef83fe9f3433cd3c07155c49306b363b8fdad7ef609c94fa299312b",
-   "translation": "更换的服装会反映到我的空间、同好圈空间和外出中。",
+   "translation": "更换的服装会反映到个人空间、同好圈空间和外出中。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SD_Skin_Change_Dialog_Desc",
-   "translation": "更换的服装会反映到我的空间、同好圈空间和外出中。",
+   "translation": "更换的服装会反映到个人空间、同好圈空间和外出中。",
    "status": "approved"
   },
   {
@@ -147180,13 +147180,13 @@
   {
    "layer": "display",
    "source_sha256": "6b9a2382e34734e5eb1438a8e04e8b0cf8d60f853a2f79004867a175f235a84b",
-   "translation": "还有复兴所需的能量呢。\n就用这能量“梦之露”来复兴吧。",
+   "translation": "还有复兴所需的能量呢。\n就用这能量“梦之露水”来复兴吧。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "TutorialAdv_Msg_1000501",
-   "translation": "还有复兴所需的能量呢。\n就用这能量“梦之露”来复兴吧。",
+   "translation": "还有复兴所需的能量呢。\n就用这能量“梦之露水”来复兴吧。",
    "status": "approved"
   },
   {
@@ -147582,13 +147582,13 @@
   {
    "layer": "display",
    "source_sha256": "b81695ee769c1ca726865ebcfccdf692572866aaa0cb6c7757c0e35c7e7e57c5",
-   "translation": "所需素材可通过外出获得。\n梦之滴也可通过弹幕神乐获得。",
+   "translation": "所需素材可通过外出获得。\n梦之露水也可通过弹幕神乐获得。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Advice_RevivalMaterial",
-   "translation": "所需素材可通过外出获得。\n梦之滴也可通过弹幕神乐获得。",
+   "translation": "所需素材可通过外出获得。\n梦之露水也可通过弹幕神乐获得。",
    "status": "approved"
   },
   {
@@ -153144,13 +153144,13 @@
   {
    "layer": "display",
    "source_sha256": "5b507403abbaf9b9e25967bc24f1bd50e033d64454698c11c28fa55169c71ab5",
-   "translation": "由于获得了新的少女，\n好友云已解锁！\n\n请点击角色界面的“好友云”按钮，\n查看角色之间的关系吧。",
+   "translation": "由于获得了新的少女，\n友谊云已解锁！\n\n请点击角色界面的“友谊云”按钮，\n查看角色之间的关系吧。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnlockText_NakayoshiCloud3",
-   "translation": "由于获得了新的少女，\n好友云已解锁！\n\n请点击角色界面的“好友云”按钮，\n查看角色之间的关系吧。",
+   "translation": "由于获得了新的少女，\n友谊云已解锁！\n\n请点击角色界面的“友谊云”按钮，\n查看角色之间的关系吧。",
    "status": "approved"
   },
   {
@@ -170922,13 +170922,13 @@
   {
    "layer": "display",
    "source_sha256": "b0f727ab893df441a7c2d1e47cd8ae0106c6d689304e00c134abe497b20d3f4f",
-   "translation": "当前正在显示御灵插画。\n要前往我的空间吗？",
+   "translation": "当前正在显示御灵插画。\n要前往个人空间吗？",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "NoMySpotEditMoveToDlgDetail",
-   "translation": "当前正在显示御灵插画。\n要前往我的空间吗？",
+   "translation": "当前正在显示御灵插画。\n要前往个人空间吗？",
    "status": "approved"
   },
   {
@@ -173184,25 +173184,25 @@
   {
    "layer": "display",
    "source_sha256": "ed5df5afaf132d370e6ab6f80dee02ede5077ab29aac36d856eaaaf6e24f0516",
-   "translation": "对方玩家尚未解锁好友云。",
+   "translation": "对方玩家尚未解锁友谊云。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "UnlockText_NakayoshiCloud2",
-   "translation": "对方玩家尚未解锁好友云。",
+   "translation": "对方玩家尚未解锁友谊云。",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e9e8197c3b072c6849cc296b367610d3f92ea48bc7a6f591625027851720f513",
-   "translation": "对方玩家尚未解锁我的空间。",
+   "translation": "对方玩家尚未解锁个人空间。",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "HomeStgUnlockSpotDetail_2",
-   "translation": "对方玩家尚未解锁我的空间。",
+   "translation": "对方玩家尚未解锁个人空间。",
    "status": "approved"
   },
   {
@@ -475188,7 +475188,7 @@
   {
    "layer": "display",
    "source_sha256": "d4fc6800028161d8c5a6281a8d30370c944e81cdf7270e2f949a2ea8102ea98d",
-   "translation": "你看。梦之露已经送到了哦。",
+   "translation": "你看。梦之露水已经送到了哦。",
    "status": "approved"
   },
   {
