@@ -1,7 +1,5 @@
 # KosuzuRebornPatch
 
-《弹幕神乐 Reborn》（ダンカグ Reborn）Android 版简体中文本地化补丁工具与翻译数据。
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Windows | macOS | Linux](https://img.shields.io/badge/patcher-Windows%20%7C%20macOS%20%7C%20Linux-blue.svg)](#二使用教程)
 [![Game platform: Android](https://img.shields.io/badge/game-Android%20only-3ddc84.svg)](#一项目简介)
@@ -21,7 +19,7 @@
 
 ## 一、项目简介
 
-这是《弹幕神乐 Reborn》的简体中文本地化补丁
+这是《弹幕神乐 Reborn》的简体中文本地化补丁，同时提供高刷新率开启作为可选功能。
 
 - 它由两部分组成：**离线补丁器 CLI**（`kosuzu-reborn-patch`），以及单独的**补丁载荷包**（版本适配器、原生补丁模块、翻译数据、中文字体、界面贴图）。
 - 补丁器读取**原版 APK**，在本地重新打包并签名，输出简体中文版 APK；**不会修改联网协议、账号登录、master 数据包或完整性校验逻辑**，因此不会破坏游戏联网功能。
