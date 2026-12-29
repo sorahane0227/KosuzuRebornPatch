@@ -1,7 +1,7 @@
 # Stage 4 报告：简体中文正式翻译生产（主机侧完成）
 
-- 日期：2026-12-27（v2/v3/v4/v5/v6/v7/v8/v9 更新至 2026-12-28）
-- 状态：**v9.0 为最新最终版：在 v8.1 基础上全局“景点”→“地标”、“箱庭”→“幻想箱庭”，剧情选择“はい”显示“好”（仅 display），底部“弹幕神乐”字号增大一号、“幻想箱庭”同字号同位置；新增第 3 个 UI 覆盖 bundle `layout/m_ep/img.xab`，4 张剧情入口横幅保留原主/副标题并在主标题上方新增同副标题字号/颜色中文标题行。Android 14 模拟器验证通过（原 UID 10196 / 约 3.0G 数据保留，`hooks=6`，三处 UI 覆盖 `c_ui/hako/m_ep`，中文图标、4 张剧情横幅与联网正常，无网络/崩溃错误，见 §12–§16）**
+- 日期：2026-12-27（v2/v3/v4/v5/v6/v7/v8/v9 更新至 2026-12-28；v10 标点清理、v11 Clear/地标气泡/活动页图标 更新至 2026-12-29）
+- 状态：**v11.0 为最新开发版本（bundle v0.12.0，2026-12-29）：在 v10 基础上修复 Clear 语义（仅 `PresetMenuPanel01` / `PresetClearDialogTitle` / `Cacheclear_button` 三个模板改为“清除”，保留其他“通关”）、补入 `下载中.` / `..` / `...` 显示变体、新增地标角色气泡 9,712 条（25 批）、新增活动页左下 4 图标（奖励/排行榜/说明/详情）与右下“神乐连奏”单行圆钮（字号/描边/位置对齐主界面“弹幕神乐”），并新增第 4 个 UI 覆盖 `layout/m_event/img.xab`、KZTP 条目上限提高到 500,000。payload 共 100,375 条，字形缺字 0，KZTP / bundle v0.12.0（9 文件）/ 重签 APK 通过 CLI 与 apksigner 校验；**尚未在模拟器或真机实测**（按用户要求模拟器保持关闭、物理真机未授权），待用户真机验收。历史：v9 于 Android 14 模拟器验证三处 UI 覆盖与联网通过，v10 为标点清理与最终模块修复，见 §12–§18）**
 - 目标版本：`com.dena.a12026801` 2.1.0 / versionCode 2092 / arm64-v8a
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
@@ -377,3 +377,45 @@
 - 重签 APK `_local/stage4/prod_v10/patched_stage4_v10.apk`：**120,128,944 B**，SHA-256 `766f5a912d046184c89006a17ff149ddd2c9a767497052e32bb1b137f9a5cae8`；CLI `verify` valid=true、`files_verified=8`、v1/v2/v3 true；`apksigner` v1/v2/v3 通过、证书 SHA-256 `078b07a26595817eb0b9a196167377d6a169636b5275a3f3c8dacbf992282857`（仅未保护 META-INF 警告）。
 - 模拟器 `emulator-5554` 验证（`adb -s emulator-5554 install -r` 保留 UID 10196 / 3.0G 数据）：首页中文显示、顶部“编辑/同好圈/剧情”、底部“商店/梦见签/角色/外出/幻想箱庭/弹幕神乐”正常，剧情入口横幅与气泡正常；日志 `pack ok: entries=90660 display=72524 template=18136 protected=1040 source_set=2951952190501079516`、`ui overrides: c_ui=present hako=present m_ep=present`、`ACTIVE adapter=dankagu-android-2.1.0-2092-arm64 hooks=6 translation=enabled`，无 Curl/UNITYTLS/FATAL/SIGSEGV/10017。最终重建 APK 覆盖安装后再次启动确认相同 `pack ok`/`ui overrides`/`hooks=6` 日志且无错误（`PID 5979`）；随后按用户要求停止模拟器以节省笔记本电池（`adb -s emulator-5554 emu kill`），物理真机未做任何操作。
 - 测试：Stage 3 12 项 + adapter-gen 7 项；host 89 core + 113 music-part + 18 story-script；translation-prod 34；story-prod 16；census 9；Rust workspace 2；release 6；CI 三端全部通过（详见 `docs/STAGE5_REPORT.md`）。
+
+
+## 18. 2026-12-29 v11：Clear 语义、下载变体、地标角色气泡与活动页图标
+
+### 18.1 语义修复与新增字符串
+
+- **Clear 语义修复**：`tools/translation-prod/replace_terms.py` 新增可选字段 `label_exact`（仅对 template 层按精确 label 过滤，`rule_matches_label(rule, layer, label)`；`rewrite_text(..., label=None)`）。`_local/stage4/prod_v11/clear_rules.json` 三条 template-only 规则（来自 v10 payload 90,660 条基线 `base_v10.json`）：
+  - `clear_preset_panel`：`PresetMenuPanel01` 源 `クリア` 通关→清除；
+  - `clear_preset_dialog_title`：`PresetClearDialogTitle` 源 `{0}クリア` `{0}通关`→`{0}清除`；
+  - `clear_cache_button`：`Cacheclear_button` 源 `クリア` 通关→清除。
+  - 共变更 3 条；未改 `ClearMusicNum`（仍“通关”）及 display `クリア`（sha256 `c101ca6ff865a42c44f55fcf0eb398a2b6226de8895a3e49060643dae57c41884` → “通关”）。报告 `_local/stage4/prod_v11/clear_report.json`。
+- **下载中变体**：`apply_additions.py` 追加 3 条 display（schema `kosuzu.translation_additions.v1`）：`ダウンロード中.`→`下载中.`、`ダウンロード中..`→`下载中..`、`ダウンロード中...`→`下载中...`（保留 ASCII 点数）。反汇编 `DownloadingDisp`（dump.cs:1044441，`DOWNLOAD_STRING` 4 个字面量，`UpdateCommon` RVA `0x2C14F4C` → `SetDownloadingText` RVA `0x2C15008` → `DispBase.SetUguiTextMesh` RVA `0x2C0A168` → `UIWrapperTextMeshPro.set_text` RVA `0x263C8C4` → 已 hook 的 TMP）确认走 TMP 文本路径，仅需补 display 条目；报告 `_local/stage4/prod_v11/download_additions_report.json`。应用后暂为 90,663 条（display 72,527 / template 18,136）。
+- **地标（spot）角色气泡**：从 `/common/db/sd_episode_*.dat`（33 文件，`sdEpisode[].talkList` 长 36，非空索引 0,1,7,13,19,25,31）与 `/common/db/sd_random_episode_*.dat`（90 文件，`sdRandomEpisode[].talkList` 长 5，仅索引 0）解密提取 9,764 非空出现 / 9,736 唯一（24 条已在旧 payload，待译 **9,712 条**，约 21.8 万字符，9,477 条含换行）。工作台 `_local/stage4/spot_prod/`（inventory schema `kosuzu.spot_inventory.v1`，25 批 × 400 条，末批 `spot_025` 112 条）。全部 25 批由子智能体完成（并发 ≤5、仅完成后补位），结果 schema `kosuzu.translation_batch_result.v1` 位于 `_local/stage4/spot_prod/results/spot_001..025.json`；通用 `validate_result.py` + 严格换行检查（`\n` 仅允许出现在 `。！？…` 或其后闭引号 `”’` 的行尾；禁止 `……。`、直角引号、`<style=`、`...`、中文标点后空格、`U+3000`）全部 0 errors。逐批人工修正句中新行错误（如 `spot_009`、`spot_013`、`spot_016`、`spot_018`、`spot_019`，`spot_024` 的 57 处句中换行已确定性合并，`spot_025` 最终 0 处），最终全 25 批校验 issues 0。
+- **合并**：`merge_translations.py --work-dir _local/stage4/prod_v11/spot_merge --results-dir _local/stage4/spot_prod/results --base _local/stage4/prod_v11/payload/zh_Hans.json --out .../merged_zh_Hans.json --report _local/stage4/prod_v11/spot_merge_report.json` → processed 9,712，new_display 9,712，总 **100,375** 条（display **82,239** / template **18,136**；protected 1,040）；告警 130 = 129 `protected_substring_changed`（短假名普通词子串误报）+ 1 `kana_remaining`（`d:746365ae156335122bd0b77a52b757c440ae9992a4d2baa7b378dfce25d2930e`，源 `アガサクリスQが\n原作の神楽…\nいや、ないな` → `アガサクリスQ为原作的神乐……\n不，没有这回事。`，保留原作作者名，人工复核 benign）。合并结果以 indent=1 + 末尾换行写回 `payload/translations/zh_Hans.json` 与 `_local/stage4/prod_v11/payload/zh_Hans.json`：**20,355,844 B**，SHA-256 `abc36fb55ff676d0c026cced20626b77c53e34b8bea2b8007c2ca6fba471292a`。
+- 历史 `payload/translations/term_replacements_zh_Hans.json` 保持 14 条全局规则不变；Clear 的 label 级修订仅保存在本地工作区规则与本节记录。
+
+### 18.2 字形审计、术语审计与 KZTP 上限
+
+- `audit_terminology.py --translations payload/translations/zh_Hans.json --out _local/stage4/prod_v11/terminology_audit.json`：扫描 100,375 条，error 0，warning 1（`narrative_heroine` display sha `1958ee0c…`，自然叙述保留），`legacy_club`/`legacy_spot`/`bare_hakoniwa` 0，ok true。
+- 字形审计（普通 `python3`）：`_local/stage4/prod_v11/glyph_audit.json`，entries 100,375 / checked_code_points **1,666,843** / missing 0。
+- 首次构建 KZTP 报 `error: too many entries`（旧上限 100,000）。将条目上限 **100,000 → 500,000** 同步修改到四处：`tools/translation-pack/build_translation_pack.py:30`（`MAX_ENTRIES = 500000`）、`native/kosuzu_patch/core/translation_pack_format.h:15`（`kMaxEntries = 500000u`）、`crates/patch-core/src/kztp.rs:7`（`MAX_ENTRIES: usize = 500_000`）、`docs/TRANSLATION_PACK.md`。新增回归测试 `PackEntryLimitTests.test_pack_accepts_more_than_one_hundred_thousand_entries`（tests/translation-prod，100,005 条 display）与 Rust `entry_limit_covers_v11_payload`。
+- 重新构建 KZTP `_local/stage4/prod_v11/payload/kosuzu_zh_hans.bin`：**11,003,370 B**，SHA-256 `abb42661595e3ba372ace6a674cdc2e17c459f9e05b3b3642fc19f617515e1f5`，`source_set_id` `16217986433265707005`，CRC32 `3340669850`，display 82,239 / template 18,136 / protected 1,040，skipped []。
+
+### 18.3 活动页图标与新 UI 覆盖（m_event）
+
+- 用户截图 #31 对应 5 个目标贴图（均在 SpriteAtlas，工具重写完整 ETC2 块并校验其余字节不变）：
+  - 活动页左下 4 图标（`m_event/img.xab`，Texture2D 实际 100×100；`EVENT_ICON_SPECS` / `EVENT_ICON_STYLE`，字色 (102,85,68)、stroke 1、ink 17、cx 50 / cy 76 / max_w 74；清理区 `arr[66:86,10:90]` 采样背景 (255,249,241)）：`btn_m_event_sub_2` 报酬→**奖励**、`sub_3` 排名→**排行榜**、`sub_4` 说明→**说明**、`sub_5` 详细→**详情**；不修改未在截图的 `sub_1`（キャラ詳細）。
+  - 右下圆形按钮 `c_ui/img.xab` 的 `btn_c_ui_home_br_8`（180×180，原 カグラ/メドレー 两行）：按用户 m18421 改为**单行“神乐连奏”**，与主界面“弹幕神乐”一致：ink 21、stroke 2、字色 (85,68,51)、中心 (96,150)、max_w 150、清字范围 rows (120,165) / x (58,136)（覆盖旧 `ー` 残留）、`smooth_iters=120` 的掩膜内 4 邻域调和松弛消除横向条纹；`MEDLEY_BUTTON`/`MEDLEY_STYLE`。`btn_c_ui_home_br_7`（おでかけ）不改。
+- 工具最终一次运行 26 个 Texture2D（`textures_changed=26`；c_ui 11 / hako 7 / m_ep 4 / m_event 4），输出 `_local/stage4/prod_v11/ui_built/`（报告 `_local/stage4/prod_v11/ui_localization_report.json`，schema `kosuzu.ui_image_localization.v1`；预览 `/tmp/kp_v11_new5b.png`、`/tmp/kp_v11_br8_zoom2.png` 已目视确认）：
+  - `layout_c_ui_img.xab` 2,086,142 B SHA-256 `ba7095950a5a30f2aa3ef85819e5eff243faa35d9ccc6e018c68247fd77b43da`；
+  - `layout_hako_img.xab` 2,791,829 B `eca3332a4acd833d395279ef33d178871c76f757d2afdecfe7d259afd9828cde`；
+  - `layout_m_ep_img.xab` 1,394,929 B `5a5addad455ca897b340d605fc178128431e9b465ffc737862fe87c7ac33046b`；
+  - `layout_m_event_img.xab` 1,331,701 B `f74f03c1f3f5633650e862ff6e740eca7daf4611ce12121579ddce04e91802c5`。
+- 原生第 4 个 UI 覆盖：`native/kosuzu_patch/platform/android/patch_runtime.cpp` 在既有 `IsEmbeddedBundle` hook（仍 6 个 hook）增加 `layout/m_event/img.xab` 条件（`g_ui_m_event_override`/`g_ui_logged_m_event`），启动检测 `asset_exists` 并记录 `ui overrides: c_ui=... hako=... m_ep=... m_event=...`，命中时 INFO `ui override embedded: layout/m_event/img.xab`，shutdown 清零。重新构建模块 `_local/stage2/build_native/libkosuzu_patch.so`：**253,488 B**，SHA-256 `0a1e76a6a49b35c21ce32a60eb2228fc31f1fdd9facd577867e177731495d8c7`。
+- Rust：`bundle.rs` 新增可选第 9 角色 `ui_m_event_img`（`ui/layout/m_event/img.xab` → `assets/layout/m_event/img.xab`，ZIP STORED，校验 `UnityFS`），OPTIONAL 4 / ALL 9；`patcher.rs` 匹配分支；CLI `bundle create --ui-m-event-image`；`patcher-app` 补齐变体字段与 `#[arg(long = "ui-m-event-image")]`。Stage 3 `test_stage3.py` 的 `create_bundle` 增加 `ui_m_event_image`，`test_optional_ui_image_bundles` 断言 9 角色 / 9 文件均 ZIP_STORED 且内容一致。版本升至 **0.12.0**（`Cargo.toml`、`Cargo.lock`、`.github/workflows/cli-cross-platform.yml` `RELEASE_VERSION`）。
+
+### 18.4 v11 产物与验证边界
+
+- Bundle `_local/stage4/prod_v11/bundle` **v0.12.0**（id `dankagu-zh-hans-2092`，9 文件，`bundle_create.json`/`bundle_verify.json` 已刷新）：adapter 3,994 B `b0ad8614…`（6 hooks，未变）；module 253,488 B `0a1e76a6…`；wrapper 15,040 B `7473eab2…`；translation 11,003,370 B `abb42661…`；font 21,996,998 B `681263c5…`；ui_c_ui_img 2,086,142 B `ba709595…`；ui_hako_img 2,791,829 B `eca3332a…`；ui_m_ep_img 1,394,929 B `5a5addad…`；ui_m_event_img 1,331,701 B `f74f03c1…`。bundle verify：file_count 9、crc32 3340669850、source_set 16217986433265707005、entry 100375、display 82239、template 18136、protected 1040。
+- 重签 APK `_local/stage4/prod_v11/patched_stage4_v11.apk`：**122,032,458 B**，SHA-256 `d7da346a973dc91e028061380986aa1ce84af50803ee4fce01cd39cd89f8056d`；CLI `verify` valid=true、`files_verified=9`、v1/v2/v3 true、app_label `东方弹幕神乐 Reborn`，包名/版本不变（`com.dena.a12026801`、2.1.0 / 2092、minSdk 23）；`apksigner` v1/v2/v3 通过，证书 SHA-256 `078b07a26595817eb0b9a196167377d6a169636b5275a3f3c8dacbf992282857`（仅未保护 META-INF 警告）。报告 `patch_result.json`、`apk_verify.json`、`apksigner_verify.txt` 位于 `_local/stage4/prod_v11/`。
+- **未在模拟器或真机运行**：遵守用户 m16668 电池要求（模拟器保持关闭）及 m17901 物理真机需用户连接/授权。地标气泡在运行时预期经已 hook 的 TMP 文本路径显示（`HakoniwaSpotCharacterControl.StateTalk` Start RVA `0x2C51EBC` 读取 `SDEpisodeParam.SpotTweetParam.text`），需在真机日志中确认为 `apply display` 及气泡中文显示；5 个新图标、Clear 修订、下载中变体与联网回归同样待用户真机验收。
+- 测试：translation-prod 37（含 label_exact、100k+ 条目上限回归）；Rust workspace 3（含 entry_limit_covers_v11_payload）；host 89 core + 113 music-part + 18 story-script；stage3 12 + adapter-gen 7；story-prod 16；census 9；release 9。全部通过。

@@ -5,7 +5,8 @@ The payload contains only translations plus display source hashes or template
 labels.  Source strings come from the local, gitignored inventory.  Every
 modified entry is re-validated with the same display-pair and extra-token
 checks used by the translation-pack builder.  Rules can be limited by source
-context (``source_contains`` or ``source_exact``) and by layer.
+context (``source_contains`` or ``source_exact``), by layer, and — for
+template entries — by exact label (``label_exact``).
 """
 from __future__ import annotations
 
@@ -62,12 +63,15 @@ def load_rules(source: str | Path | dict) -> list[dict]:
             raise TermReplaceError(f"rules[{i}].source_contains must be an array of non-empty strings")
         if exact is not None and (not isinstance(exact, list) or not all(isinstance(x, str) and x for x in exact)):
             raise TermReplaceError(f"rules[{i}].source_exact must be an array of non-empty strings")
+        label_exact = rule.get("label_exact")
+        if label_exact is not None and (not isinstance(label_exact, list) or not all(isinstance(x, str) and x for x in label_exact)):
+            raise TermReplaceError(f"rules[{i}].label_exact must be an array of non-empty strings")
         layers = rule.get("layers", ["display", "template"])
         if not isinstance(layers, list) or not layers or any(x not in ("display", "template") for x in layers):
             raise TermReplaceError(f"rules[{i}].layers must contain display/template")
         out.append({"id": rid, "replace": old, "with": new,
                     "source_contains": contains or [], "source_exact": exact or [],
-                    "layers": layers})
+                    "label_exact": label_exact or [], "layers": layers})
     return out
 
 
@@ -79,8 +83,15 @@ def rule_matches_source(rule: dict, source: str) -> bool:
     return True
 
 
+def rule_matches_label(rule: dict, layer: str, label: str | None) -> bool:
+    label_exact = rule.get("label_exact") or []
+    if not label_exact:
+        return True
+    return layer == "template" and label in label_exact
+
+
 def rewrite_text(source: str, translation: str, rules: list[dict],
-                 layer: str = "display") -> tuple[str, dict[str, int]]:
+                 layer: str = "display", label: str | None = None) -> tuple[str, dict[str, int]]:
     """Return (new_translation, {rule_id: occurrences})."""
     text = translation
     counts: dict[str, int] = {}
@@ -88,6 +99,8 @@ def rewrite_text(source: str, translation: str, rules: list[dict],
         if layer not in rule["layers"]:
             continue
         if not rule_matches_source(rule, source):
+            continue
+        if not rule_matches_label(rule, layer, label):
             continue
         n = text.count(rule["replace"])
         if n:
@@ -156,8 +169,9 @@ def replace_terms(doc: dict, inventory: dict, rules: list[dict]) -> tuple[dict, 
         matched_rules: set[str] = set()
         matched_sources: list[str] = []
         # Rewrite once using a source variant that matches at least one rule.
+        label = entry.get("label") if layer == "template" else None
         for source in sources:
-            candidate, counts = rewrite_text(source, translation, rules, layer)
+            candidate, counts = rewrite_text(source, translation, rules, layer, label)
             if counts:
                 new_translation = candidate
                 matched_rules.update(counts)
@@ -178,7 +192,7 @@ def replace_terms(doc: dict, inventory: dict, rules: list[dict]) -> tuple[dict, 
         for rid in matched_rules:
             per_rule[rid]["changed_entries"] += 1
             occurrences = sum(
-                rewrite_text(source, translation, [r for r in rules if r["id"] == rid], layer)[1].get(rid, 0)
+                rewrite_text(source, translation, [r for r in rules if r["id"] == rid], layer, label)[1].get(rid, 0)
                 for source in matched_sources
             )
             per_rule[rid]["occurrences"] += occurrences

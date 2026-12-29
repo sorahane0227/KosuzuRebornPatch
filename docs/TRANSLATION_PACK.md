@@ -19,8 +19,8 @@ KZTP 是只读、零拷贝查询的翻译包：构建期完成校验与哈希预
 | 6 | `u16` | header_size | `64` |
 | 8 | `u32` | total_size | 必须等于文件大小 |
 | 12 | `u32` | flags | 必须为 `0` |
-| 16 | `u32` | entry_count | 翻译条目数，≤ 100000 |
-| 20 | `u32` | protected_count | 受保护原文条目数，≤ 100000 |
+| 16 | `u32` | entry_count | 翻译条目数，≤ 500000 |
+| 20 | `u32` | protected_count | 受保护原文条目数，≤ 500000 |
 | 24 | `u32` | entries_offset | 必须为 `64` |
 | 28 | `u32` | protected_offset | 必须为 `entries_offset + entry_count * 32` |
 | 32 | `u32` | blob_offset | 必须为 `protected_offset + protected_count * 16`，且为偶数 |

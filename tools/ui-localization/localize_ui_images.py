@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Localize the reviewed baked-text UI icon and episode-banner textures.
 
-Only the textures listed in TAB_SPECS / CIRCLE_SPECS / BANNER_SPECS are
-rewritten.  For the tab and circle icons the old baked label is erased inside
+Only the textures listed in TAB_SPECS / CIRCLE_SPECS / EVENT_ICON_SPECS /
+BANNER_SPECS are rewritten.  For the tab and circle icons the old baked label is erased inside
 the icon's existing plaque area, then Simplified Chinese text is drawn with a
 matching ink height, stroke and sampled text colour.  For the four episode
 banners both original Japanese lines are left untouched and a Chinese line
@@ -15,7 +15,8 @@ metadata remain byte-for-byte untouched.
 
 The tool expects original (decrypted, UnityFS) bundles, e.g. the stock
 ``layout/c_ui/img.xab`` extracted from the APK and the downloaded
-``layout/hako/img.xab`` / ``layout/m_ep/img.xab`` from the device asset cache.
+``layout/hako/img.xab`` / ``layout/m_ep/img.xab`` / ``layout/m_event/img.xab``
+from the device asset cache.
 It is an offline build tool; generated bundles contain game artwork and stay
 under gitignored ``_local/``.
 """
@@ -66,6 +67,34 @@ CIRCLE_SPECS = {
 }
 
 CIRCLE_STYLE = {"color": (85, 68, 51), "stroke": 2}
+
+# Extra circular home button (180x180): カグラ / メドレー on the gold lower
+# plaque.  Original ink occupies rows 122..161, x 63..131.  The single-line
+# translation matches the main 「弹幕神乐」 button (ink 21, centre 96/150,
+# max width 150, stroke 2) so both large circular buttons look consistent.
+# (lines with (text, center_x, center_y), ink_height_px, rows, x_range, max_w)
+MEDLEY_BUTTON = {
+    "texture": "btn_c_ui_home_br_8",
+    "translation": "神乐连奏",
+    "lines": [("神乐连奏", 96, 150)],
+    "ink_height_px": 21,
+    "rows": (120, 165),
+    "x_range": (58, 136),
+    "max_width_px": 150,
+    "smooth_iters": 120,
+}
+MEDLEY_STYLE = {"color": (85, 68, 51), "stroke": 2}
+
+# Event screen bottom-left icons (100x100): cream tile + ribbon plaque with
+# original text ink rows 68..84, core colour (102, 85, 68).
+# (translation, center_x, center_y, ink_height_px, max_width_px)
+EVENT_ICON_SPECS = {
+    "btn_m_event_sub_2": ("奖励", 50, 76, 17, 74),
+    "btn_m_event_sub_3": ("排行榜", 50, 76, 17, 74),
+    "btn_m_event_sub_4": ("说明", 50, 76, 17, 74),
+    "btn_m_event_sub_5": ("详情", 50, 76, 17, 74),
+}
+EVENT_ICON_STYLE = {"color": (102, 85, 68), "stroke": 1}
 
 # Episode menu banners (736x140).  The original main title and subtitle stay
 # untouched; a new Chinese line translating the main title is inserted in the
@@ -173,9 +202,27 @@ def clean_tab(img: Image.Image) -> tuple[Image.Image, tuple[int, int, int]]:
     return Image.fromarray(arr), bg
 
 
+def clean_event_tab(img: Image.Image) -> tuple[Image.Image, tuple[int, int, int]]:
+    """Erase baked label ink from an event icon's lower ribbon plaque."""
+    arr = np.array(img).copy()
+    inner = arr[67:84, 12:88, :3].reshape(-1, 3)
+    vals, counts = np.unique(inner, axis=0, return_counts=True)
+    bg = tuple(int(v) for v in vals[counts.argmax()])
+    # Original ink rows 68..84; outline rows (y<=65, y>=87, x<=9, x>=90)
+    # stay untouched.
+    arr[66:86, 10:90, :3] = bg
+    arr[66:86, 10:90, 3] = 255
+    return Image.fromarray(arr), bg
+
+
 def clean_circle(img: Image.Image, rows: tuple[int, int],
-                 xr: tuple[int, int]) -> Image.Image:
-    """Remove dark label ink from the gold plaque and inpaint row-wise."""
+                 xr: tuple[int, int], smooth_iters: int = 0) -> Image.Image:
+    """Remove dark label ink from the gold plaque and inpaint row-wise.
+
+    A large erased area can show faint horizontal banding from row-wise
+    interpolation; ``smooth_iters`` applies harmonic (4-neighbour) relaxation
+    inside the mask so the gradient blends into the surrounding plaque.
+    """
     a = np.array(img).astype(int)
     height, width = a.shape[:2]
     r, g, b, alpha = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
@@ -225,6 +272,13 @@ def clean_circle(img: Image.Image, rows: tuple[int, int],
                 continue
             out[y, x, :3] = c
             out[y, x, 3] = 255
+    if smooth_iters > 0 and mask.any():
+        cur = out[..., :3].copy()
+        for _ in range(smooth_iters):
+            p = np.pad(cur, ((1, 1), (1, 1), (0, 0)), mode="edge")
+            avg = (p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) * 0.25
+            cur[mask] = avg[mask]
+        out[..., :3] = cur
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
@@ -455,11 +509,14 @@ def edit_bundle(src: Path, dst: Path, edits: dict[str, Image.Image],
 
 def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
              report_path: Path | None = None, preview_dir: Path | None = None,
-             m_ep_src: Path | None = None) -> dict:
+             m_ep_src: Path | None = None,
+             m_event_src: Path | None = None) -> dict:
     if not font_path.exists():
         raise UiLocalizeError(f"font not found: {font_path}")
     if m_ep_src is not None and not m_ep_src.exists():
         raise UiLocalizeError(f"m_ep bundle not found: {m_ep_src}")
+    if m_event_src is not None and not m_event_src.exists():
+        raise UiLocalizeError(f"m_event bundle not found: {m_event_src}")
     c_textures = load_textures(c_ui_src)
     h_textures = load_textures(hako_src)
 
@@ -490,6 +547,48 @@ def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
                       "ink_height_px": ink_h, "stroke_px": CIRCLE_STYLE["stroke"],
                       "max_width_px": max_w, "render_center": [cx, cy],
                       "rendered_width": size[0], "rendered_height": size[1]}
+
+    medley_name = MEDLEY_BUTTON["texture"]
+    if medley_name not in c_textures:
+        raise UiLocalizeError(f"target medley texture not found: {medley_name}")
+    medley_img = clean_circle(c_textures[medley_name], MEDLEY_BUTTON["rows"],
+                              MEDLEY_BUTTON["x_range"],
+                              MEDLEY_BUTTON.get("smooth_iters", 0))
+    medley_sizes = []
+    for line, cx, cy in MEDLEY_BUTTON["lines"]:
+        medley_sizes.append(paint_text(
+            medley_img, line, cx, cy, MEDLEY_BUTTON["ink_height_px"],
+            MEDLEY_STYLE["color"], font_path, MEDLEY_STYLE["stroke"],
+            MEDLEY_BUTTON["max_width_px"]))
+    c_edits[medley_name] = medley_img
+    meta[medley_name] = {
+        "translation": MEDLEY_BUTTON["translation"],
+        "translation_lines": [line for line, _, _ in MEDLEY_BUTTON["lines"]],
+        "color_rgb": list(MEDLEY_STYLE["color"]),
+        "ink_height_px": MEDLEY_BUTTON["ink_height_px"],
+        "stroke_px": MEDLEY_STYLE["stroke"],
+        "max_width_px": MEDLEY_BUTTON["max_width_px"],
+        "render_centers": [[cx, cy] for _, cx, cy in MEDLEY_BUTTON["lines"]],
+        "rendered_sizes": [list(sz) for sz in medley_sizes],
+    }
+
+    mevent_edits: dict[str, Image.Image] = {}
+    if m_event_src is not None:
+        mevent_textures = load_textures(m_event_src)
+        for name, (text, cx, cy, ink_h, max_w) in EVENT_ICON_SPECS.items():
+            if name not in mevent_textures:
+                raise UiLocalizeError(f"target event icon texture not found: {name}")
+            img, bg = clean_event_tab(mevent_textures[name])
+            size = paint_text(img, text, cx, cy, ink_h, EVENT_ICON_STYLE["color"],
+                              font_path, EVENT_ICON_STYLE["stroke"], max_w)
+            mevent_edits[name] = img
+            meta[name] = {
+                "translation": text, "color_rgb": list(EVENT_ICON_STYLE["color"]),
+                "ink_height_px": ink_h, "stroke_px": EVENT_ICON_STYLE["stroke"],
+                "max_width_px": max_w, "render_center": [cx, cy],
+                "rendered_width": size[0], "rendered_height": size[1],
+                "plaque_bg_rgb": list(bg),
+            }
 
     mep_edits: dict[str, Image.Image] = {}
     if m_ep_src is not None:
@@ -533,6 +632,10 @@ def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
     if m_ep_src is not None:
         m_out = out_dir / "layout_m_ep_img.xab"
         edit_bundle(m_ep_src, m_out, mep_edits, "m_ep/img.xab", textures, preview_dir)
+    mevent_out = None
+    if m_event_src is not None:
+        mevent_out = out_dir / "layout_m_event_img.xab"
+        edit_bundle(m_event_src, mevent_out, mevent_edits, "m_event/img.xab", textures, preview_dir)
     for t in textures:
         t.update(meta[t["texture"]])
     inputs = {
@@ -551,6 +654,12 @@ def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
         outputs["m_ep_img"] = {"file": m_out.name, "sha256": sha256_file(m_out),
                                "size": m_out.stat().st_size,
                                "apk_path": "assets/layout/m_ep/img.xab"}
+    if m_event_src is not None and mevent_out is not None:
+        inputs["m_event_img"] = {"file": m_event_src.name, "sha256": sha256_file(m_event_src),
+                                 "size": m_event_src.stat().st_size}
+        outputs["m_event_img"] = {"file": mevent_out.name, "sha256": sha256_file(mevent_out),
+                                  "size": mevent_out.stat().st_size,
+                                  "apk_path": "assets/layout/m_event/img.xab"}
     report = {
         "schema": REPORT_SCHEMA,
         "font": {"file": font_path.name, "sha256": sha256_file(font_path), "size": font_path.stat().st_size},
@@ -572,6 +681,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="original UnityFS layout/hako/img.xab (contains edit toolbar tabs)")
     parser.add_argument("--m-ep-img", type=Path,
                         help="original UnityFS layout/m_ep/img.xab (contains four episode menu banners)")
+    parser.add_argument("--m-event-img", type=Path,
+                        help="original UnityFS layout/m_event/img.xab (contains event helper icons)")
     parser.add_argument("--font", required=True, type=Path, help="Noto Sans CJK SC OTF used to draw zh-Hans labels")
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--report", type=Path)
@@ -579,7 +690,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         report = localize(args.c_ui_img, args.hako_img, args.font, args.out_dir,
-                          args.report, args.preview_dir, m_ep_src=args.m_ep_img)
+                          args.report, args.preview_dir, m_ep_src=args.m_ep_img,
+                          m_event_src=args.m_event_img)
     except (UiLocalizeError, OSError, KeyError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

@@ -93,9 +93,11 @@ int g_enabled_hook_count = 0;
 int g_ui_c_ui_override = 0;     // atomic: localized c_ui/img.xab present in APK
 int g_ui_hako_override = 0;     // atomic: localized hako/img.xab present in APK
 int g_ui_m_ep_override = 0;     // atomic: localized m_ep/img.xab present in APK
+int g_ui_m_event_override = 0;  // atomic: localized m_event/img.xab present in APK
 int g_ui_logged_cui = 0;        // atomic
 int g_ui_logged_hako = 0;       // atomic
 int g_ui_logged_m_ep = 0;       // atomic
+int g_ui_logged_m_event = 0;    // atomic
 
 // Bounded thread-safe dedup log set (only used for diagnostics).
 struct DedupSet {
@@ -347,7 +349,7 @@ extern "C" bool kosuzu_hook_set_command_list(void* self, void* file) {
 }
 
 // AssetBundleProvider.IsEmbeddedBundle(string): when the patched APK ships a
-// localized layout/{c_ui,hako,m_ep}/img.xab under assets/, force the original
+// localized layout/{c_ui,hako,m_ep,m_event}/img.xab under assets/, force the original
 // embedded path so Unity loads it through Application.streamingAssetsPath
 // instead of the downloaded cache. Without those assets this is passthrough.
 extern "C" bool kosuzu_hook_is_embedded_bundle(void* self, void* name) {
@@ -359,6 +361,7 @@ extern "C" bool kosuzu_hook_is_embedded_bundle(void* self, void* name) {
     const bool cui_asset = __atomic_load_n(&g_ui_c_ui_override, __ATOMIC_ACQUIRE) != 0;
     const bool hako_asset = __atomic_load_n(&g_ui_hako_override, __ATOMIC_ACQUIRE) != 0;
     const bool mep_asset = __atomic_load_n(&g_ui_m_ep_override, __ATOMIC_ACQUIRE) != 0;
+    const bool mevent_asset = __atomic_load_n(&g_ui_m_event_override, __ATOMIC_ACQUIRE) != 0;
     bool hit = false;
     bool first = false;
     if (cui_asset && utf16_equals_ascii_units(key, key_len, "layout/c_ui/img.xab")) {
@@ -370,6 +373,9 @@ extern "C" bool kosuzu_hook_is_embedded_bundle(void* self, void* name) {
     } else if (mep_asset && utf16_equals_ascii_units(key, key_len, "layout/m_ep/img.xab")) {
         hit = true;
         first = __atomic_exchange_n(&g_ui_logged_m_ep, 1, __ATOMIC_ACQ_REL) == 0;
+    } else if (mevent_asset && utf16_equals_ascii_units(key, key_len, "layout/m_event/img.xab")) {
+        hit = true;
+        first = __atomic_exchange_n(&g_ui_logged_m_event, 1, __ATOMIC_ACQ_REL) == 0;
     }
     if (hit && first && kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
         kosuzu::platform::log_utf16(ANDROID_LOG_INFO, "ui override embedded: ", key, key_len);
@@ -553,15 +559,18 @@ void* loader_main(void*) {
     const bool cui_override = platform::asset_exists(g_vm, "layout/c_ui/img.xab");
     const bool hako_override = platform::asset_exists(g_vm, "layout/hako/img.xab");
     const bool mep_override = platform::asset_exists(g_vm, "layout/m_ep/img.xab");
+    const bool mevent_override = platform::asset_exists(g_vm, "layout/m_event/img.xab");
     __atomic_store_n(&g_ui_c_ui_override, cui_override ? 1 : 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_hako_override, hako_override ? 1 : 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_m_ep_override, mep_override ? 1 : 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ui_m_event_override, mevent_override ? 1 : 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_cui, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_hako, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_m_ep, 0, __ATOMIC_RELEASE);
-    platform::log_printf(ANDROID_LOG_INFO, "ui overrides: c_ui=%s hako=%s m_ep=%s",
+    __atomic_store_n(&g_ui_logged_m_event, 0, __ATOMIC_RELEASE);
+    platform::log_printf(ANDROID_LOG_INFO, "ui overrides: c_ui=%s hako=%s m_ep=%s m_event=%s",
                          cui_override ? "present" : "absent", hako_override ? "present" : "absent",
-                         mep_override ? "present" : "absent");
+                         mep_override ? "present" : "absent", mevent_override ? "present" : "absent");
 
     g_string_new_utf16 = reinterpret_cast<Il2CppStringNewUtf16Fn>(string_api);
     g_wbarrier_set_field = reinterpret_cast<Il2CppWbarrierSetFieldFn>(wbarrier_api);
@@ -635,9 +644,11 @@ extern "C" __attribute__((visibility("default"))) void kosuzu_patch_shutdown(voi
     __atomic_store_n(&g_ui_c_ui_override, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_hako_override, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_m_ep_override, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ui_m_event_override, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_cui, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_hako, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_m_ep, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_ui_logged_m_event, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_init_started, 0, __ATOMIC_RELEASE);
 }
 

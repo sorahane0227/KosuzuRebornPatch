@@ -183,6 +183,9 @@ enum BundleCommands {
         /// 可选：已本地化界面图标包 assets/layout/m_ep/img.xab（UnityFS）。
         #[arg(long)]
         ui_m_ep_image: Option<PathBuf>,
+        /// 可选：已本地化界面图标包 assets/layout/m_event/img.xab（UnityFS）。
+        #[arg(long = "ui-m-event-image")]
+        ui_m_event_image: Option<PathBuf>,
         /// 补丁包输出目录。
         #[arg(long)]
         out: PathBuf,
@@ -447,7 +450,7 @@ fn dispatch(command: &Commands) -> Result<Value> {
             }
         },
         Commands::Bundle { command } => match command {
-            BundleCommands::Create { adapter, module, wrapper, translation, font, ui_c_ui_image, ui_hako_image, ui_m_ep_image, out, bundle_id, version, force } => {
+            BundleCommands::Create { adapter, module, wrapper, translation, font, ui_c_ui_image, ui_hako_image, ui_m_ep_image, ui_m_event_image, out, bundle_id, version, force } => {
                 let req = BundleCreateRequest {
                     adapter: adapter.clone(),
                     module: module.clone(),
@@ -457,6 +460,7 @@ fn dispatch(command: &Commands) -> Result<Value> {
                     ui_c_ui_image: ui_c_ui_image.clone(),
                     ui_hako_image: ui_hako_image.clone(),
                     ui_m_ep_image: ui_m_ep_image.clone(),
+                    ui_m_event_image: ui_m_event_image.clone(),
                     out: out.clone(),
                     bundle_id: bundle_id.clone(),
                     version: version.clone(),

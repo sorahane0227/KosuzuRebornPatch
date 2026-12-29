@@ -453,7 +453,7 @@ pub fn patch_apk_bytes(original: &[u8], bundle: &PatchBundle, key: &KeyMaterial)
     // or are appended when (as with hako/img.xab) the stock APK lacks them.
     let mut ui_overrides: Vec<(&str, &[u8])> = Vec::new();
     for f in &bundle.manifest.files {
-        if matches!(f.role, BundleRole::UiCUiImg | BundleRole::UiHakoImg | BundleRole::UiMEpImg) {
+        if matches!(f.role, BundleRole::UiCUiImg | BundleRole::UiHakoImg | BundleRole::UiMEpImg | BundleRole::UiMEventImg) {
             ui_overrides.push((f.apk_path.as_str(), bundle.role(f.role)));
         }
     }

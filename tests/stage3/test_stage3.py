@@ -75,7 +75,8 @@ class Stage3CliTests(unittest.TestCase):
 
     def create_bundle(self, *, adapter=None, out_name="bundle", version="0.2.0",
                       force=False, translation=None, ui_c_ui_image=None,
-                      ui_hako_image=None, ui_m_ep_image=None) -> Path:
+                      ui_hako_image=None, ui_m_ep_image=None,
+                      ui_m_event_image=None) -> Path:
         out = self.root / out_name
         args = [
             "bundle", "create",
@@ -94,6 +95,8 @@ class Stage3CliTests(unittest.TestCase):
             args += ["--ui-hako-image", str(ui_hako_image)]
         if ui_m_ep_image is not None:
             args += ["--ui-m-ep-image", str(ui_m_ep_image)]
+        if ui_m_event_image is not None:
+            args += ["--ui-m-event-image", str(ui_m_event_image)]
         if force:
             args.append("--force")
         data = self.cli(*args)
@@ -235,35 +238,41 @@ class Stage3CliTests(unittest.TestCase):
         cui = self.root / "ui_c_ui_img.xab"
         hako = self.root / "ui_hako_img.xab"
         m_ep = self.root / "ui_m_ep_img.xab"
+        m_event = self.root / "ui_m_event_img.xab"
         cui.write_bytes(b"UnityFS\0fixture-c-ui-image-bundle")
         hako.write_bytes(b"UnityFS\0fixture-hako-image-bundle")
         m_ep.write_bytes(b"UnityFS\0fixture-m-ep-image-bundle")
-        bundle = self.create_bundle(out_name="bundle-ui", version="0.8.0",
+        m_event.write_bytes(b"UnityFS\0fixture-m-event-image-bundle")
+        bundle = self.create_bundle(out_name="bundle-ui", version="0.9.0",
                                     ui_c_ui_image=cui, ui_hako_image=hako,
-                                    ui_m_ep_image=m_ep)
+                                    ui_m_ep_image=m_ep, ui_m_event_image=m_event)
         manifest = json.loads((bundle / "manifest.json").read_text())
         roles = {f["role"]: f for f in manifest["files"]}
         self.assertEqual(set(roles), {"adapter", "module", "wrapper", "translation", "font",
-                                      "ui_c_ui_img", "ui_hako_img", "ui_m_ep_img"})
+                                      "ui_c_ui_img", "ui_hako_img", "ui_m_ep_img",
+                                      "ui_m_event_img"})
         self.assertEqual(roles["ui_c_ui_img"]["apk_path"], "assets/layout/c_ui/img.xab")
         self.assertEqual(roles["ui_hako_img"]["apk_path"], "assets/layout/hako/img.xab")
         self.assertEqual(roles["ui_m_ep_img"]["apk_path"], "assets/layout/m_ep/img.xab")
+        self.assertEqual(roles["ui_m_event_img"]["apk_path"], "assets/layout/m_event/img.xab")
         self.assertEqual(roles["ui_c_ui_img"]["path"], "ui/layout/c_ui/img.xab")
         self.assertEqual(roles["ui_hako_img"]["path"], "ui/layout/hako/img.xab")
         self.assertEqual(roles["ui_m_ep_img"]["path"], "ui/layout/m_ep/img.xab")
+        self.assertEqual(roles["ui_m_event_img"]["path"], "ui/layout/m_event/img.xab")
         v = self.cli("bundle", "verify", str(bundle))["result"]
         self.assertTrue(v["valid"])
-        self.assertEqual(v["bundle"]["file_count"], 8)
+        self.assertEqual(v["bundle"]["file_count"], 9)
 
         out = self.root / "ui-patched.apk"
         key = self.root / "ui-key.json"
         r = self.cli("patch", str(self.fs.original_apk), "-o", str(out),
                      "--bundle", str(bundle), "--key", str(key))["result"]
-        self.assertEqual(r["verification"]["files_verified"], 8)
+        self.assertEqual(r["verification"]["files_verified"], 9)
         with zipfile.ZipFile(out) as z:
             for role, payload in (("ui_c_ui_img", cui.read_bytes()),
                                   ("ui_hako_img", hako.read_bytes()),
-                                  ("ui_m_ep_img", m_ep.read_bytes())):
+                                  ("ui_m_ep_img", m_ep.read_bytes()),
+                                  ("ui_m_event_img", m_event.read_bytes())):
                 info = z.getinfo(roles[role]["apk_path"])
                 self.assertEqual(info.compress_type, zipfile.ZIP_STORED,
                                  msg="UI bundles must stay stored for AssetBundle.LoadFromFile")

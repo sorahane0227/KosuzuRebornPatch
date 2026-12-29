@@ -12,7 +12,7 @@ constexpr uint32_t kHeaderSize = 64;
 constexpr uint32_t kEntrySize = 32;
 constexpr uint32_t kProtectedEntrySize = 16;
 constexpr uint32_t kMaxPackageBytes = 32u * 1024u * 1024u;
-constexpr uint32_t kMaxEntries = 100000u;
+constexpr uint32_t kMaxEntries = 500000u;
 constexpr uint32_t kMaxBlobBytes = 16u * 1024u * 1024u;
 
 constexpr uint32_t kEntryFlagDisplay = 1u << 0;

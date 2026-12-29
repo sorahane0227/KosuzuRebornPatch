@@ -324,7 +324,7 @@ class TermReplaceTests(unittest.TestCase):
     def inventory(self):
         return {"schema": "kosuzu.translation_inventory.v1", "items": [
             {"source_sha256": sha("矢印はクラブ所属"), "source": "矢印はクラブ所属",
-             "template_labels": ["Club_Label"]},
+             "template_labels": ["Club_Label", "Other_Club_Label"]},
             {"source_sha256": sha("サークル"), "source": "サークル",
              "template_labels": ["Circle_Label"]},
             {"source_sha256": sha("テスト"), "source": "テスト",
@@ -337,6 +337,8 @@ class TermReplaceTests(unittest.TestCase):
                     {"layer": "display", "source_sha256": sha("矢印はクラブ所属"),
                      "translation": "箭头是社团所属", "status": "approved"},
                     {"layer": "template", "label": "Club_Label",
+                     "translation": "箭头是社团所属", "status": "approved"},
+                    {"layer": "template", "label": "Other_Club_Label",
                      "translation": "箭头是社团所属", "status": "approved"},
                     {"layer": "display", "source_sha256": sha("サークル"),
                      "translation": "同好会", "status": "approved"},
@@ -351,11 +353,21 @@ class TermReplaceTests(unittest.TestCase):
         ]})
         doc, report = repl.replace_terms(self.payload(), self.inventory(), rules)
         vals = [e["translation"] for e in doc["entries"]]
-        self.assertEqual(vals, ["箭头是俱乐部所属", "箭头是俱乐部所属", "社团", "测试"])
-        self.assertEqual(report["entries_changed"], 3)
-        self.assertEqual(report["changed_by_layer"], {"display": 2, "template": 1})
-        self.assertEqual(report["rules"][0]["changed_entries"], 2)
+        self.assertEqual(vals, ["箭头是俱乐部所属", "箭头是俱乐部所属", "箭头是俱乐部所属", "社团", "测试"])
+        self.assertEqual(report["entries_changed"], 4)
+        self.assertEqual(report["changed_by_layer"], {"display": 2, "template": 2})
+        self.assertEqual(report["rules"][0]["changed_entries"], 3)
         self.assertEqual(report["rules"][1]["changed_entries"], 1)
+
+    def test_label_exact_limits_template_rule(self):
+        rules = repl.load_rules({"schema": repl.RULES_SCHEMA, "rules": [
+            {"id": "clear", "replace": "社团", "with": "同好圈",
+             "label_exact": ["Club_Label"], "layers": ["template"]}]})
+        doc, report = repl.replace_terms(self.payload(), self.inventory(), rules)
+        vals = [e["translation"] for e in doc["entries"]]
+        self.assertEqual(vals, ["箭头是社团所属", "箭头是同好圈所属", "箭头是社团所属", "同好会", "测试"])
+        self.assertEqual(report["entries_changed"], 1)
+        self.assertEqual(report["changed_by_layer"], {"display": 0, "template": 1})
 
     def test_context_mismatch_leaves_entry_and_bad_pair_rejected(self):
         rules = repl.load_rules({"schema": repl.RULES_SCHEMA, "rules": [
@@ -732,6 +744,33 @@ class MasterPunctuationCleanupTests(unittest.TestCase):
                              "--out", str(root / "again.json"), "--check"])
             self.assertEqual(rc, 0)
 
+
+
+class PackEntryLimitTests(unittest.TestCase):
+    def test_pack_accepts_more_than_one_hundred_thousand_entries(self):
+        self.assertEqual(pack.MAX_ENTRIES, 500000)
+        count = 100005
+        entries = []
+        cache = {}
+        for i in range(count):
+            source = f"原文{i}"
+            digest = hashlib.sha256(source.encode("utf-16-le")).hexdigest()
+            entries.append({"layer": "display", "source_sha256": digest,
+                            "translation": "译文", "status": "approved"})
+            cache[digest] = source
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            trans = root / "zh_Hans.json"
+            cache_path = root / "cache.json"
+            out = root / "pack.bin"
+            trans.write_text(json.dumps({
+                "schema": "kosuzu.translations.v1", "language": "zh-Hans",
+                "source_language": "ja-JP", "entries": entries,
+            }, ensure_ascii=False), encoding="utf-8")
+            cache_path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+            result = pack.build_pack(str(trans), str(cache_path), None, str(out))
+            self.assertEqual(result["display"], count)
+            self.assertTrue(out.exists())
 
 
 class TerminologyAuditTests(unittest.TestCase):

@@ -4,7 +4,7 @@ use serde::Serialize;
 
 pub const MAX_PACKAGE_BYTES: usize = 32 * 1024 * 1024;
 pub const MAX_BLOB_BYTES: usize = 16 * 1024 * 1024;
-pub const MAX_ENTRIES: usize = 100_000;
+pub const MAX_ENTRIES: usize = 500_000;
 const HEADER_SIZE: usize = 64;
 const ENTRY_SIZE: usize = 32;
 const PROTECTED_SIZE: usize = 16;
@@ -407,6 +407,11 @@ mod tests {
 
     fn u(text: &str) -> Vec<u16> {
         text.encode_utf16().collect()
+    }
+
+    #[test]
+    fn entry_limit_covers_v11_payload() {
+        assert_eq!(MAX_ENTRIES, 500_000);
     }
 
     #[test]
