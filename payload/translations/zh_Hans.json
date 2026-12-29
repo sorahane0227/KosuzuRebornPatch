@@ -41484,13 +41484,13 @@
   {
    "layer": "display",
    "source_sha256": "e9dfd0ae1d316b88e36aa8714da3928748d798f663d60b5328ddf7ad0e5738d2",
-   "translation": "讲究",
+   "translation": "偏好设置",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Expedition_Setting_Button",
-   "translation": "讲究",
+   "translation": "偏好设置",
    "status": "approved"
   },
   {
@@ -172416,13 +172416,13 @@
   {
    "layer": "display",
    "source_sha256": "cccc1e20493c8c6b46651a02df831797cb481e72ec6b569cf3e3e4f87e514ef6",
-   "translation": "白刃与六月新娘游戏，决战！",
+   "translation": "纯白之刃与六月新娘游戏，决战！",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "ExpeditionMission_Name_20003204",
-   "translation": "白刃与六月新娘游戏，决战！",
+   "translation": "纯白之刃与六月新娘游戏，决战！",
    "status": "approved"
   },
   {
@@ -602251,6 +602251,12 @@
    "layer": "display",
    "source_sha256": "c1552663610e2d64e10218945e6a3b11e33d905d75bd0bbe434272ea3c602f81",
    "translation": "哇～精神好的人一起来跳舞吧！\n和我，还有里乃一起！",
+   "status": "approved"
+  },
+  {
+   "layer": "display",
+   "source_sha256": "33b08c636713de53bb073e14f9653b01d338af837be3f931648fe95f1a1a5b88",
+   "translation": "角色详情",
    "status": "approved"
   }
  ]

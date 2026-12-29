@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Localize the reviewed baked-text UI icon and episode-banner textures.
 
-Only the textures listed in TAB_SPECS / CIRCLE_SPECS / EVENT_ICON_SPECS /
-BANNER_SPECS are rewritten.  For the tab and circle icons the old baked label is erased inside
+Only the textures listed in TAB_SPECS / CIRCLE_SPECS / LARGE_BUTTONS /
+EVENT_ICON_SPECS / BANNER_SPECS are rewritten.  For the tab and circle icons the old baked label is erased inside
 the icon's existing plaque area, then Simplified Chinese text is drawn with a
 matching ink height, stroke and sampled text colour.  For the four episode
 banners both original Japanese lines are left untouched and a Chinese line
@@ -68,27 +68,41 @@ CIRCLE_SPECS = {
 
 CIRCLE_STYLE = {"color": (85, 68, 51), "stroke": 2}
 
-# Extra circular home button (180x180): カグラ / メドレー on the gold lower
-# plaque.  Original ink occupies rows 122..161, x 63..131.  The single-line
-# translation matches the main 「弹幕神乐」 button (ink 21, centre 96/150,
-# max width 150, stroke 2) so both large circular buttons look consistent.
-# (lines with (text, center_x, center_y), ink_height_px, rows, x_range, max_w)
-MEDLEY_BUTTON = {
-    "texture": "btn_c_ui_home_br_8",
-    "translation": "神乐连奏",
-    "lines": [("神乐连奏", 96, 150)],
-    "ink_height_px": 21,
-    "rows": (120, 165),
-    "x_range": (58, 136),
-    "max_width_px": 150,
-    "smooth_iters": 120,
+# Extra large circular buttons (180x180) with a lower gold plaque.  Their
+# single-line translations are scaled from the main 「弹幕神乐」 button
+# (btn_c_ui_home_br_1, ring diameter 183, ink 21, centre 96/150, max width
+# 150, stroke 2) by each button's ring diameter so both sizes look identical
+# on screen:
+#   br_7 ring 169x168 centred (90, 91.5) -> ink 19, centre (91, 143)
+#   br_8 ring 170x171 centred (89.5, 90) -> ink 19, centre (91, 143)
+# rows/x_range delimit the original baked label used for inpainting.
+LARGE_BUTTONS = {
+    "btn_c_ui_home_br_7": {
+        "translation": "外出",
+        "lines": [("外出", 91, 143)],
+        "ink_height_px": 19,
+        "rows": (128, 152),
+        "x_range": (48, 136),
+        "max_width_px": 150,
+        "smooth_iters": 120,
+    },
+    "btn_c_ui_home_br_8": {
+        "translation": "神乐连奏",
+        "lines": [("神乐连奏", 91, 143)],
+        "ink_height_px": 19,
+        "rows": (120, 165),
+        "x_range": (58, 136),
+        "max_width_px": 150,
+        "smooth_iters": 120,
+    },
 }
-MEDLEY_STYLE = {"color": (85, 68, 51), "stroke": 2}
+LARGE_BUTTON_STYLE = {"color": (85, 68, 51), "stroke": 2}
 
 # Event screen bottom-left icons (100x100): cream tile + ribbon plaque with
 # original text ink rows 68..84, core colour (102, 85, 68).
 # (translation, center_x, center_y, ink_height_px, max_width_px)
 EVENT_ICON_SPECS = {
+    "btn_m_event_sub_1": ("角色详情", 50, 76, 17, 74),
     "btn_m_event_sub_2": ("奖励", 50, 76, 17, 74),
     "btn_m_event_sub_3": ("排行榜", 50, 76, 17, 74),
     "btn_m_event_sub_4": ("说明", 50, 76, 17, 74),
@@ -548,29 +562,29 @@ def localize(c_ui_src: Path, hako_src: Path, font_path: Path, out_dir: Path,
                       "max_width_px": max_w, "render_center": [cx, cy],
                       "rendered_width": size[0], "rendered_height": size[1]}
 
-    medley_name = MEDLEY_BUTTON["texture"]
-    if medley_name not in c_textures:
-        raise UiLocalizeError(f"target medley texture not found: {medley_name}")
-    medley_img = clean_circle(c_textures[medley_name], MEDLEY_BUTTON["rows"],
-                              MEDLEY_BUTTON["x_range"],
-                              MEDLEY_BUTTON.get("smooth_iters", 0))
-    medley_sizes = []
-    for line, cx, cy in MEDLEY_BUTTON["lines"]:
-        medley_sizes.append(paint_text(
-            medley_img, line, cx, cy, MEDLEY_BUTTON["ink_height_px"],
-            MEDLEY_STYLE["color"], font_path, MEDLEY_STYLE["stroke"],
-            MEDLEY_BUTTON["max_width_px"]))
-    c_edits[medley_name] = medley_img
-    meta[medley_name] = {
-        "translation": MEDLEY_BUTTON["translation"],
-        "translation_lines": [line for line, _, _ in MEDLEY_BUTTON["lines"]],
-        "color_rgb": list(MEDLEY_STYLE["color"]),
-        "ink_height_px": MEDLEY_BUTTON["ink_height_px"],
-        "stroke_px": MEDLEY_STYLE["stroke"],
-        "max_width_px": MEDLEY_BUTTON["max_width_px"],
-        "render_centers": [[cx, cy] for _, cx, cy in MEDLEY_BUTTON["lines"]],
-        "rendered_sizes": [list(sz) for sz in medley_sizes],
-    }
+    for button_name, spec in LARGE_BUTTONS.items():
+        if button_name not in c_textures:
+            raise UiLocalizeError(f"target large button texture not found: {button_name}")
+        button_img = clean_circle(c_textures[button_name], spec["rows"],
+                                  spec["x_range"],
+                                  spec.get("smooth_iters", 0))
+        button_sizes = []
+        for line, cx, cy in spec["lines"]:
+            button_sizes.append(paint_text(
+                button_img, line, cx, cy, spec["ink_height_px"],
+                LARGE_BUTTON_STYLE["color"], font_path, LARGE_BUTTON_STYLE["stroke"],
+                spec["max_width_px"]))
+        c_edits[button_name] = button_img
+        meta[button_name] = {
+            "translation": spec["translation"],
+            "translation_lines": [line for line, _, _ in spec["lines"]],
+            "color_rgb": list(LARGE_BUTTON_STYLE["color"]),
+            "ink_height_px": spec["ink_height_px"],
+            "stroke_px": LARGE_BUTTON_STYLE["stroke"],
+            "max_width_px": spec["max_width_px"],
+            "render_centers": [[cx, cy] for _, cx, cy in spec["lines"]],
+            "rendered_sizes": [list(sz) for sz in button_sizes],
+        }
 
     mevent_edits: dict[str, Image.Image] = {}
     if m_event_src is not None:

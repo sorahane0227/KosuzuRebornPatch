@@ -1,7 +1,7 @@
 # Stage 4 报告：简体中文正式翻译生产（主机侧完成）
 
-- 日期：2026-12-27（v2/v3/v4/v5/v6/v7/v8/v9 更新至 2026-12-28；v10 标点清理、v11 Clear/地标气泡/活动页图标 更新至 2026-12-29）
-- 状态：**v11.0 为最新开发版本（bundle v0.12.0，2026-12-29）：在 v10 基础上修复 Clear 语义（仅 `PresetMenuPanel01` / `PresetClearDialogTitle` / `Cacheclear_button` 三个模板改为“清除”，保留其他“通关”）、补入 `下载中.` / `..` / `...` 显示变体、新增地标角色气泡 9,712 条（25 批）、新增活动页左下 4 图标（奖励/排行榜/说明/详情）与右下“神乐连奏”单行圆钮（字号/描边/位置对齐主界面“弹幕神乐”），并新增第 4 个 UI 覆盖 `layout/m_event/img.xab`、KZTP 条目上限提高到 500,000。payload 共 100,375 条，字形缺字 0，KZTP / bundle v0.12.0（9 文件）/ 重签 APK 通过 CLI 与 apksigner 校验；**尚未在模拟器或真机实测**（按用户要求模拟器保持关闭、物理真机未授权），待用户真机验收。历史：v9 于 Android 14 模拟器验证三处 UI 覆盖与联网通过，v10 为标点清理与最终模块修复，见 §12–§18）**
+- 日期：2026-12-27（v2/v3/v4/v5/v6/v7/v8/v9 更新至 2026-12-28；v10 标点清理、v11 Clear/地标气泡/活动页图标、v12 偏好设置/活动名/角色详情与圆钮比例 更新至 2026-12-29）
+- 状态：**v12.0 为最新开发版本（bundle v0.13.0，2026-12-29）：在 v11 基础上将源文 `こだわり`（display 与 `Expedition_Setting_Button`）由“讲究”改为“偏好设置”、统一活动名 `白き刃とジューンブライド・ゲーム、決戦！` 为“纯白之刃与六月新娘游戏，决战！”、新增 display 运行时字面量 `キャラ詳細`→角色详情；`btn_c_ui_home_br_8` 神乐连奏按主界面 `btn_c_ui_home_br_1` 环形直径等比缩放（ink 19、中心 (91,143)），`btn_c_ui_home_br_7` おでかけ→外出同规格重绘，`btn_m_event_sub_1` キャラ詳細→角色详情并入活动页图标。payload 共 100,376 条，字形缺字 0，KZTP / bundle v0.13.0（9 文件，28 个贴图改动）/ 重签 APK 通过 CLI 与 apksigner 校验；**尚未在模拟器或真机实测**（按用户要求模拟器保持关闭、物理真机未授权），待用户真机验收。历史：v9 于 Android 14 模拟器验证三处 UI 覆盖与联网通过，v10 为标点清理与最终模块修复，v11 新增地标气泡、Clear 修订、下载变体与 m_event 覆盖，见 §12–§18）**
 - 目标版本：`com.dena.a12026801` 2.1.0 / versionCode 2092 / arm64-v8a
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
@@ -419,3 +419,40 @@
 - 重签 APK `_local/stage4/prod_v11/patched_stage4_v11.apk`：**122,032,458 B**，SHA-256 `d7da346a973dc91e028061380986aa1ce84af50803ee4fce01cd39cd89f8056d`；CLI `verify` valid=true、`files_verified=9`、v1/v2/v3 true、app_label `东方弹幕神乐 Reborn`，包名/版本不变（`com.dena.a12026801`、2.1.0 / 2092、minSdk 23）；`apksigner` v1/v2/v3 通过，证书 SHA-256 `078b07a26595817eb0b9a196167377d6a169636b5275a3f3c8dacbf992282857`（仅未保护 META-INF 警告）。报告 `patch_result.json`、`apk_verify.json`、`apksigner_verify.txt` 位于 `_local/stage4/prod_v11/`。
 - **未在模拟器或真机运行**：遵守用户 m16668 电池要求（模拟器保持关闭）及 m17901 物理真机需用户连接/授权。地标气泡在运行时预期经已 hook 的 TMP 文本路径显示（`HakoniwaSpotCharacterControl.StateTalk` Start RVA `0x2C51EBC` 读取 `SDEpisodeParam.SpotTweetParam.text`），需在真机日志中确认为 `apply display` 及气泡中文显示；5 个新图标、Clear 修订、下载中变体与联网回归同样待用户真机验收。
 - 测试：translation-prod 37（含 label_exact、100k+ 条目上限回归）；Rust workspace 3（含 entry_limit_covers_v11_payload）；host 89 core + 113 music-part + 18 story-script；stage3 12 + adapter-gen 7；story-prod 16；census 9；release 9。全部通过。
+
+---
+
+## 19. 2026-12-29 v12：偏好设置、活动名统一、角色详情与圆钮比例
+
+### 19.1 文本修订与补充
+
+- 基线 `payload/translations/zh_Hans.json`（v11，100,375 条）复制为 `_local/stage4/prod_v12/payload_base.json`；合并库存 `_local/stage4/prod_v12/inventory.json`（`_local/stage4/prod_v8/inventory.json` 74,171 条 + 地标气泡 9,712 条 = 83,883 条）。
+- 规则文件 `_local/stage4/prod_v12/rules.json`（schema `kosuzu.term_replacement_rules.v1`，使用已有 `source_exact` 机制，不改动其它语境译文）：
+  - `expedition_setting_preference`：`こだわり` 的“讲究”→“偏好设置”（display `source_sha256` `e9dfd0ae…` 与模板 `Expedition_Setting_Button` 各 1 条）；其它“讲究/こだわり”自然语言用法保持不变。
+  - `event_name_junebride_final`：`白き刃とジューンブライド・ゲーム、決戦！` 的“白刃与六月新娘游戏，决战！”→“纯白之刃与六月新娘游戏，决战！”（display `source_sha256` `cccc1e20…` 与模板 `ExpeditionMission_Name_20003204` 各 1 条）；其余“纯白之刃与六月新娘游戏”系列条目不变。
+  - `replace_terms.py` 报告 `_local/stage4/prod_v12/replace_report.json`：entries_scanned 100,375，changed 4（display 2 / template 2），两条规则各 2 处；两条规则已追加到 `payload/translations/term_replacements_zh_Hans.json`（共 16 条）。
+- `additions.json`（schema `kosuzu.translation_additions.v1`）追加 display 运行时字面量 `キャラ詳細`→`角色详情`（源哈希 `33b08c63…`）；该字符串来自 IL2CPP 字符串字面量（`_analysis/dump/script.json` 地址 `0x66AB430`），`btn_m_event_sub_1` 点击后弹出的角色详情对话框标题预期经已 hook 的 TMP 路径显示。`apply_additions.py` 报告 `_local/stage4/prod_v12/additions_report.json`：added_display 1，entries 100,375→100,376。
+- 最终 `payload/translations/zh_Hans.json`：**100,376 条**（display 82,240 / template 18,136；protected 1,040），**20,356,046 B**，SHA-256 `65a9a90584140227616e627da0bae5f84c195c306cf79957833b9e3b4489e502`；同步复制回 `payload/translations/zh_Hans.json`。术语审计 error 0 / warning 1（`narrative_heroine`，已人工复核保留）。源缓存 `_local/stage4/prod_v12/source_cache.json` 在 v11 的 83,886 键基础上补入 `キャラ詳細`（83,887 键）。
+
+### 19.2 烘焙图标修正（c_ui / m_event）
+
+- 依据实机反馈，`tools/ui-localization/localize_ui_images.py` 将原 `MEDLEY_BUTTON` 泛化为 `LARGE_BUTTONS`（共享 `LARGE_BUTTON_STYLE`，字色 (85,68,51)、stroke 2、max_w 150、`smooth_iters=120`）；比例以主界面 `btn_c_ui_home_br_1` 弹幕神乐为基准：环形直径 183，文字 ink 21、中心 (96,150)（相对环心 +1,+56）；按各按钮环形直径等比缩放：
+  - `btn_c_ui_home_br_8`（180×180，`カグラ / メドレー`→**神乐连奏**，单行）：环中心约 (89.5,90)、直径约 170 → ink **19**、中心 **(91,143)**；清理区 rows 120..165 / x 58..136，渲染宽高 78×19；解决 v11 直接套用 br_1 像素值导致文字偏低偏大、右端贴近弧形金边而显得歪斜的问题。
+  - `btn_c_ui_home_br_7`（180×180，`おでかけ`→**外出**，单行）：环中心约 (90,91.5)、直径约 168 → ink **19**、中心 **(91,143)**；清理区 rows 128..152 / x 48..136（原字 ink 位于 rows 131..148、x 51..132），渲染宽高 37×19。
+  - `EVENT_ICON_SPECS` 新增 `btn_m_event_sub_1`（100×100，`キャラ詳細`→**角色详情**）：ink 17、中心 (50,76)、max_w 74、字色 (102,85,68)、stroke 1，与原事件页左下图标同规格；渲染宽高 69×17。
+- 工具一次运行改写 **28 个 Texture2D**（c_ui 12 / hako 7 / m_ep 4 / m_event 5），输出 `_local/stage4/prod_v12/ui_built/`（报告 `_local/stage4/prod_v12/ui_localization_report.json`，schema `kosuzu.ui_image_localization.v1`）：
+  - `layout_c_ui_img.xab` 2,086,131 B SHA-256 `e5801059ae6b7f018071e06469f304410f52f1d5985c2303f841fd399206738f`；
+  - `layout_hako_img.xab` 2,791,829 B SHA-256 `eca3332a4acd833d395279ef33d178871c76f757d2afdecfe7d259afd9828cde`（未变）；
+  - `layout_m_ep_img.xab` 1,394,929 B SHA-256 `5a5addad455ca897b340d605fc178128431e9b465ffc737862fe87c7ac33046b`（未变）；
+  - `layout_m_event_img.xab` 1,331,603 B SHA-256 `747b9210604efd27f58c113956db1ba02ad3f87fee772aeba3ed5bf9a94360bf`。
+- 原生补丁模块、adapter（6 hooks，含 4 个 UI bundle 内嵌覆盖）与 wrapper 均未改动。
+
+### 19.3 v12 构建产物与校验
+
+- 字形审计（普通 `python3`，fontTools）：`_local/stage4/prod_v12/glyph_audit.json`，entries 100,376 / checked_code_points **1,666,855** / missing 0。
+- 版本号升至 **0.13.0**（`Cargo.toml`、`Cargo.lock`、`.github/workflows/cli-cross-platform.yml` `RELEASE_VERSION`）；重建 `target/release/kosuzu-reborn-patch` 0.13.0。
+- KZTP `_local/stage4/prod_v12/payload/kosuzu_zh_hans.bin`：**11,003,436 B**，SHA-256 `caf698f8bac63c1b4512ddde98f9dca94f04494f9d764f4ff8e9046e5496c355`，`source_set_id` `2840863476821790798`，CRC32 `3637052699`，display 82,240 / template 18,136 / protected 1,040。
+- Bundle `_local/stage4/prod_v12/bundle` **v0.13.0**（id `dankagu-zh-hans-2092`，9 文件，`bundle_create.json`/`bundle_verify.json` 已刷新）：adapter 3,994 B `b0ad8614…`（6 hooks，未变）；module 253,488 B `0a1e76a6…`；wrapper 15,040 B `7473eab2…`；translation 11,003,436 B `caf698f8…`；font 21,996,998 B `681263c5…`；ui_c_ui_img 2,086,131 B `e5801059…`；ui_hako_img 2,791,829 B `eca3332a…`；ui_m_ep_img 1,394,929 B `5a5addad…`；ui_m_event_img 1,331,603 B `747b9210…`。bundle verify：file_count 9、crc32 3637052699、source_set 2840863476821790798、entry 100376、display 82240、template 18136、protected 1040。
+- 重签 APK `_local/stage4/prod_v12/patched_stage4_v12.apk`：**122,032,370 B**，SHA-256 `1c682798d72ce4b0e1ab1fabdf00dc637fb9218870f6def49893629595a02c68`；CLI `verify` valid=true、`files_verified=9`、v1/v2/v3 true、app_label `东方弹幕神乐 Reborn`，包名/版本不变（`com.dena.a12026801`、2.1.0 / 2092、minSdk 23）；`apksigner` v1/v2/v3 通过，证书 SHA-256 `078b07a26595817eb0b9a196167377d6a169636b5275a3f3c8dacbf992282857`（仅未保护 META-INF 警告）。报告位于 `_local/stage4/prod_v12/`；已确认 APK 内 `c_ui` / `m_ep` / `m_event` 条目的 SHA-256 与 `ui_built` 一致（`e5801059…` / `5a5addad…` / `747b9210…`）。
+- **未在模拟器或真机运行**：遵守用户电池要求（模拟器保持关闭）及物理真机需用户连接/授权；v12 APK 待用户真机验收：神乐连奏/外出圆钮比例、角色详情图标与弹窗标题、偏好设置、活动名统一、联网回归。
+- 测试：Rust workspace 3；translation-prod 37；story-prod 16；census 9；release 9；stage3 12；adapter-gen 7；host 89 core + 113 music-part + 18 story-script。全部通过。

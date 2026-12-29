@@ -107,6 +107,30 @@
       "layers": [
         "display"
       ]
+    },
+    {
+      "id": "expedition_setting_preference",
+      "replace": "讲究",
+      "with": "偏好设置",
+      "source_exact": [
+        "こだわり"
+      ],
+      "layers": [
+        "display",
+        "template"
+      ]
+    },
+    {
+      "id": "event_name_junebride_final",
+      "replace": "白刃与六月新娘游戏",
+      "with": "纯白之刃与六月新娘游戏",
+      "source_exact": [
+        "白き刃とジューンブライド・ゲーム、決戦！"
+      ],
+      "layers": [
+        "display",
+        "template"
+      ]
     }
   ]
 }

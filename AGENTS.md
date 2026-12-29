@@ -34,7 +34,7 @@ Android 游戏《弹幕神乐 Reborn》（`com.dena.a12026801`，2.1.0 / 2092，
 
 ## 2. 翻译任务规则
 
-- **唯一可直接编辑的译文文件**：`payload/translations/zh_Hans.json`（schema `kosuzu.translations.v1`，当前 100,375 条）。
+- **唯一可直接编辑的译文文件**：`payload/translations/zh_Hans.json`（schema `kosuzu.translations.v1`，当前 100,376 条）。
   - `layer: "display"`：保留 `source_sha256`、`status` 原样，**只改 `translation`**；绝不能改哈希、增删条目或重排顺序（除非任务明确要求且经工具生成）。
   - `layer: "template"`：保留 `label`、`status`，只改 `translation`。
   - 保持合法 UTF-8 JSON（当前格式为 1 空格缩进、末尾换行）。
