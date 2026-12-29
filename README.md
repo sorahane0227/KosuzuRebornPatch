@@ -50,12 +50,12 @@
 > - **原版 → 汉化包：必须先卸载原版**；卸载前先在游戏内创建并记录引继 ID（继承 ID），确认账号已绑定。卸载会清空本地数据，未记录可能找不回账号与进度。
 > - **旧版补丁 → 新版补丁：无须卸载**；使用同一份签名密钥直接覆盖安装即可。
 
-以下示例使用 Windows 10/11 与 PowerShell，版本号以 `0.16.0` 为例；新版本把 `0.16.0` 换成实际版本号。
+以下示例使用 Windows 10/11 与 PowerShell，版本号以 `0.17.0` 为例；新版本把 `0.17.0` 换成实际版本号。
 
 ### 0. 准备文件
 
-1. Windows x64 补丁器：`KosuzuRebornPatch-0.16.0-windows-x64.zip`（从 [GitHub Releases](https://github.com/sorahane0227/KosuzuRebornPatch/releases) 下载）
-2. 补丁载荷：`patch-bundle-0.16.0.zip`（同一 Release）
+1. Windows x64 补丁器：`KosuzuRebornPatch-0.17.0-windows-x64.zip`（从 [GitHub Releases](https://github.com/sorahane0227/KosuzuRebornPatch/releases) 下载）
+2. 补丁载荷：`patch-bundle-0.17.0.zip`（同一 Release）
 3. 你持有的原版 APK，改名为 `原版.apk`
 
 ### 1. 解压
@@ -67,10 +67,10 @@
 ```text
 C:\KosuzuPatch\
   原版.apk
-  KosuzuRebornPatch-0.16.0-windows-x64\
+  KosuzuRebornPatch-0.17.0-windows-x64\
     kosuzu-reborn-patch.exe
     ...
-  patch-bundle-0.16.0\
+  patch-bundle-0.17.0\
     PAYLOAD_MANIFEST.json
     README-INSTALL.md
     THIRD_PARTY_NOTICES.md
@@ -92,7 +92,7 @@ cd C:\KosuzuPatch
 ### 2. 生成汉化 APK 并备份密钥
 
 ```powershell
-.\kosuzu-reborn-patch.exe patch ..\原版.apk --bundle ..\patch-bundle-0.16.0\bundle --output ..\patched.apk --feature high-fps
+.\kosuzu-reborn-patch.exe patch ..\原版.apk --bundle ..\patch-bundle-0.17.0\bundle --output ..\patched.apk --feature high-fps
 ```
 
 `--feature high-fps` 是可选参数，用于启用**高帧率严格模式**：游戏每次调用 `Application.set_targetFrameRate`（菜单 30、加载 30/60、游戏内 60、默认 -1 或任意其他值）都会统一锁定为 **120 fps**，从首次调用起全局生效，不会在选歌、歌曲信息 splash 或进入游戏后才延迟切换刷新率；实际帧率仍受设备屏幕刷新率、温控与系统调度限制。不启用时去掉该参数即可，默认保持原版帧率。该功能不修改时间缩放、音频驱动或节奏判定，不会改变动画与游戏速度。
@@ -119,7 +119,7 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
 ### 3. 校验汉化 APK
 
 ```powershell
-.\kosuzu-reborn-patch.exe verify ..\patched.apk --bundle ..\patch-bundle-0.16.0\bundle
+.\kosuzu-reborn-patch.exe verify ..\patched.apk --bundle ..\patch-bundle-0.17.0\bundle
 ```
 
 看到 `valid=true` 和应用名「东方弹幕神乐 Reborn」即成功。
@@ -139,7 +139,7 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
 - **提示输出文件已存在（`invalid_input`）**：加 `--force`，或换一个 `--output` 路径。
 - **覆盖安装提示签名不一致**：本次密钥与旧版不同。用旧密钥备份 `key import` 后重新打补丁；没有备份只能卸载重装（先确认引继 ID）。
 - **对官方原版直接 `adb install -r ..\patched.apk` 失败**：预期行为，请按第 5 步“官方原版”处理。
-- **游戏联网失败**：先在同一网络用官方原版验证；本项目不改网络逻辑。仅汉化包异常时，运行 `adb logcat -s KosuzuPatch` 和 `.\kosuzu-reborn-patch.exe export-logs --out ..\diagnostics.json --bundle ..\patch-bundle-0.16.0\bundle`，检查后反馈。
+- **游戏联网失败**：先在同一网络用官方原版验证；本项目不改网络逻辑。仅汉化包异常时，运行 `adb logcat -s KosuzuPatch` 和 `.\kosuzu-reborn-patch.exe export-logs --out ..\diagnostics.json --bundle ..\patch-bundle-0.17.0\bundle`，检查后反馈。
 - **反馈问题**：附截图、出现位置、当前中文和建议译文；不要贴大段原始文本、APK 或密钥。详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 更多安装、回退与开发者说明见 [scripts/release/README-INSTALL.md](scripts/release/README-INSTALL.md)。
