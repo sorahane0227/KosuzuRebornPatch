@@ -45,6 +45,7 @@ Android 游戏《弹幕神乐 Reborn》（`com.dena.a12026801`，2.1.0 / 2092，
   - **禁止任何 `<style=pN>` 注音/拼音**（v5 起全部移除）；emphasis 点可用字面 `·`。
   - 标点：用中文弯引号 `“”`/`‘’`（不要 `「」『』`）；省略号 `……` 后不要紧跟 `。`（不写 `……。`）；破折号 `——`；中文标点后不跟全角空格（边缘空白按原样保留）。
   - 气泡/剧情多行合并规则已由代码实现：上一行以 `。！？…` 等句末标点结尾才保留换行，否则移除换行（规则见 `tools/translation-prod/reflow_bubble_newlines.py`、`native/kosuzu_patch/core/story_script.cpp`）。
+  - 对话段末句号省略（v14）：剧情脚本、角色语音气泡与地标气泡的**段落最后一个可见字符**若为 `。`，由运行时或 `tools/translation-prod/trim_dialogue_period.py` 省略；段内句号、换行后的中间句号、`！？…` 结尾及 `。”` 等闭引号/括号结尾保留，模板层不动。贡献者不要手工改相关 payload 条目。
 - **当前术语**（冲突时以最新 `payload` 与风格指南为准）：
   - ヒロイン → 少女；クラブ（社团含义）→ 同好圈；サークル → 社团；スポット → 地标；ハコニワ → 幻想箱庭；ミタマ → 御灵；ダイミタマ → 大御灵；ユメミタマ → 梦御灵；ピース → 碎片；おでかけ → 外出；修繕 → 修缮；復興 → 复兴；やる気 → 干劲；カグラメドレー → 神乐连奏；バーストリンク → 爆发链接；ミタマバースト → 御灵爆发；開花/深化/昇華 → 开花/深化/升华；御霊石 → 御灵石；カグラパス → 神乐通行证；ティア → 层级；クラス → 级别；夢見くじ → 梦见签；ガチャ一般文本 → 扭蛋（主界面底部按钮贴图为「梦见签」）；クエスト → 探索任务；ミッション → 任务；マイスペース → 我的空间；ナカヨシクラウド → 好友云；引継ぎ → 继承；ノーツ → 音符；スコア → 得分；フルコンボ → 全连击；オールブリリアント → 全完美；スタンプ → 印章；エンブレム → 徽章；キャンペーン → 宣传活动；掲示板 → 留言板；キャラ → 角色；エピソード → 剧情；ショップ → 商店；オブジェ → 装饰物；テーマ → 主题。
   - 「秘封倶楽部」是东方 canonical 专名，保留「秘封俱乐部」（不替换为同好圈）。
@@ -55,9 +56,9 @@ Android 游戏《弹幕神乐 Reborn》（`com.dena.a12026801`，2.1.0 / 2092，
     python3 -I tools/translation-prod/audit_terminology.py --translations payload/translations/zh_Hans.json --out /tmp/term_audit.json
     python3 -I tests/translation-prod/test_translation_prod.py
     ```
-    期望 terminology `errors` 为 0（现有 1 条人工复核 warning 保留）；测试 35 项通过。
+    期望 terminology `errors` 为 0（现有 1 条人工复核 warning 保留）；测试 40 项通过。
   - 完整标签/占位符/保护词/源哈希校验、KZTP 打包、字形审计与贴图重建需要本地 `_local/` 数据，公开仓库无法独立执行；不要声称已运行未实际运行的审计。
-  - 当前公开测试项数：Rust workspace 4；host 100 core + 113 music-part + 18 story-script；translation-prod 37；story-prod 16；census 9；stage3 13；adapter-gen 7；release 9。若新增用例请同步文档。
+  - 当前公开测试项数：Rust workspace 4；host 100 core + 113 music-part + 19 story-script；translation-prod 40；story-prod 16；census 9；stage3 13；adapter-gen 7；release 9。若新增用例请同步文档。
 - **禁止伪造数据或验证结果**：不要编造原文、哈希、报告或截图；修改后必须如实报告跑了哪些测试、哪些没跑。
 
 ## 3. 代码与工具规则

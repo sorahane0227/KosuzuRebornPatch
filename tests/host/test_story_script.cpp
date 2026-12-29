@@ -119,10 +119,53 @@ int main() {
         const std::u16string out = run(src, g);
         check(out == std::u16string(
                   u"TALK,？？？,0,2,\n第一句。\n第二句第三句！\nmain_1_1\n"
-                  u"TALK,？？？,0,1,\n还在说没说完。\nmain_1_2\n"
-                  u"TALK,？？？,0,2,\n他说：“走吧。”\n于是出发了。\nmain_1_3\n"
-                  u"TALK,？？？,0,2,\n带<size=100%>标签。</size>\n下一句。\nmain_1_4\n"),
-              "sentence breaks kept, mid-sentence breaks removed, count rewritten");
+                  u"TALK,？？？,0,1,\n还在说没说完\nmain_1_2\n"
+                  u"TALK,？？？,0,2,\n他说：“走吧。”\n于是出发了\nmain_1_3\n"
+                  u"TALK,？？？,0,2,\n带<size=100%>标签。</size>\n下一句\nmain_1_4\n"),
+              "sentence breaks kept, mid-sentence breaks removed, final full stop dropped");
+    }
+
+    // Paragraph-final full stops are dropped from the last line of every
+    // dialogue block while interior sentence periods, closing quotes, other
+    // punctuation and trailing whitespace/TMP tag suffixes stay unchanged.
+    {
+        Fixture g;
+        g.entries = {
+            {u"単文", u"单句。"},
+            {u"二文", u"保留第一句。保留最后句。"},
+            {u"引用", u"他说：“好。”"},
+            {u"カード一", u"卡片第一句。"}, {u"カード二", u"卡片最后一句。"},
+            {u"掲示", u"公告说明。"}, {u"選択", u"选项内容。"},
+            {u"ポップ単", u"弹窗单行。"},
+            {u"空間付き", u"带空格。<size=100%>尾。</size>\u3000 "},
+            {u"途中", u"中间句。"}, {u"末尾", u"结尾句。"},
+        };
+        const std::u16string src = std::u16string(
+            u"TALK,？？？,0,1,\n単文\nmain_2_1\n"
+            u"TALK_SD,-1,0,CH00101,1,face_01,NONE,0,1,\n二文\nmain_2_2\n"
+            u"TALK,？？？,0,1,\n引用\nmain_2_3\n"
+            u"SET_CARD_TEXT,1,1,\nカード一\n\nカード二\ncard_2\n"
+            u"INFO_BOARD,1,2,\n掲示\ninfo_2\n"
+            u"CHOICE_MESSAGE,1,\n選択\nchoice_2\n"
+            u"SET_TALK_POPUP,-1,0,CH00201,0,0,200,1,\nポップ単\npop_2\n"
+            u"TALK,？？？,0,1,\n空間付き\nmain_2_4\n"
+            u"TALK,？？？,0,2,\n途中\n末尾\nmain_2_5\n"
+            u"TALK,？？？,0,2,\n途中\n引用\nmain_2_7\n"
+            u"TALK,？？？,0,2,\n途中\n欠落\nmain_2_6\n");
+        const std::u16string out = run(src, g);
+        check(out == std::u16string(
+                  u"TALK,？？？,0,1,\n单句\nmain_2_1\n"
+                  u"TALK_SD,-1,0,CH00101,1,face_01,NONE,0,1,\n保留第一句。保留最后句\nmain_2_2\n"
+                  u"TALK,？？？,0,1,\n他说：“好。”\nmain_2_3\n"
+                  u"SET_CARD_TEXT,1,1,\n卡片第一句。\n\n卡片最后一句\ncard_2\n"
+                  u"INFO_BOARD,1,2,\n公告说明\ninfo_2\n"
+                  u"CHOICE_MESSAGE,1,\n选项内容\nchoice_2\n"
+                  u"SET_TALK_POPUP,-1,0,CH00201,0,0,200,1,\n弹窗单行\npop_2\n"
+                  u"TALK,？？？,0,1,\n带空格。<size=100%>尾</size>\u3000 \nmain_2_4\n"
+                  u"TALK,？？？,0,2,\n中间句。\n结尾句\nmain_2_5\n"
+                  u"TALK,？？？,0,2,\n中间句。\n他说：“好。”\nmain_2_7\n"
+                  u"TALK,？？？,0,2,\n中间句。\n欠落\nmain_2_6\n"),
+              "final full stop dropped across block types; interior periods/quotes/tags kept");
     }
 
     // Multiline POPUP joins too; a missing line falls back to line-by-line with count kept.

@@ -1,7 +1,8 @@
 # Stage 4 报告：简体中文正式翻译生产（主机侧完成）
 
-- 日期：2026-12-27（v2/v3/v4/v5/v6/v7/v8/v9 更新至 2026-12-28；v10 标点清理、v11 Clear/地标气泡/活动页图标、v12 偏好设置/活动名/角色详情与圆钮比例 更新至 2026-12-29）
-- 状态：**v12.0 为最新开发版本（bundle v0.13.0，2026-12-29）：在 v11 基础上将源文 `こだわり`（display 与 `Expedition_Setting_Button`）由“讲究”改为“偏好设置”、统一活动名 `白き刃とジューンブライド・ゲーム、決戦！` 为“纯白之刃与六月新娘游戏，决战！”、新增 display 运行时字面量 `キャラ詳細`→角色详情；`btn_c_ui_home_br_8` 神乐连奏按主界面 `btn_c_ui_home_br_1` 环形直径等比缩放（ink 19、中心 (91,143)），`btn_c_ui_home_br_7` おでかけ→外出同规格重绘，`btn_m_event_sub_1` キャラ詳細→角色详情并入活动页图标。payload 共 100,376 条，字形缺字 0，KZTP / bundle v0.13.0（9 文件，28 个贴图改动）/ 重签 APK 通过 CLI 与 apksigner 校验；**尚未在模拟器或真机实测**（按用户要求模拟器保持关闭、物理真机未授权），待用户真机验收。历史：v9 于 Android 14 模拟器验证三处 UI 覆盖与联网通过，v10 为标点清理与最终模块修复，v11 新增地标气泡、Clear 修订、下载变体与 m_event 覆盖，见 §12–§18）**
+- 日期：2026-12-27（v2/v3/v4/v5/v6/v7/v8/v9 更新至 2026-12-28；v10 标点清理、v11 Clear/地标气泡/活动页图标、v12 偏好设置/活动名/角色详情与圆钮比例、v14 对话段末句号省略 更新至 2026-12-29）
+- 历史状态（v12）：**v12.0 开发版本（bundle v0.13.0，2026-12-29）：在 v11 基础上将源文 `こだわり`（display 与 `Expedition_Setting_Button`）由“讲究”改为“偏好设置”、统一活动名 `白き刃とジューンブライド・ゲーム、決戦！` 为“纯白之刃与六月新娘游戏，决战！”、新增 display 运行时字面量 `キャラ詳細`→角色详情；`btn_c_ui_home_br_8` 神乐连奏按主界面 `btn_c_ui_home_br_1` 环形直径等比缩放（ink 19、中心 (91,143)），`btn_c_ui_home_br_7` おでかけ→外出同规格重绘，`btn_m_event_sub_1` キャラ詳細→角色详情并入活动页图标。payload 共 100,376 条，字形缺字 0，KZTP / bundle v0.13.0（9 文件，28 个贴图改动）/ 重签 APK 通过 CLI 与 apksigner 校验；**尚未在模拟器或真机实测**（按用户要求模拟器保持关闭、物理真机未授权），待用户真机验收。历史：v9 于 Android 14 模拟器验证三处 UI 覆盖与联网通过，v10 为标点清理与最终模块修复，v11 新增地标气泡、Clear 修订、下载变体与 m_event 覆盖，见 §12–§18）**
+- 当前最新状态（v14 开发中，2026-12-29，未发布新版本）：在 v12 文案与 UI 基础上，对剧情脚本（运行时）与角色语音/地标气泡（payload display）省略段落末尾可见 `。`，段内句号、`！？…` 及闭引号/括号结尾保留；payload 100,376 条（20,335,514 B，SHA-256 `d4ec6e65…`），修改 6,844 条（角色语音 2,911 + 地标气泡 3,933）；字形审计缺字 0；KZTP 10,989,748 B `fdd62b53…`、本地开发 bundle `0.15.0-dev`（9 文件）与 APK `8d9aff9c…` 通过 CLI/apksigner 校验；**未在模拟器或真机实测**，待用户真机验收，见 §21。
 - 目标版本：`com.dena.a12026801` 2.1.0 / versionCode 2092 / arm64-v8a
 - 相关文档：[Stage 4 普查报告](STAGE4_CENSUS_REPORT.md)、[翻译生产工作流](TRANSLATION_WORKFLOW.md)、[翻译风格指南](TRANSLATION_STYLE_GUIDE.md)、[KZTP 格式](TRANSLATION_PACK.md)、[Stage 3 报告](STAGE3_REPORT.md)、[开发计划](DEVELOPMENT_PLAN.md)、[技术基线](TECHNICAL_BASELINE.md)
 
@@ -482,3 +483,27 @@
 - 按用户要求在 `README.md` 使用教程第二节加入 `--feature high-fps` 示例，并在下方说明帧率映射、可选项与不改变动画/游戏速度；教程归档版本号更新为 `0.14.0`。
 - 发布目录 `_local/stage4/prod_v13/dist/`（CI 运行 `52439309546` 于 `d4192c8` 构建的三端 CLI 归档 + 本地打包载荷 + `SHA256SUMS`）：Linux tar.gz 785,498 B `6105e3b8…`、macOS zip 1,340,836 B `9dbb118c…`、Windows zip 682,012 B `19d2f7cd…`、`patch-bundle-0.14.0.zip` 33,841,072 B `99423a72…`。归档均含 MIT `LICENSE`、不含 APK；发布合规审计 `ok=true`（仓库 130 文件、4 归档 0 问题）；macOS 归档冒烟 `--version 0.14.0` 与 `bundle verify` 通过。
 - GitHub Release：https://github.com/sorahane0227/KosuzuRebornPatch/releases/tag/v0.14.0 （5 个资产，不含 APK）。
+
+## 21. 2026-12-29 v14：对话段末句号省略（开发中）
+
+### 21.1 需求与规则
+
+- 用户 m20049 要求：移除所有剧情和气泡对话中一段话结尾的句号（一段话即使有多句，只移除最后那个）；若一段话最后是句号以外的其他标点则保留不动；能否脚本处理。
+- 范围：剧情脚本（独立下载 `scenario` 文本块，运行时由 `story_script.cpp` 处理）；角色语音气泡（`raw:CharacterVoiceMotionText-2.raw` 3,959 条、`raw:CharacterVoiceMotionText-1.raw` 530 条、`raw:CharacterParameter.raw` 204 条）与地标角色气泡（`sd_episode_*.dat` / `sd_random_episode_*.dat`，9,736 条）由 payload display 脚本处理。模板层（`layer: "template"`）不处理。
+- 判定：仅当段落（文本块最后一行/整条气泡）最后一个可见字符为 `。` 时删除这**一个**字符；从末尾跳过空格、制表、U+3000 与末尾 TMP `<...>` 标签，但不跳过闭引号/括号；`。”`、`。’`、`。」`、`！`、`？`、`…` 等结尾保持；段内句号保持；受保护专名若以 `。` 结尾则整词保护跳过（本次 skips 0）。剧情脚本中同一 display 条目若既在段中又在段末出现，运行时仅在段末那一次删除。
+
+### 21.2 实现与数据
+
+- 新增 `tools/translation-prod/trim_dialogue_period.py`（stdlib；报告 schema `kosuzu.dialogue_period_trim_report.v1`）：`trailing_period_index`、`trim_payload`、`load_selected_shas`、CLI `--input --prod-inventory --spot-inventory --protected --out --report [--check]`；仅修改选中的 display 条目，保留 `source_sha256`/顺序/缩进（1 空格 + 末尾 LF）。测试 `DialoguePeriodTrimTests` 3 项加入 `tests/translation-prod/test_translation_prod.py`（共 40 项）。
+- 运行结果（`_local/stage4/prod_v14/period_trim_report.json`）：selected 14,429（bubble 4,693 + spot 9,736），matched 14,429，changed 6,844（bubble 2,911 + spot 3,933），periods_trimmed 6,844，without trailing period 7,585，skipped_protected 0，selected_missing 0，protected period terms loaded 7；逐条核对 6,844 处差异均为恰好删除一个 `。`，100,376 条顺序/元数据不变。
+- `native/kosuzu_patch/core/story_script.cpp`：新增 `find_trailing_full_stop`、`append_dialogue_line`、`is_last_marker_text_line`；在 `kCount` 末行、`kMarker` 末个译文行、合并块最后一行调用，移除末尾 `。`；原版无译文回退时仍逐行保留原文（不删日文句号）。`tests/host/test_story_script.cpp` 扩充到 19 项（单行/多行块、`。”` 保留、标签包裹、U+3000 后缀、回退块内句号保留）。
+- payload：`payload/translations/zh_Hans.json` 100,376 条（display 82,240 + template 18,136；protected 1,040），20,335,514 B，SHA-256 `d4ec6e65d90fd40eead406572cfcc14cd188a9d5ca32a61ab14ec86ac3522b3f`。字形审计 100,376 / 1,660,011 去重码点 / 缺字 0（`_local/stage4/prod_v14/glyph_audit.json`）；术语审计 error 0 / warning 1（`narrative_heroine` 已复核保留，`_local/stage4/prod_v14/term_audit.json`）。
+
+### 21.3 构建产物与校验
+
+- 原生模块 `_local/stage2/build_native/libkosuzu_patch.so` **258,896 B**，SHA-256 `772d879ad6f22658602f28e7733873601961948fa3785c5988d6bd9db246d57d`；adapter 不变 `e695cbb4…`（7 hooks）。
+- KZTP `_local/stage4/prod_v14/payload/kosuzu_zh_hans.bin` **10,989,748 B**，SHA-256 `fdd62b5331857e81011b8d2ad3e7517e7d8a31c067bc81e898a164dfd61e61d3`，source_set_id `693236827069934507`，CRC32 `2030143298`，display 82,240 / template 18,136 / protected 1,040。
+- 本地开发 bundle `_local/stage4/prod_v14/bundle`（`--bundle-version 0.15.0-dev`，9 文件，`bundle_verify.json`）：adapter `e695cbb4…`、module `772d879a…`、wrapper `7473eab2…`、translation `fdd62b53…`、font `681263c5…`、c_ui `e5801059…`、hako `eca3332a…`、m_ep `5a5addad…`、m_event `747b9210…`；manifest SHA-256 `9909b64c47dc6172504f5350f27e928bbb11707937ec7b5b286ad8a28361ade6`。
+- 本地 APK `_local/stage4/prod_v14/patched_stage4_v14.apk` **122,034,559 B**，SHA-256 `8d9aff9c565866e15250ff60bc157aeadec14dd5b51d90da8d17199668baf1d1`（`patch ... --feature high-fps`）：CLI verify valid=true、files_verified 9、features `["high-fps"]`、app_label 东方弹幕神乐 Reborn、v1/v2/v3 true、entry_count 100376；`apksigner` v1/v2/v3 通过（证书 SHA-256 `078b07a26595817eb0b9a196167377d6a169636b5275a3f3c8dacbf992282857`，仅 META-INF 警告）。
+- 版本说明：按 AGENTS.md“未经要求不要改动发布版本号”，仓库 `Cargo.toml`/`Cargo.lock`/workflow 保持 `0.14.0`；本地开发 bundle 标记 `0.15.0-dev`，未创建新 Release/tag。
+- 测试：Rust workspace 4；host 100 core + 113 music-part + 19 story-script；translation-prod 40；story-prod 16；census 9；stage3 13；adapter-gen 7；release 9；仓库合规审计 0 问题。**未运行模拟器或操作真机**（模拟器按用户电池要求关闭，真机需用户授权），待用户真机验收剧情/角色/地标气泡段末句号省略、段内句号与闭引号结尾保留及联网回归。

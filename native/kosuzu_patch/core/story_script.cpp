@@ -176,6 +176,65 @@ bool ends_sentence(const uint16_t* data, uint32_t len) {
     return e > 0 && is_sentence_end(data[e - 1]);
 }
 
+// Finds a paragraph-final visible full stop (。), ignoring trailing spaces,
+// tabs, U+3000 and trailing TMP tags.  Closing quotes are deliberately not
+// skipped: a paragraph ending in 。” ends with a quote, not a full stop, and
+// stays unchanged.
+bool find_trailing_full_stop(const uint16_t* data, uint32_t len, uint32_t* index) {
+    if (!data) return false;
+    uint32_t e = len;
+    while (true) {
+        while (e > 0 && (data[e - 1] == ' ' || data[e - 1] == '\t' || data[e - 1] == 0x3000u)) --e;
+        if (e > 0 && data[e - 1] == '>') {
+            uint32_t i = e - 1;
+            while (i > 0 && data[i - 1] != '<') --i;
+            if (i > 0) {
+                e = i - 1;
+                continue;
+            }
+        }
+        break;
+    }
+    if (e > 0 && data[e - 1] == 0x3002u) {
+        if (index) *index = e - 1;
+        return true;
+    }
+    return false;
+}
+
+// Appends a translated dialogue line, optionally omitting its paragraph-final
+// full stop while keeping any trailing TMP tag / whitespace suffix verbatim.
+void append_dialogue_line(Writer& w, const uint16_t* data, uint32_t len, bool strip_period) {
+    uint32_t period = 0;
+    if (strip_period && find_trailing_full_stop(data, len, &period)) {
+        w.append(data, period);
+        w.append(data + period + 1, len - period - 1);
+    } else {
+        w.append(data, len);
+    }
+}
+
+// True when no further non-empty text line occurs before the next block marker
+// (or end of script) starting at `start`.  Used in marker mode to identify the
+// last line of a block so only its paragraph-final full stop is removed.
+bool is_last_marker_text_line(const uint16_t* source, uint32_t source_len, uint32_t start) {
+    uint32_t p = start;
+    while (p < source_len) {
+        uint32_t e = p;
+        while (e < source_len && source[e] != '\r' && source[e] != '\n') ++e;
+        if (e > p) return is_marker_line(source + p, e - p);
+        if (e < source_len) {
+            if (source[e] == '\r' && e + 1 < source_len && source[e + 1] == '\n') {
+                e += 2;
+            } else {
+                e += 1;
+            }
+        }
+        p = e;
+    }
+    return true;
+}
+
 void append_decimal(Writer& w, uint32_t value) {
     uint16_t digits[10];
     uint32_t n = 0;
@@ -244,7 +303,9 @@ bool translate_story_script(const uint16_t* source, uint32_t source_len,
                 const uint16_t* value = nullptr;
                 uint32_t value_len = 0;
                 if (lookup_into(line, line_len, lookup, ctx, &value, &value_len)) {
-                    w.append(value, value_len);
+                    // Only the last line of the dialogue block is the end of
+                    // the paragraph; drop a single trailing full stop there.
+                    append_dialogue_line(w, value, value_len, remaining == 1);
                     ++st.translated_lines;
                 } else {
                     w.append(line, line_len);
@@ -260,7 +321,8 @@ bool translate_story_script(const uint16_t* source, uint32_t source_len,
                 const uint16_t* value = nullptr;
                 uint32_t value_len = 0;
                 if (lookup_into(line, line_len, lookup, ctx, &value, &value_len)) {
-                    w.append(value, value_len);
+                    append_dialogue_line(w, value, value_len,
+                                         is_last_marker_text_line(source, source_len, next));
                     ++st.translated_lines;
                 } else {
                     w.append(line, line_len);
@@ -353,7 +415,11 @@ bool translate_story_script(const uint16_t* source, uint32_t source_len,
                     // Command line terminator.
                     w.append(source + line_end, next - line_end);
                     for (uint32_t k = 0; k < tail_count; ++k) {
-                        w.append(value_ptrs[k], value_lens[k]);
+                        // Drop the paragraph-final full stop only from the last
+                        // translated line of the block; periods inside the
+                        // block stay so sentence breaks are preserved.
+                        append_dialogue_line(w, value_ptrs[k], value_lens[k],
+                                             k + 1 == tail_count);
                         ++st.translated_lines;
                         if (k + 1 < tail_count) {
                             // Keep the original line ending only at a sentence

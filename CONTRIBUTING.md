@@ -57,7 +57,7 @@
    - `%s`、`%d` 等 printf 占位符、`@0`、`?1`、`$event` 等指令行、URL 不得改坏；
    - 非 `<style>` 的 TMP 标签（如 `<size=...>`、`<color=...>`、`<line-height=...>`、`<sprite=...>`）必须与原文保持相同的标签集合/顺序；**自 v5 起译文禁止任何 `<style=pN>` 注音（包括拼音），原文 ruby 应省略不译；强调点可用字面 `·`**；
    - 原文首尾空格/全角空格 `\u3000` 等边缘空白按规范保留；译文不得新增换行（剧情单行条目）；
-   - 不要增删命令、选项、数字含义；标点使用简体中文规范（“”、‘’、……、——）；省略号后不要紧跟句号（不要写 `……。`）。
+   - 不要增删命令、选项、数字含义；标点使用简体中文规范（“”、‘’、……、——）；省略号后不要紧跟句号（不要写 `……。`）。剧情脚本、角色语音气泡与地标气泡的段落末尾 `。` 已由运行时/工具（`tools/translation-prod/trim_dialogue_period.py`）统一省略；段内句号、`！？…` 结尾与 `。”` 等闭引号/括号结尾保留。贡献者不要手工改相关条目。
 5. **不要手动修改 `term_replacements_zh_Hans.json`**，也不要把全局替换直接批量脚本化到所有条目；全局术语变更只由维护者通过 `tools/translation-prod/replace_terms.py` 按规则处理并保留报告。
 6. 历史术语表/旧规则中若与本指南冲突，以当前 v10 payload 与 [docs/TRANSLATION_STYLE_GUIDE.md](docs/TRANSLATION_STYLE_GUIDE.md) 最新章节为准；涉及不确定的专名请先提 Issue 讨论。
 
@@ -121,7 +121,7 @@ cargo test --workspace --locked
 cargo build --release --locked -p patcher-app
 # 产物：target/release/kosuzu-reborn-patch（Windows 为 .exe）
 
-# 2) 可移植引擎 host 测试（需要 C++17 编译器；当前 100 + 113 + 18 项）
+# 2) 可移植引擎 host 测试（需要 C++17 编译器；当前 100 + 113 + 19 项）
 bash tests/host/run_host_tests.sh
 
 # 3) Stage3 端到端测试（当前 13 项）与 adapter-gen 测试（当前 7 项）
@@ -133,7 +133,7 @@ bash tests/stage3/run_stage3_tests.sh
 python3 -I tests/adapter-gen/test_adapter_gen.py
 
 # 4) Python 工具测试
-python3 -I tests/translation-prod/test_translation_prod.py   # 37 项
+python3 -I tests/translation-prod/test_translation_prod.py   # 40 项
 python3 -I tests/story-prod/test_story_prod.py               # 16 项
 python3 -I tests/census/test_master_census.py                # 9 项
 python3 -I tests/release/test_package_release.py             # 9 项

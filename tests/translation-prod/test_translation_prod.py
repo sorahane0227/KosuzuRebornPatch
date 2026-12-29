@@ -24,6 +24,7 @@ import strip_pinyin_ruby as strip  # noqa: E402
 import reflow_bubble_newlines as bubble  # noqa: E402
 import apply_additions as addl  # noqa: E402
 import cleanup_master_punctuation as punct  # noqa: E402
+import trim_dialogue_period as trim  # noqa: E402
 import build_translation_pack as pack  # noqa: E402
 
 
@@ -744,6 +745,135 @@ class MasterPunctuationCleanupTests(unittest.TestCase):
                              "--out", str(root / "again.json"), "--check"])
             self.assertEqual(rc, 0)
 
+
+class DialoguePeriodTrimTests(unittest.TestCase):
+    def payload(self, values):
+        entries = []
+        for index, value in enumerate(values):
+            if isinstance(value, tuple):
+                layer, translation = value
+            else:
+                layer, translation = "display", value
+            if layer == "template":
+                entries.append({"layer": "template", "label": f"Label_{index}",
+                                "translation": translation, "status": "approved"})
+            else:
+                entries.append({"layer": "display", "source_sha256": sha(f"s{index}"),
+                                "translation": translation, "status": "approved"})
+        return {"schema": "kosuzu.translations.v1", "language": "zh-Hans",
+                "source_language": "ja-JP", "entries": entries}
+
+    def test_trailing_period_index_rules(self):
+        self.assertEqual(trim.trailing_period_index("第一句。第二句。"), 7)
+        self.assertEqual(trim.trailing_period_index("保留“好吗。”"), -1)
+        self.assertEqual(trim.trailing_period_index("保留！"), -1)
+        self.assertEqual(trim.trailing_period_index("保留……"), -1)
+        self.assertEqual(trim.trailing_period_index("保留.<size=100%>尾。</size>"),
+                         "保留.<size=100%>尾。</size>".index("。"))
+        self.assertEqual(trim.trailing_period_index("你好。\u3000 "), 2)
+        self.assertEqual(trim.trailing_period_index("尾。</color>\n"), -1)
+        self.assertEqual(trim.trailing_period_index("甲。\n乙。"), 4)
+
+    def test_trim_payload_only_selected_display_entries(self):
+        selected = {sha(f"s{i}") for i in range(8)}
+        protected = ("ありあ。",)
+        values = [
+            "第一句。第二句。",
+            "“这样啊。”",
+            "……好！",
+            "保留<size=100%>标签。</size>",
+            "中间<b>粗。</b>\u3000",
+            "你好，ありあ。",
+            ("template", "模板。"),
+            "没有句号",
+        ]
+        payload = self.payload(values)
+        out, report = trim.trim_payload(payload, selected, protected)
+        got = [entry["translation"] for entry in out["entries"]]
+        self.assertEqual(got[0], "第一句。第二句")
+        self.assertEqual(got[1], "“这样啊。”")
+        self.assertEqual(got[2], "……好！")
+        self.assertEqual(got[3], "保留<size=100%>标签</size>")
+        self.assertEqual(got[4], "中间<b>粗</b>\u3000")
+        self.assertEqual(got[5], "你好，ありあ。")
+        self.assertEqual(got[6], "模板。")
+        self.assertEqual(got[7], "没有句号")
+        self.assertEqual(report["entries_scanned"], 8)
+        self.assertEqual(report["selected_matched"], 7)
+        self.assertEqual(report["entries_changed"], 3)
+        self.assertEqual(report["periods_trimmed"], 3)
+        self.assertEqual(report["selected_without_trailing_period"], 3)
+        self.assertEqual(report["skipped_protected_terms"], 1)
+        self.assertEqual(report["selected_missing_in_payload"], 1)
+        # Input document is not mutated; a second pass changes nothing.
+        self.assertEqual(payload["entries"][0]["translation"], "第一句。第二句。")
+        again, again_report = trim.trim_payload(out, selected, protected)
+        self.assertEqual(again, out)
+        self.assertEqual(again_report["entries_changed"], 0)
+
+    def test_selection_and_cli_check_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sources = ["气泡一。", "气泡二。", "旁白。", "别的。", "地标。"]
+            entries = [
+                {"layer": "display", "source_sha256": sha(source),
+                 "translation": source, "status": "approved"}
+                for source in sources
+            ]
+            payload = {"schema": "kosuzu.translations.v1", "entries": entries}
+            prod = {
+                "schema": "kosuzu.translation_inventory.v1",
+                "items": [
+                    {"id": "d:" + sha("气泡一。"),
+                     "origins": ["raw:CharacterVoiceMotionText-2.raw"]},
+                    {"id": "d:" + sha("气泡二。"),
+                     "origins": ["raw:CharacterVoiceMotionText-1.raw", "MessageMap.value"]},
+                    {"id": "d:" + sha("旁白。"), "origins": ["raw:CharacterVoiceMotionText-3.raw"]},
+                    {"id": "d:" + sha("别的。"), "origins": ["raw:CharacterParameter.raw"]},
+                ],
+            }
+            spot = {
+                "schema": "kosuzu.spot_inventory.v1",
+                "items": [{"id": "d:" + sha("地标。"), "origins": ["spot"]}],
+            }
+            inp = root / "in.json"
+            out = root / "out.json"
+            prod_path = root / "prod.json"
+            spot_path = root / "spot.json"
+            prot_path = root / "protected.json"
+            report_path = root / "report.json"
+            inp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            prod_path.write_text(json.dumps(prod, ensure_ascii=False), encoding="utf-8")
+            spot_path.write_text(json.dumps(spot, ensure_ascii=False), encoding="utf-8")
+            prot_path.write_text(json.dumps(
+                {"schema": "kosuzu.protected_terms.v1", "terms": ["保護。"]},
+                ensure_ascii=False), encoding="utf-8")
+            selected, counts = trim.load_selected_shas(prod_path, spot_path)
+            self.assertEqual(counts["prod_bubble_entries"], 3)
+            self.assertEqual(counts["spot_entries"], 1)
+            self.assertEqual(counts["selected_unique"], 4)
+            self.assertEqual(len(selected), 4)
+            args = ["--input", str(inp), "--prod-inventory", str(prod_path),
+                    "--spot-inventory", str(spot_path), "--protected", str(prot_path),
+                    "--out", str(out), "--report", str(report_path)]
+            self.assertEqual(trim.main(args + ["--check"]), 1)
+            self.assertFalse(out.exists())
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["entries_changed"], 4)
+            self.assertTrue(report["check_only"])
+            self.assertEqual(trim.main(args), 0)
+            saved = json.loads(out.read_text(encoding="utf-8"))
+            got = [entry["translation"] for entry in saved["entries"]]
+            self.assertEqual(got, ["气泡一", "气泡二", "旁白。", "别的", "地标"])
+            check_args = list(args)
+            check_args[check_args.index("--input") + 1] = str(out)
+            check_args[check_args.index("--out") + 1] = str(root / "again.json")
+            self.assertEqual(trim.main(check_args + ["--check"]), 0)
+            self.assertFalse((root / "again.json").exists())
+            # Same output is written with one-space indent and a trailing newline.
+            raw = out.read_text(encoding="utf-8")
+            self.assertTrue(raw.endswith("\n"))
+            self.assertIn('\n "schema":', raw)
 
 
 class PackEntryLimitTests(unittest.TestCase):
