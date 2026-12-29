@@ -15,7 +15,7 @@
 - `kosuzu-reborn-patch`（Windows 为 `kosuzu-reborn-patch.exe`）：单文件 CLI 补丁器
 - `README-INSTALL.md`：本说明
 - `LICENSE`：本项目 MIT License
-- `THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`：第三方与字体声明（含上图东观体与 Noto Sans CJK SC 的来源、版权与许可说明）
+- `THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`：第三方与字体声明（含极影毁片辉宋与 Noto Sans CJK SC 的来源、版权与许可说明，OFL 1.1 全文）
 - 补丁载荷另见 `patch-bundle-<版本>.zip`（包含版本适配器、原生补丁模块、翻译载荷、本地化字体与界面图标 bundle；不含 APK）
 
 > 历史说明：已发布的 v0.11.0 归档形成于许可证确定之前，不含 `LICENSE`；自 v0.13.0 起的归档均包含 `LICENSE`。
@@ -148,7 +148,7 @@ kosuzu-reborn-patch export-logs --out diagnostics.json --input <原版APK> --bun
 
 - **patched APK 签名**：CLI 在本机生成/保存 ECDSA P-256 密钥，对所有注入后的 APK 做 v1（JAR）/v2/v3 签名；同一密钥与同一输入生成结果确定。密钥文件权限在 Unix 为 `0600`，请离线备份并勿提交或上传；丢失密钥后无法为已安装 patched APK 生成可覆盖升级的新包。
 - **发布归档本身**：当前发布的三端 CLI 二进制与载荷归档未做 Windows Authenticode 或 Apple 公证/开发者签名；请以随附 `SHA256SUMS` 校验完整性，SmartScreen/Gatekeeper 提示处理见“平台说明”。
-- **许可**：本项目源代码（含 CLI、原生模块、脚本与翻译数据）采用 MIT License，全文见归档内 `LICENSE`；中文字体为 Noto Sans CJK SC（OFL 1.1），第三方组件声明见 `THIRD_PARTY_NOTICES.md` 与 `licenses/OFL-NotoSansCJKsc.txt`。游戏原作及相关素材不适用本项目许可证，版权归各自权利人所有。
+- **许可**：本项目源代码（含 CLI、原生模块、脚本与翻译数据）采用 MIT License，全文见归档内 `LICENSE`；中文字体为 Noto Sans CJK SC 与极影毁片辉宋（均为 OFL 1.1），第三方组件声明见 `THIRD_PARTY_NOTICES.md` 与 `licenses/OFL-NotoSansCJKsc.txt`。游戏原作及相关素材不适用本项目许可证，版权归各自权利人所有。
 
 ## 开发者构建（摘要）
 

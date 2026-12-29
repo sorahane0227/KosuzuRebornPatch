@@ -257,3 +257,13 @@
 - 许可/声明：`THIRD_PARTY_NOTICES.md` 增补上图东观体（上海图书馆版权、免费用于非盈利场景说明、非 OFL）及 Noto 后备合并说明；`README-INSTALL.md` 同步。
 - 构建（开发版，未发布）：bundle `_local/stage4/prod_v18/bundle` `0.16.0-dev.1`（12 文件，manifest `b1da350f55ec865b2e56d80a440ef4c2ba7d6b25012dc739a57e146672036aa4`）；APK `_local/stage4/prod_v18/patched_stage4_v18.apk` 144,021,553 B `1bf5b13c1b506e8d246966f5f1a0766e8436011b19bfa518f403c112e63ad693`（含 `--feature high-fps`，verify valid、12 文件、v1/v2/v3 true、app_label 东方弹幕神乐 Reborn、apksigner v1/v2/v3 通过）；KZTP/payload/UI 贴图沿用 v17。未启动模拟器、未操作真机，等待用户安装验收。
 - 测试：Rust workspace 4；host 100 core + 113 music-part + 19 story-script；stage3 14；adapter-gen 7。
+
+## Stage 4 v19：两套下载 TMP 字体替换为极影毁片辉宋（2026-12-29，本地开发）
+
+- 需求：按用户 m21521 指示，将 v18 的上图东观体替换为 `极影毁片辉宋.ttf`（27,898,044 B，SHA-256 `0cdd47224490fc0be4240cd5839437f9ab4230354dcc9c68181edce0cc993e40`，family `极影毁片辉宋` / PostScript `KTXP Kaguya Serif Bold`，30,542 glyphs / 30,996 cmap，unitsPerEm 1024，weight 700，OFL 1.1）。
+- 覆盖：payload 100,376 条 / 3,923 个不同码点缺字 **0**；GB2312 7,445 对缺 0、Shift_JIS 14,880 对缺 0、Big5 13,710 对仅 2 个非译文符号映射缺失（U+02CD、U+223C）。无需 Noto 后备字形，原 TTF 原样嵌入（`fallback_used=false`、`fallback_glyphs_added=0`）；字形审计 100,376 条 / 1,660,007 去重码点 / 缺字 0（`_local/stage4/prod_v19/glyph_audit.json`）；PIL 抽样渲染通过。
+- 工具：`tools/font-baker/bake_localized_font_xab.py` 支持可选 fallback（`--fallback-otf` 非必需；`fallback_font: null`、`fallback_ranges: []` 时直接嵌入 base TTF 并保留原哈希）；`payload/fonts/localized_font_profiles.json` 更新为极影毁片辉宋、family `极影毁片辉宋`。
+- 字体烘焙：`_local/stage4/prod_v19/fonts/matissevpro.xab` 26,776,658 B `76365a54065f53644c36ebe02eb3d1adde578404affb6c0434835463aa6bab4d`；`tsukuminpr6nb.xab` 12,324,853 B `268089ab2911a7e8dd4d6f49159f9396215299c11e83e7437caf26e4cbfa3467`；TMP 自动态、legacy Font 内嵌原 TTF、4096² Alpha8 图集可读清零内联且 stream 清空、resS 小贴图保留；报告 `_local/stage4/prod_v19/fonts/bake_report.json`。`IsEmbeddedBundle` 两处字体覆盖、原生模块 261,816 B `0494183a…`、Rust 字体角色与 CLI 参数沿用 v18。
+- 构建（开发版，未发布）：bundle `_local/stage4/prod_v19/bundle` `0.16.0-dev.2`（12 文件，manifest `8c58c40bbf110ee9b4fff65da4b62ddfaaec0a15fb69f8b0527f086fd7c5312a`）；APK `_local/stage4/prod_v19/patched_stage4_v19.apk` 161,188,403 B `d58323aae8a7175bb95bbf67e777c41b84f1a6207d61123b409ae6038fd66631`（含 `--feature high-fps`，verify valid、12 文件、v1/v2/v3 true、app_label 东方弹幕神乐 Reborn、apksigner v1/v2/v3 通过；字体条目 ZIP_STORED 哈希一致）；KZTP/payload/UI 贴图沿用 v17。未启动模拟器、未操作真机，等待用户安装验收。
+- 许可/声明：`THIRD_PARTY_NOTICES.md` 改为极影毁片辉宋声明（OFL 1.1、Adobe 版权、Noto 商标、30,542 glyphs / 30,996 cmap、无需后备合并）；`README.md` 与 `scripts/release/README-INSTALL.md` 同步为 Noto Sans CJK SC 与极影毁片辉宋（均 OFL 1.1）。
+- 测试：Rust workspace 4；host 100 core + 113 music-part + 19 story-script；stage3 14；adapter-gen 7；translation-prod 40；story-prod 16；census 9；release 9。

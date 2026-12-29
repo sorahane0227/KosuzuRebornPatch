@@ -98,11 +98,12 @@ KosuzuRebornPatch（含 `kosuzu-reborn-patch` 补丁器、原生补丁模块、�
 
 ## Fonts
 
-- **上图东观体（粗体）**（用于本地化字体资产 `assets/font/matissevpro.xab`、`assets/font/tsukuminpr6nb.xab` 的生产构建，覆盖原字体缺失的简体中文字形）：
-  - 版权归上海图书馆（上海科学技术情报研究所）所有；字体文件 `STDongGuanTi` 名称与版权信息保留在其内嵌名称表中。
-  - 来源：上海图书馆官网 https://www.library.sh.cn/special/dongguanti/ ；官方说明该字体可免费下载，不对其使用权作特殊规定，希望全社会将其广泛应用于非盈利目的的各类场景。
-  - 本项目的字体构建脚本不随补丁载荷分发原版字体文件；使用方应自行从官方渠道取得字体。
-- **Noto Sans CJK SC**（内嵌于本地化字体资产 `common.xab`，并作为缺失字形的后备字符合并进上述两个本地化字体 bundle；发行载荷 `patch-bundle` 同时附带完整许可证文本 `licenses/OFL-NotoSansCJKsc.txt`）：
+- **极影毁片辉宋（Bold）**（用于本地化字体资产 `assets/font/matissevpro.xab`、`assets/font/tsukuminpr6nb.xab` 的生产构建，覆盖原字体缺失的简体中文字形）：
+  - 字体内嵌名称表保留原始版权与许可声明：Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/).；字体名 `极影毁片辉宋 Bold`（PostScript 名 `KTXP Kaguya Serif Bold`），Noto is a trademark of Google Inc.。
+  - 当前内嵌字体含 30,542 个字形 / 30,996 个 cmap 码点，覆盖全部 3,923 个译文码点（无需合并后备字形）。
+  - Licensed under the SIL Open Font License, Version 1.1（字体包 `LICENSE.txt`；其全文与 `licenses/OFL-NotoSansCJKsc.txt` 所载 OFL 1.1 相同，字体包另附 `IPA.txt`）。
+  - 本项目的字体构建脚本不随补丁载荷分发原版字体文件；使用方应自行取得字体。
+- **Noto Sans CJK SC**（内嵌于本地化字体资产 `common.xab`；`bake_localized_font_xab.py` 也保留可选的后备字符合并能力；发行载荷 `patch-bundle` 同时附带完整许可证文本 `licenses/OFL-NotoSansCJKsc.txt`）：
   - Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
   - Noto is a trademark of Google Inc.
   - Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org / http://scripts.sil.org/OFL).

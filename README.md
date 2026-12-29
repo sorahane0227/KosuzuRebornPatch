@@ -32,7 +32,7 @@
   - **1,040** 个受保护专有名词（曲名、原曲名、作曲/作词/演唱/谱面/绘制者等）保持原文。
   - 统一核心术语（如「少女」「同好圈」「地标」「幻想箱庭」「梦见签」「御灵」等），清理了注音 ruby、直角引号、`……。` 与中文标点后的多余空格；角色气泡、地标角色气泡与多行剧情块会按句子自然重排。
 - **部分预烘焙贴图文字**：使用与原文一致的颜色、字号与位置，重绘了 25 张界面图标贴图的烘焙文字（首页顶部标签、首页底部 6 个圆形入口、箱庭编辑栏 7 个标签、活动页左下 5 个图标、好友云右下“选择角色”圆钮、“外出”圆钮与“神乐连奏”圆钮），并为 4 张剧情入口横幅新增一行中文标题；
-- **中文字体**：内置 Noto Sans CJK SC 动态字体图集，运行时按需生成字形，覆盖全部译文用字。
+- **中文字体**：主界面使用内置 Noto Sans CJK SC 动态字体图集；两套运行时下载的日文 TMP 字体（`matissevpro` / `tsukuminpr6nb`）替换为「极影毁片辉宋」动态字体图集，运行时按需生成字形，覆盖全部译文用字（含假名、符号与异体字）。
 
 ### 已知不足与边界
 
@@ -173,7 +173,7 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
 
 - 本项目自行编写的源代码、脚本、文档与翻译数据采用 **MIT License**，全文见 [LICENSE](LICENSE)。
 - 第三方 Rust crates 的许可声明汇总于 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-- 中文字体使用 **Noto Sans CJK SC**，依 **SIL Open Font License 1.1（OFL-1.1）** 分发，全文见 [licenses/OFL-NotoSansCJKsc.txt](licenses/OFL-NotoSansCJKsc.txt)。OFL 仅适用于该字体，不适用于游戏原作素材。
+- 中文字体使用 **Noto Sans CJK SC** 与 **极影毁片辉宋**，均依 **SIL Open Font License 1.1（OFL-1.1）** 分发，全文见 [licenses/OFL-NotoSansCJKsc.txt](licenses/OFL-NotoSansCJKsc.txt)。OFL 仅适用于上述字体，不适用于游戏原作素材。
 
 ---
 
