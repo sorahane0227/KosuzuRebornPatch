@@ -7,7 +7,7 @@
 
 > 本报告不记录原版 APK、原始日文/解密 master、工作台原文、密钥、私钥或完整翻译源文。原文与中间产物只保存在 gitignored 的 `_local/`；仓库只接收译文、源文哈希、模板 label 与脱敏统计。
 
-> **v13 更新（2026-12-29）**：新增**非默认可选功能** `--feature high-fps` 高帧率模式（菜单 30→60 fps、游戏内 60→120 fps，其他请求不变）；译文/KZTP/UI 贴图沿用 v12（payload 100,376 条、KZTP `caf698f8…` 不变），仅适配器/原生模块/CLI/文档与 APK 变化。详见 §20。
+> **v13 更新（2026-12-29）**：新增**非默认可选功能** `--feature high-fps` 高帧率模式（菜单 30→60 fps、游戏内 60→120 fps，其他请求不变）；译文/KZTP/UI 贴图沿用 v12（payload 100,376 条、KZTP `caf698f8…` 不变），仅适配器/原生模块/CLI/文档与 APK 变化。用户已在 Android 17 真机覆盖安装验收通过，并已发布 GitHub Release v0.14.0。详见 §20。
 >
 > §1–§9 为 2026-12-27 v1 首轮生产记录；2026-12-28 v2 修订、全量 label 模板、新哈希与模拟器验证见 §10。
 
@@ -467,7 +467,7 @@
 - 映射规则（`native/kosuzu_patch/core/frame_rate_policy.h`）：启用时仅将 `Application.set_targetFrameRate` 的 30 映射为 60、60 映射为 120，其他值原样传递；不修改动画、音频驱动、节奏判定或时间缩放。默认不启用。
 - 适配器新增可选第 7 hook `set_target_frame_rate`（RVA `0x33e86f0`，prologue `d100c3ff a9017bfd a9024ff4 910043fd`）；`patch_runtime.cpp` 仅在 APK 存在 27 B 标记 `assets/kosuzu_feature_high_fps`（`kosuzu.feature.high_fps.v1\n`）时校验其入口并安装。默认构建日志 `optional features: high_fps=disabled`、`hooks=6`；启用构建 `optional features: high_fps=enabled`、`hooks=7`，首次映射日志 `apply high-fps: targetFrameRate 30 -> 60` 或 `60 -> 120`。
 - CLI：`patch --feature high-fps`（可重复；未知功能 `invalid_input`）；JSON `patch`/`verify` 新增 `features` 字段；人类输出新增“可选功能：高帧率模式（high-fps）”/“无”。`verify` 强制核对标记资源存在且内容正确。
-- 版本号升至 **0.14.0**；独立完成新增测试并保持原测试全部通过。**未运行模拟器/真机**，等待用户用真机验证后发布。
+- 版本号升至 **0.14.0**；独立完成新增测试并保持原测试全部通过。开发者侧未运行模拟器或操作真机；随后用户自行在 Android 17 真机覆盖安装并确认“没问题，可发布”。
 
 ### 20.2 构建产物与校验
 
@@ -475,3 +475,10 @@
 - Bundle `_local/stage4/prod_v13/bundle` **v0.14.0**（id `dankagu-zh-hans-2092`，9 文件，`bundle_create.json`/`bundle_verify.json` 已生成）：adapter `e695cbb4…`、module `2bb43f7b…`、wrapper `7473eab2…`、translation 11,003,436 B `caf698f8…`（v12 不变）、font 21,996,998 B `681263c5…`、c_ui 2,086,131 B `e5801059…`、hako 2,791,829 B `eca3332a…`、m_ep 1,394,929 B `5a5addad…`、m_event 1,331,603 B `747b9210…`。bundle verify：valid、file_count 9、entry 100376。
 - 高帧率 APK `_local/stage4/prod_v13/patched_stage4_v13_highfps.apk`：**122,033,424 B**，SHA-256 `e6020cbc432e385a2e711d61adf62c3633f8f352845af1e5ddce249257f62128`；CLI verify valid=true、`files_verified=9`、`features=["high-fps"]`、`app_label` 东方弹幕神乐 Reborn、v1/v2/v3 true；`apksigner` v1/v2/v3 通过（证书 `078b07a2…`）；APK 含 27 B 标记 `assets/kosuzu_feature_high_fps`、adapter（7 hooks）、KZTP（v12）、`libkosuzu_patch.so`。默认不带 `--feature high-fps` 时仍生成 6 hook 行为且无标记（由 Stage3 测试覆盖）。
 - 测试：Rust workspace **4**；host **100** core（含 frame-rate policy 11 项断言）+ 113 music-part + 18 story-script；Stage 3 **13**（新增 `test_optional_high_fps_feature`）+ adapter-gen 7；其余测试未受改动影响，保持通过。完整说明见 `docs/TECHNICAL_BASELINE.md` 的 v13 节。
+
+### 20.3 真机验收与 v0.14.0 发布
+
+- 用户将 `patched_stage4_v13_highfps.apk` 通过 `adb -s e4620c23 install -r` 覆盖安装到 Android 17 真机（`25091RP04C`）测试高帧率模式；确认“没问题，可发布”。未卸载、未清数据，未运行模拟器。
+- 按用户要求在 `README.md` 使用教程第二节加入 `--feature high-fps` 示例，并在下方说明帧率映射、可选项与不改变动画/游戏速度；教程归档版本号更新为 `0.14.0`。
+- 发布目录 `_local/stage4/prod_v13/dist/`（CI 运行 `52439309546` 于 `d4192c8` 构建的三端 CLI 归档 + 本地打包载荷 + `SHA256SUMS`）：Linux tar.gz 785,498 B `6105e3b8…`、macOS zip 1,340,836 B `9dbb118c…`、Windows zip 682,012 B `19d2f7cd…`、`patch-bundle-0.14.0.zip` 33,841,072 B `99423a72…`。归档均含 MIT `LICENSE`、不含 APK；发布合规审计 `ok=true`（仓库 130 文件、4 归档 0 问题）；macOS 归档冒烟 `--version 0.14.0` 与 `bundle verify` 通过。
+- GitHub Release：https://github.com/sorahane0227/KosuzuRebornPatch/releases/tag/v0.14.0 （5 个资产，不含 APK）。
