@@ -424,3 +424,10 @@ python3 -I tools/story-prod/audit_story_results.py \
 - 原生：`core/frame_rate_policy.h` 启用时任何 `Application.set_targetFrameRate` 请求均映射为 120（关闭时不变）；`patch_runtime.cpp` 第一次调用记录 `apply high-fps strict: targetFrameRate %d -> %d`，loader 记录 `optional features: high_fps=enabled(strict 120)`；仍由 `assets/kosuzu_feature_high_fps`（27 B，`kosuzu.feature.high_fps.v1\n`）显式启用第 7 个 hook。
 - 构建命令沿用 v19 角色，仅替换 module：`bundle create ... --module _local/stage2/build_native/libkosuzu_patch.so --bundle-version 0.17.0-dev.1 --out _local/stage4/prod_v20/bundle --force`，再 `patch <原版APK> --bundle _local/stage4/prod_v20/bundle --output _local/stage4/prod_v20/patched_stage4_v20_highfps.apk --key _local/stage3/stage3_real_key.json --feature high-fps --force`。
 - 结果：模块 261,056 B `f0b91c10…`；bundle manifest `40b4f9df…`（12 文件）；APK 161,188,110 B `12068435…`（verify valid、features `["high-fps"]`、v1/v2/v3 true、apksigner 通过）；译文/KZTP/UI/字体未变。测试：host 100+113+19、Rust 4、stage3 14、adapter-gen 7 通过。未实机验证。
+
+
+### 22.1 v0.17.0 发布记录（2026-12-29）
+
+- 版本号 0.17.0 提交 `3a1a3e2`；release bundle `_local/stage4/prod_v20/bundle_release`（12 文件，manifest `65e56a10…`）；本地 release APK `64f46780…`（161,188,109 B，含 `--feature high-fps`，CLI/apksigner v1–v3 通过，不发布 APK）；真机安装预发布 APK `12068435…` 并启动，日志 `optional features: high_fps=enabled(strict 120)`、`apply high-fps strict: targetFrameRate 100 -> 120`、`hooks=7`，用户确认可以 release。
+- `scripts/release/package_release.py bundle --bundle-dir _local/stage4/prod_v20/bundle_release --version 0.17.0 --out-dir _local/stage4/prod_v20/dist` 生成 `patch-bundle-0.17.0.zip` 70,382,273 B `351ae786…`（18 条目，不含 APK）；三端 CLI 取自 CI run `52524626983`（四 job 成功）：linux 787,357 B `32fc325c…`、macOS 1,344,440 B `51f3d7cd…`、Windows 684,593 B `229926ab…`；`package_release.py sums` 生成 `SHA256SUMS` 416 B `e4c7261f…`；`audit_release.py` 结果 `ok=true`。
+- GitHub Release v0.17.0 已发布：https://github.com/sorahane0227/KosuzuRebornPatch/releases/tag/v0.17.0 （tag `v0.17.0` → `3a1a3e2`）。测试：Rust 4、host 100+113+19、stage3 14、adapter-gen 7、release 9 全部通过。

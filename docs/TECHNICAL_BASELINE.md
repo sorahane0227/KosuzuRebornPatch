@@ -277,3 +277,11 @@
 - CLI/文档：`--feature` 帮助与人类可读功能名更新为“高帧率严格模式（high-fps，全局 120 fps）”；JSON `features` 仍为 `["high-fps"]`。README、`scripts/release/README-INSTALL.md`、`AGENTS.md`、`CLAUDE.md` 更新。
 - 测试：`tests/host/test_core.cpp::test_frame_rate_policy` 严格断言；`tests/stage3/test_stage3.py` 更新人类输出断言。host 100 core + 113 music-part + 19 story-script、Rust workspace 4、stage3 14、adapter-gen 7 通过。
 - 产物：模块 `_local/stage2/build_native/libkosuzu_patch.so` **261,056 B** `f0b91c100cf8d297dc90194ad00167064baea9f750e923af5d885c69ef54ab13`；bundle `_local/stage4/prod_v20/bundle` `0.17.0-dev.1`（12 文件，manifest `40b4f9df69aea67d04a3a2d6aad4250a0e5281216f5eb667b8e6d972e4451eaf`）；APK `_local/stage4/prod_v20/patched_stage4_v20_highfps.apk` **161,188,110 B** `12068435ea8dc4c215ed8c61ed98d30fbcd717f47f7ea0b3d60d79338dbf620a`（verify valid、12 文件、features `["high-fps"]`、v1–v3 true、apksigner 通过；KZTP/payload/UI/字体沿用 v19）。未运行模拟器或真机，等待用户安装验收。
+
+
+## Stage 4 v20 发布：高帧率严格模式随 v0.17.0 发布（2026-12-29）
+
+- 版本号 **0.17.0**（`Cargo.toml`/`Cargo.lock`/workflow/README 示例同步，提交 `3a1a3e2`）；release bundle `_local/stage4/prod_v20/bundle_release` 12 文件，manifest `65e56a10f3d7ee143741ec2da44351c3a3fec2804cc6b6764738eccac297fa62`；本地 release APK `_local/stage4/prod_v20/patched_stage4_v20_release.apk` 161,188,109 B `64f467809ca42dd1ce43b2518073ae79cf85751fd54cf37744e17ab8f96e91e3`（含 `--feature high-fps`；verify valid、12 文件、v1–v3 true、apksigner 通过，不随 Release 分发）。
+- 真机验收：预发布 APK `12068435…` 覆盖安装成功（数据保留），启动日志 `optional features: high_fps=enabled(strict 120)`、`ACTIVE ... hooks=7`、`apply high-fps strict: targetFrameRate 100 -> 120`；用户确认可以 release。
+- GitHub Release v0.17.0：https://github.com/sorahane0227/KosuzuRebornPatch/releases/tag/v0.17.0 （tag `v0.17.0` → `3a1a3e2`，非草稿/非预发布，5 资产不含 APK）；`_local/stage4/prod_v20/dist/`：linux 787,357 B `32fc325c…`、macOS 1,344,440 B `51f3d7cd…`、Windows 684,593 B `229926ab…`、patch-bundle 70,382,273 B `351ae786…`、SHA256SUMS 416 B `e4c7261f…`；CI run `52524626983` 四 job 成功；审计 `ok=true`（仓库 133 文件、4 归档 0 问题）。KZTP/译文/UI/字体沿用 v19。
+- 测试：Rust 4；host 100 core + 113 music-part + 19 story-script；stage3 14；adapter-gen 7；release 9。
