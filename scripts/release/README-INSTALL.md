@@ -15,7 +15,7 @@
 - `kosuzu-reborn-patch`（Windows 为 `kosuzu-reborn-patch.exe`）：单文件 CLI 补丁器
 - `README-INSTALL.md`：本说明
 - `LICENSE`：本项目 MIT License
-- `THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`：第三方与字体声明
+- `THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`：第三方与字体声明（含上图东观体与 Noto Sans CJK SC 的来源、版权与许可说明）
 - 补丁载荷另见 `patch-bundle-<版本>.zip`（包含版本适配器、原生补丁模块、翻译载荷、本地化字体与界面图标 bundle；不含 APK）
 
 > 历史说明：已发布的 v0.11.0 归档形成于许可证确定之前，不含 `LICENSE`；自 v0.13.0 起的归档均包含 `LICENSE`。

@@ -192,6 +192,12 @@ enum BundleCommands {
         /// 可选：已本地化界面图标包 assets/layout/m_cloud/img.xab（UnityFS）。
         #[arg(long = "ui-m-cloud-image")]
         ui_m_cloud_image: Option<PathBuf>,
+        /// 可选：已本地化字体包 assets/font/matissevpro.xab（UnityFS）。
+        #[arg(long = "font-matissevpro")]
+        font_matissevpro: Option<PathBuf>,
+        /// 可选：已本地化字体包 assets/font/tsukuminpr6nb.xab（UnityFS）。
+        #[arg(long = "font-tsukuminpr6nb")]
+        font_tsukuminpr6nb: Option<PathBuf>,
         /// 补丁包输出目录。
         #[arg(long)]
         out: PathBuf,
@@ -456,7 +462,7 @@ fn dispatch(command: &Commands) -> Result<Value> {
             }
         },
         Commands::Bundle { command } => match command {
-            BundleCommands::Create { adapter, module, wrapper, translation, font, ui_c_ui_image, ui_hako_image, ui_m_ep_image, ui_m_event_image, ui_m_cloud_image, out, bundle_id, version, force } => {
+            BundleCommands::Create { adapter, module, wrapper, translation, font, ui_c_ui_image, ui_hako_image, ui_m_ep_image, ui_m_event_image, ui_m_cloud_image, font_matissevpro, font_tsukuminpr6nb, out, bundle_id, version, force } => {
                 let req = BundleCreateRequest {
                     adapter: adapter.clone(),
                     module: module.clone(),
@@ -468,6 +474,8 @@ fn dispatch(command: &Commands) -> Result<Value> {
                     ui_m_ep_image: ui_m_ep_image.clone(),
                     ui_m_event_image: ui_m_event_image.clone(),
                     ui_m_cloud_image: ui_m_cloud_image.clone(),
+                    font_matissevpro: font_matissevpro.clone(),
+                    font_tsukuminpr6nb: font_tsukuminpr6nb.clone(),
                     out: out.clone(),
                     bundle_id: bundle_id.clone(),
                     version: version.clone(),

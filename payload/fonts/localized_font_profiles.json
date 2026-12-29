@@ -1,0 +1,61 @@
+{
+  "schema": "kosuzu.localized_font_profiles.v1",
+  "source_font": {
+    "name": "STDongGuanTi",
+    "file_label": "上图东观体-粗体.ttf",
+    "sha256": "868ce8d748eef37837a0ed0b547de2c6c33c655459e69d4957d74fae8cd1c6be",
+    "size": 11530160,
+    "copyright": "上海图书馆（上海科学技术情报研究所）",
+    "source_url": "https://www.library.sh.cn/special/dongguanti/",
+    "notes": "Official release: copyright Shanghai Library; open sharing with no special restriction on use, intended for non-profit scenarios. The original copyright/name table is preserved in the generated font."
+  },
+  "fallback_font": {
+    "name": "Noto Sans CJK SC",
+    "sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+    "size": 16437364,
+    "license": "SIL Open Font License 1.1"
+  },
+  "fallback_ranges": [
+    [8192, 8303],
+    [8592, 8703],
+    [9312, 9471],
+    [10102, 10131],
+    [12288, 12543]
+  ],
+  "fonts": [
+    {
+      "id": "matissevpro",
+      "display_name": "FOT-MatisseVPro-DB SDF",
+      "source_file": "matissevpro.xab",
+      "source_xab": {
+        "sha256": "2dfeae076db3d6170e06756c8690de4ce5fc6abe8025a936fa551b634d1576a1",
+        "size": 15827630
+      },
+      "bundle_apk_path": "assets/font/matissevpro.xab",
+      "asset_name": "font/matissevpro.xab",
+      "tmp_font_path_id": "-4576761642874088374",
+      "legacy_font_path_id": "-1737183117555941586",
+      "atlas_texture_path_id": "-3207499622480865850",
+      "atlas_width": 4096,
+      "atlas_height": 4096,
+      "family_name": "STDongGuanTi"
+    },
+    {
+      "id": "tsukuminpr6nb",
+      "display_name": "FOT-TsukuMinPr6N-B SDF",
+      "source_file": "tsukuminpr6nb.xab",
+      "source_xab": {
+        "sha256": "f2eccbea4f407962dbc89d2356f9cd14de92a530498490ff1a984c8a9012690a",
+        "size": 14505293
+      },
+      "bundle_apk_path": "assets/font/tsukuminpr6nb.xab",
+      "asset_name": "font/tsukuminpr6nb.xab",
+      "tmp_font_path_id": "-3464402234358470928",
+      "legacy_font_path_id": "3379142311024049079",
+      "atlas_texture_path_id": "-4004448178226809592",
+      "atlas_width": 4096,
+      "atlas_height": 4096,
+      "family_name": "STDongGuanTi"
+    }
+  ]
+}

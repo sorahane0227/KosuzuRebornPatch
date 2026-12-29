@@ -105,6 +105,10 @@ int g_ui_logged_hako = 0;       // atomic
 int g_ui_logged_m_ep = 0;       // atomic
 int g_ui_logged_m_event = 0;    // atomic
 int g_ui_logged_m_cloud = 0;    // atomic
+int g_font_matissevpro_override = 0;  // atomic: localized matissevpro.xab present in APK
+int g_font_tsukuminpr6nb_override = 0;  // atomic: localized tsukuminpr6nb.xab present in APK
+int g_font_logged_matissevpro = 0;    // atomic
+int g_font_logged_tsukuminpr6nb = 0;  // atomic
 int g_feature_high_fps = 0;     // atomic: optional high-fps marker present in APK
 int g_feature_logged_fps_30 = 0;  // atomic
 int g_feature_logged_fps_60 = 0;  // atomic
@@ -385,9 +389,10 @@ extern "C" void kosuzu_hook_set_target_frame_rate(int requested) {
 }
 
 // AssetBundleProvider.IsEmbeddedBundle(string): when the patched APK ships a
-// localized layout/{c_ui,hako,m_ep,m_event}/img.xab under assets/, force the original
-// embedded path so Unity loads it through Application.streamingAssetsPath
-// instead of the downloaded cache. Without those assets this is passthrough.
+// localized layout/{c_ui,hako,m_ep,m_event,m_cloud}/img.xab or a localized
+// font/{matissevpro,tsukuminpr6nb}.xab under assets/, force the embedded path
+// so Unity loads it through Application.streamingAssetsPath instead of the
+// downloaded cache. Without those assets this is passthrough.
 extern "C" bool kosuzu_hook_is_embedded_bundle(void* self, void* name) {
     const bool original = kp_tramp_is_embedded_bundle(self, name);
     if (original || !name) return original;
@@ -399,8 +404,11 @@ extern "C" bool kosuzu_hook_is_embedded_bundle(void* self, void* name) {
     const bool mep_asset = __atomic_load_n(&g_ui_m_ep_override, __ATOMIC_ACQUIRE) != 0;
     const bool mevent_asset = __atomic_load_n(&g_ui_m_event_override, __ATOMIC_ACQUIRE) != 0;
     const bool mcloud_asset = __atomic_load_n(&g_ui_m_cloud_override, __ATOMIC_ACQUIRE) != 0;
+    const bool matisse_asset = __atomic_load_n(&g_font_matissevpro_override, __ATOMIC_ACQUIRE) != 0;
+    const bool tsukumin_asset = __atomic_load_n(&g_font_tsukuminpr6nb_override, __ATOMIC_ACQUIRE) != 0;
     bool hit = false;
     bool first = false;
+    const char* log_prefix = "ui override embedded: ";
     if (cui_asset && utf16_equals_ascii_units(key, key_len, "layout/c_ui/img.xab")) {
         hit = true;
         first = __atomic_exchange_n(&g_ui_logged_cui, 1, __ATOMIC_ACQ_REL) == 0;
@@ -416,9 +424,17 @@ extern "C" bool kosuzu_hook_is_embedded_bundle(void* self, void* name) {
     } else if (mcloud_asset && utf16_equals_ascii_units(key, key_len, "layout/m_cloud/img.xab")) {
         hit = true;
         first = __atomic_exchange_n(&g_ui_logged_m_cloud, 1, __ATOMIC_ACQ_REL) == 0;
+    } else if (matisse_asset && utf16_equals_ascii_units(key, key_len, "font/matissevpro.xab")) {
+        hit = true;
+        first = __atomic_exchange_n(&g_font_logged_matissevpro, 1, __ATOMIC_ACQ_REL) == 0;
+        log_prefix = "font override embedded: ";
+    } else if (tsukumin_asset && utf16_equals_ascii_units(key, key_len, "font/tsukuminpr6nb.xab")) {
+        hit = true;
+        first = __atomic_exchange_n(&g_font_logged_tsukuminpr6nb, 1, __ATOMIC_ACQ_REL) == 0;
+        log_prefix = "font override embedded: ";
     }
     if (hit && first && kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
-        kosuzu::platform::log_utf16(ANDROID_LOG_INFO, "ui override embedded: ", key, key_len);
+        kosuzu::platform::log_utf16(ANDROID_LOG_INFO, log_prefix, key, key_len);
     }
     return hit;
 }
@@ -627,6 +643,16 @@ void* loader_main(void*) {
                          mep_override ? "present" : "absent", mevent_override ? "present" : "absent",
                          mcloud_override ? "present" : "absent");
 
+    const bool matisse_override = platform::asset_exists(g_vm, "font/matissevpro.xab");
+    const bool tsukumin_override = platform::asset_exists(g_vm, "font/tsukuminpr6nb.xab");
+    __atomic_store_n(&g_font_matissevpro_override, matisse_override ? 1 : 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_font_tsukuminpr6nb_override, tsukumin_override ? 1 : 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_font_logged_matissevpro, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_font_logged_tsukuminpr6nb, 0, __ATOMIC_RELEASE);
+    platform::log_printf(ANDROID_LOG_INFO, "font overrides: matissevpro=%s tsukuminpr6nb=%s",
+                         matisse_override ? "present" : "absent",
+                         tsukumin_override ? "present" : "absent");
+
     g_string_new_utf16 = reinterpret_cast<Il2CppStringNewUtf16Fn>(string_api);
     g_wbarrier_set_field = reinterpret_cast<Il2CppWbarrierSetFieldFn>(wbarrier_api);
     if (!wbarrier_api) {
@@ -707,6 +733,10 @@ extern "C" __attribute__((visibility("default"))) void kosuzu_patch_shutdown(voi
     __atomic_store_n(&g_ui_logged_m_ep, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_m_event, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_ui_logged_m_cloud, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_font_matissevpro_override, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_font_tsukuminpr6nb_override, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_font_logged_matissevpro, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_font_logged_tsukuminpr6nb, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_feature_high_fps, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_feature_logged_fps_30, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_feature_logged_fps_60, 0, __ATOMIC_RELEASE);

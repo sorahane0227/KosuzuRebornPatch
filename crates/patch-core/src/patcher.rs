@@ -505,11 +505,21 @@ pub fn patch_apk_bytes(
         .read_data()?;
     let patched_manifest = axml::set_application_label(&manifest_data, PATCHED_APP_LABEL)?;
 
-    // Optional localized UI image bundles replace matching APK entries in place
-    // or are appended when (as with hako/img.xab) the stock APK lacks them.
+    // Optional localized UI/font asset bundles replace matching APK entries in
+    // place or are appended when (as with hako/img.xab) the stock APK lacks
+    // them. They stay ZIP_STORED so Unity can open them directly.
     let mut ui_overrides: Vec<(&str, &[u8])> = Vec::new();
     for f in &bundle.manifest.files {
-        if matches!(f.role, BundleRole::UiCUiImg | BundleRole::UiHakoImg | BundleRole::UiMEpImg | BundleRole::UiMEventImg | BundleRole::UiMCloudImg) {
+        if matches!(
+            f.role,
+            BundleRole::UiCUiImg
+                | BundleRole::UiHakoImg
+                | BundleRole::UiMEpImg
+                | BundleRole::UiMEventImg
+                | BundleRole::UiMCloudImg
+                | BundleRole::FontMatissevpro
+                | BundleRole::FontTsukuminpr6nb
+        ) {
             ui_overrides.push((f.apk_path.as_str(), bundle.role(f.role)));
         }
     }

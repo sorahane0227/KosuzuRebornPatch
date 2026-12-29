@@ -25,6 +25,8 @@ pub const UI_HAKO_IMG_APK_PATH: &str = "assets/layout/hako/img.xab";
 pub const UI_M_EP_IMG_APK_PATH: &str = "assets/layout/m_ep/img.xab";
 pub const UI_M_EVENT_IMG_APK_PATH: &str = "assets/layout/m_event/img.xab";
 pub const UI_M_CLOUD_IMG_APK_PATH: &str = "assets/layout/m_cloud/img.xab";
+pub const FONT_MATISSEVPRO_APK_PATH: &str = "assets/font/matissevpro.xab";
+pub const FONT_TSUKUMINPR6NB_APK_PATH: &str = "assets/font/tsukuminpr6nb.xab";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -47,6 +49,12 @@ pub enum BundleRole {
     /// Optional localized `assets/layout/m_cloud/img.xab` (Nakayoshi Cloud character-select button).
     #[serde(rename = "ui_m_cloud_img")]
     UiMCloudImg,
+    /// Optional localized `assets/font/matissevpro.xab` (downloaded TMP font bundle).
+    #[serde(rename = "font_matissevpro")]
+    FontMatissevpro,
+    /// Optional localized `assets/font/tsukuminpr6nb.xab` (downloaded TMP font bundle).
+    #[serde(rename = "font_tsukuminpr6nb")]
+    FontTsukuminpr6nb,
 }
 
 impl BundleRole {
@@ -57,14 +65,16 @@ impl BundleRole {
         BundleRole::Translation,
         BundleRole::Font,
     ];
-    pub const OPTIONAL: [BundleRole; 5] = [
+    pub const OPTIONAL: [BundleRole; 7] = [
         BundleRole::UiCUiImg,
         BundleRole::UiHakoImg,
         BundleRole::UiMEpImg,
         BundleRole::UiMEventImg,
         BundleRole::UiMCloudImg,
+        BundleRole::FontMatissevpro,
+        BundleRole::FontTsukuminpr6nb,
     ];
-    pub const ALL: [BundleRole; 10] = [
+    pub const ALL: [BundleRole; 12] = [
         BundleRole::Adapter,
         BundleRole::Module,
         BundleRole::Wrapper,
@@ -75,6 +85,8 @@ impl BundleRole {
         BundleRole::UiMEpImg,
         BundleRole::UiMEventImg,
         BundleRole::UiMCloudImg,
+        BundleRole::FontMatissevpro,
+        BundleRole::FontTsukuminpr6nb,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -89,6 +101,8 @@ impl BundleRole {
             BundleRole::UiMEpImg => "ui_m_ep_img",
             BundleRole::UiMEventImg => "ui_m_event_img",
             BundleRole::UiMCloudImg => "ui_m_cloud_img",
+            BundleRole::FontMatissevpro => "font_matissevpro",
+            BundleRole::FontTsukuminpr6nb => "font_tsukuminpr6nb",
         }
     }
 
@@ -104,6 +118,8 @@ impl BundleRole {
             BundleRole::UiMEpImg => UI_M_EP_IMG_APK_PATH,
             BundleRole::UiMEventImg => UI_M_EVENT_IMG_APK_PATH,
             BundleRole::UiMCloudImg => UI_M_CLOUD_IMG_APK_PATH,
+            BundleRole::FontMatissevpro => FONT_MATISSEVPRO_APK_PATH,
+            BundleRole::FontTsukuminpr6nb => FONT_TSUKUMINPR6NB_APK_PATH,
         }
     }
 
@@ -119,6 +135,8 @@ impl BundleRole {
             BundleRole::UiMEpImg => "ui/layout/m_ep/img.xab".to_string(),
             BundleRole::UiMEventImg => "ui/layout/m_event/img.xab".to_string(),
             BundleRole::UiMCloudImg => "ui/layout/m_cloud/img.xab".to_string(),
+            BundleRole::FontMatissevpro => "font/matissevpro.xab".to_string(),
+            BundleRole::FontTsukuminpr6nb => "font/tsukuminpr6nb.xab".to_string(),
         }
     }
 }
@@ -225,7 +243,7 @@ pub fn validate_manifest_shape(m: &BundleManifest) -> Result<()> {
     }
     if m.files.len() < BundleRole::REQUIRED.len() || m.files.len() > BundleRole::ALL.len() {
         return Err(PatchError::invalid(
-            "bundle must contain the five required files and only recognized optional UI image bundles",
+            "bundle must contain the five required files and only recognized optional UI/font asset bundles",
         ));
     }
     let mut seen_roles = Vec::new();
@@ -361,6 +379,14 @@ pub fn validate_role_contents(
                     )));
                 }
             }
+            BundleRole::FontMatissevpro | BundleRole::FontTsukuminpr6nb => {
+                if !data.starts_with(b"UnityFS\0") {
+                    return Err(PatchError::invalid(format!(
+                        "bundle font asset for role {} is not a UnityFS bundle",
+                        role.as_str()
+                    )));
+                }
+            }
         }
     }
     let translation = files.get(&BundleRole::Translation).expect("role set checked above");
@@ -424,6 +450,8 @@ pub struct BundleCreateRequest {
     pub ui_m_ep_image: Option<PathBuf>,
     pub ui_m_event_image: Option<PathBuf>,
     pub ui_m_cloud_image: Option<PathBuf>,
+    pub font_matissevpro: Option<PathBuf>,
+    pub font_tsukuminpr6nb: Option<PathBuf>,
     pub out: PathBuf,
     pub bundle_id: Option<String>,
     pub version: String,
@@ -482,6 +510,12 @@ pub fn create_bundle(req: &BundleCreateRequest) -> Result<BundleManifest> {
     }
     if let Some(path) = &req.ui_m_cloud_image {
         files.insert(BundleRole::UiMCloudImg, read_input(path, "UI m_cloud image bundle")?);
+    }
+    if let Some(path) = &req.font_matissevpro {
+        files.insert(BundleRole::FontMatissevpro, read_input(path, "localized matissevpro font bundle")?);
+    }
+    if let Some(path) = &req.font_tsukuminpr6nb {
+        files.insert(BundleRole::FontTsukuminpr6nb, read_input(path, "localized tsukuminpr6nb font bundle")?);
     }
 
     let bundle_id = req

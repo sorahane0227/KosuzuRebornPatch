@@ -76,7 +76,8 @@ class Stage3CliTests(unittest.TestCase):
     def create_bundle(self, *, adapter=None, out_name="bundle", version="0.2.0",
                       force=False, translation=None, ui_c_ui_image=None,
                       ui_hako_image=None, ui_m_ep_image=None,
-                      ui_m_event_image=None, ui_m_cloud_image=None) -> Path:
+                      ui_m_event_image=None, ui_m_cloud_image=None,
+                      font_matissevpro=None, font_tsukuminpr6nb=None) -> Path:
         out = self.root / out_name
         args = [
             "bundle", "create",
@@ -99,6 +100,10 @@ class Stage3CliTests(unittest.TestCase):
             args += ["--ui-m-event-image", str(ui_m_event_image)]
         if ui_m_cloud_image is not None:
             args += ["--ui-m-cloud-image", str(ui_m_cloud_image)]
+        if font_matissevpro is not None:
+            args += ["--font-matissevpro", str(font_matissevpro)]
+        if font_tsukuminpr6nb is not None:
+            args += ["--font-tsukuminpr6nb", str(font_tsukuminpr6nb)]
         if force:
             args.append("--force")
         data = self.cli(*args)
@@ -284,6 +289,38 @@ class Stage3CliTests(unittest.TestCase):
                 info = z.getinfo(roles[role]["apk_path"])
                 self.assertEqual(info.compress_type, zipfile.ZIP_STORED,
                                  msg="UI bundles must stay stored for AssetBundle.LoadFromFile")
+                self.assertEqual(z.read(roles[role]["apk_path"]), payload)
+
+    def test_optional_localized_font_bundles(self) -> None:
+        matisse = self.root / "font_matissevpro.xab"
+        tsukumin = self.root / "font_tsukuminpr6nb.xab"
+        matisse.write_bytes(b"UnityFS\0fixture-matissevpro-font-bundle")
+        tsukumin.write_bytes(b"UnityFS\0fixture-tsukuminpr6nb-font-bundle")
+        bundle = self.create_bundle(out_name="bundle-fonts", version="0.16.0-dev.1",
+                                    font_matissevpro=matisse, font_tsukuminpr6nb=tsukumin)
+        manifest = json.loads((bundle / "manifest.json").read_text())
+        roles = {f["role"]: f for f in manifest["files"]}
+        self.assertEqual(set(roles), {"adapter", "module", "wrapper", "translation", "font",
+                                      "font_matissevpro", "font_tsukuminpr6nb"})
+        self.assertEqual(roles["font_matissevpro"]["apk_path"], "assets/font/matissevpro.xab")
+        self.assertEqual(roles["font_tsukuminpr6nb"]["apk_path"], "assets/font/tsukuminpr6nb.xab")
+        self.assertEqual(roles["font_matissevpro"]["path"], "font/matissevpro.xab")
+        self.assertEqual(roles["font_tsukuminpr6nb"]["path"], "font/tsukuminpr6nb.xab")
+        v = self.cli("bundle", "verify", str(bundle))["result"]
+        self.assertTrue(v["valid"])
+        self.assertEqual(v["bundle"]["file_count"], 7)
+
+        out = self.root / "fonts-patched.apk"
+        key = self.root / "fonts-key.json"
+        r = self.cli("patch", str(self.fs.original_apk), "-o", str(out),
+                     "--bundle", str(bundle), "--key", str(key))["result"]
+        self.assertEqual(r["verification"]["files_verified"], 7)
+        with zipfile.ZipFile(out) as z:
+            for role, payload in (("font_matissevpro", matisse.read_bytes()),
+                                  ("font_tsukuminpr6nb", tsukumin.read_bytes())):
+                info = z.getinfo(roles[role]["apk_path"])
+                self.assertEqual(info.compress_type, zipfile.ZIP_STORED,
+                                 msg="font bundles must stay stored for AssetBundle.LoadFromFile")
                 self.assertEqual(z.read(roles[role]["apk_path"]), payload)
 
     def test_optional_high_fps_feature(self) -> None:
