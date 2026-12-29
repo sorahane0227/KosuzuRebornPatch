@@ -10014,97 +10014,97 @@
   {
    "layer": "display",
    "source_sha256": "74aab53de9f395ce6a07f43cd4f49ad96a0b315d1f19db2d38268c58d4a3cadf",
-   "translation": "Co补正值＋?3",
+   "translation": "Co加成值＋?3",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_23",
-   "translation": "Co补正值＋?3",
+   "translation": "Co加成值＋?3",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "861e3a6be2bba538d83ff19fd69cee0dfa05b6bb2b5212e121ff724f45863c7a",
-   "translation": "Co修正值＋?3、Em修正值－?2",
+   "translation": "Co加成值＋?3、Em加成值－?2",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_10",
-   "translation": "Co修正值＋?3、Em修正值－?2",
+   "translation": "Co加成值＋?3、Em加成值－?2",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "07d22f0b7e09ff2c90912fcfcb1c417a5b43b1aa82bc291ab028b61578eb87d0",
-   "translation": "Co补正值＋?3，Ro补正值＋?4",
+   "translation": "Co加成值＋?3，Ro加成值＋?4",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_33",
-   "translation": "Co补正值＋?3，Ro补正值＋?4",
+   "translation": "Co加成值＋?3，Ro加成值＋?4",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "189c98c8e7a78f343feb20080f2d572e7dd0bea88f2040e67c7bde7dd38745a5",
-   "translation": "Co补正值＋?3、Ro补正值－?4",
+   "translation": "Co加成值＋?3、Ro加成值－?4",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_11",
-   "translation": "Co补正值＋?3、Ro补正值－?4",
+   "translation": "Co加成值＋?3、Ro加成值－?4",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "6f34da5b8b1ffa1981a706f25c2215c02b5b1bcdd5977f8163a42a8034e431d3",
-   "translation": "Co补正值＋?3，射击＋?5",
+   "translation": "Co加成值＋?3，射击＋?5",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_34",
-   "translation": "Co补正值＋?3，射击＋?5",
+   "translation": "Co加成值＋?3，射击＋?5",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "a811d7c61420caf894f503320e3f09be8f47b23d82ae80f08ae7d727627d3389",
-   "translation": "Co补正值＋?3、射击－?5",
+   "translation": "Co加成值＋?3、射击－?5",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_12",
-   "translation": "Co补正值＋?3、射击－?5",
+   "translation": "Co加成值＋?3、射击－?5",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e3f7bb83cb48fead1d4844954b2f5ac88223a66eba9ca5087ae7b511438b34a6",
-   "translation": "Co补正值＋?3，生命＋?1",
+   "translation": "Co加成值＋?3，生命＋?1",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_27",
-   "translation": "Co补正值＋?3，生命＋?1",
+   "translation": "Co加成值＋?3，生命＋?1",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "5e5773026aadba48345362626b33777ba4f92eb0a2973f7afccc3a6092dbfaef",
-   "translation": "Co补正值＋?3，生命－?1",
+   "translation": "Co加成值＋?3，生命－?1",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_9",
-   "translation": "Co补正值＋?3，生命－?1",
+   "translation": "Co加成值＋?3，生命－?1",
    "status": "approved"
   },
   {
@@ -10428,133 +10428,133 @@
   {
    "layer": "display",
    "source_sha256": "1e89865a830efe1f9cf17e15831cbf2b12f6147df2b80c148a20aa0f615ebcb7",
-   "translation": "Em补正值",
+   "translation": "Em加成值",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_1857",
-   "translation": "Em补正值",
+   "translation": "Em加成值",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_204",
-   "translation": "Em补正值",
+   "translation": "Em加成值",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Sort_cEm",
-   "translation": "Em补正值",
+   "translation": "Em加成值",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e5b018ef5ca8d1296d554803e5d82c33ec319a6f7ea4fdf68e381c535dfa5f69",
-   "translation": "Em补正值＋?2",
+   "translation": "Em加成值＋?2",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_22",
-   "translation": "Em补正值＋?2",
+   "translation": "Em加成值＋?2",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "34900e1afefd8b20ea96b5c724b5c343e7ed292e78925ba22d148f018e1c6a2a",
-   "translation": "Em补正值＋?2、Co补正值＋?3",
+   "translation": "Em加成值＋?2、Co加成值＋?3",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_30",
-   "translation": "Em补正值＋?2、Co补正值＋?3",
+   "translation": "Em加成值＋?2、Co加成值＋?3",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "6bf3484eee1b9c18f6ac4a93ab4c10ce89b687889264eb98121c82688c997baa",
-   "translation": "Em补正值＋?2，Co补正值－?3",
+   "translation": "Em加成值＋?2，Co加成值－?3",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_6",
-   "translation": "Em补正值＋?2，Co补正值－?3",
+   "translation": "Em加成值＋?2，Co加成值－?3",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "2b579e4cc21eac386374709ff13b48c0328a1386f311f01e01c7f0610cbabf32",
-   "translation": "Em补正值＋?2，Ro补正值＋?4",
+   "translation": "Em加成值＋?2，Ro加成值＋?4",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_31",
-   "translation": "Em补正值＋?2，Ro补正值＋?4",
+   "translation": "Em加成值＋?2，Ro加成值＋?4",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "b4ae8c79057ea6a209446115046b3abacdbe80c440bc08abb472c35c9eab3f3c",
-   "translation": "Em补正值＋?2、Ro补正值－?4",
+   "translation": "Em加成值＋?2、Ro加成值－?4",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_7",
-   "translation": "Em补正值＋?2、Ro补正值－?4",
+   "translation": "Em加成值＋?2、Ro加成值－?4",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "d730526dd0b1ee51dc7c81f25ed7c48ef32e0dd03d9d5eedc87be8563a5337f8",
-   "translation": "Em修正值＋?2、射击＋?5",
+   "translation": "Em加成值＋?2、射击＋?5",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_32",
-   "translation": "Em修正值＋?2、射击＋?5",
+   "translation": "Em加成值＋?2、射击＋?5",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "67af354d07aa435c8a2387e739c560d7a578db8f866e8885d2ce53d4ee162731",
-   "translation": "Em补正值＋?2、射击－?5",
+   "translation": "Em加成值＋?2、射击－?5",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_8",
-   "translation": "Em补正值＋?2、射击－?5",
+   "translation": "Em加成值＋?2、射击－?5",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "1795f6419fa6b1f046dc93900d148aed9966146ad96887c24d9964a9b634dde7",
-   "translation": "Em补正值＋?2、生命＋?1",
+   "translation": "Em加成值＋?2、生命＋?1",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_26",
-   "translation": "Em补正值＋?2、生命＋?1",
+   "translation": "Em加成值＋?2、生命＋?1",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "ff5dbed2401df443c2761e6f568ef63ae53ec58ecc05c87ccdf8854b9fe3a599",
-   "translation": "Em补正值＋?2、生命－?1",
+   "translation": "Em加成值＋?2、生命－?1",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_5",
-   "translation": "Em补正值＋?2、生命－?1",
+   "translation": "Em加成值＋?2、生命－?1",
    "status": "approved"
   },
   {
@@ -12720,109 +12720,109 @@
   {
    "layer": "display",
    "source_sha256": "3abce9569b808cc1f44f5ce67999340dd2aa3b6adb014135fd05a8215aa3a646",
-   "translation": "Ro补正值",
+   "translation": "Ro加成值",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_1859",
-   "translation": "Ro补正值",
+   "translation": "Ro加成值",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SortFilterString_Name_206",
-   "translation": "Ro补正值",
+   "translation": "Ro加成值",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "Sort_cRo",
-   "translation": "Ro补正值",
+   "translation": "Ro加成值",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "811d7d2ce0ee77d558a4eb1f54bcba03341c7a6a0bcc0686bceaf290de04f70b",
-   "translation": "Ro修正值＋?4",
+   "translation": "Ro加成值＋?4",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_24",
-   "translation": "Ro修正值＋?4",
+   "translation": "Ro加成值＋?4",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "38b90fc74214e44fd81f88652059ec5e9f5132126363b03a7edf5c4bb3281507",
-   "translation": "Ro补正值＋?4，Co补正值－?3",
+   "translation": "Ro加成值＋?4，Co加成值－?3",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_15",
-   "translation": "Ro补正值＋?4，Co补正值－?3",
+   "translation": "Ro加成值＋?4，Co加成值－?3",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "7c36a9d68ea865c6885fba6f3e429aae909095d310326509f83d8a6e8dc485e1",
-   "translation": "Ro补正值＋?4，Em补正值－?2",
+   "translation": "Ro加成值＋?4，Em加成值－?2",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_14",
-   "translation": "Ro补正值＋?4，Em补正值－?2",
+   "translation": "Ro加成值＋?4，Em加成值－?2",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "06a68ac764136784d70867abe985554d707c2ac1d476cdac2f2a4625d4dd785a",
-   "translation": "Ro补正值＋?4，Shot＋?5",
+   "translation": "Ro加成值＋?4，Shot＋?5",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_35",
-   "translation": "Ro补正值＋?4，Shot＋?5",
+   "translation": "Ro加成值＋?4，Shot＋?5",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "c1bf0ee4315e619666a2b2f2745e7a83bb331271dfc64cba48728d0303eb95a5",
-   "translation": "Ro补正值＋?4，射击－?5",
+   "translation": "Ro加成值＋?4，射击－?5",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_16",
-   "translation": "Ro补正值＋?4，射击－?5",
+   "translation": "Ro加成值＋?4，射击－?5",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "e3d4283b931e2ce26a8ae053189cf153f873d62a236b13f930cd52de6733e5f5",
-   "translation": "Ro补正值＋?4，生命＋?1",
+   "translation": "Ro加成值＋?4，生命＋?1",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_28",
-   "translation": "Ro补正值＋?4，生命＋?1",
+   "translation": "Ro加成值＋?4，生命＋?1",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "edf5b2153749e7b69c9505a73d1c42d5172002a8d2be0c86ee5fc4436aa42691",
-   "translation": "Ro补正值＋?4，生命－?1",
+   "translation": "Ro加成值＋?4，生命－?1",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_13",
-   "translation": "Ro补正值＋?4，生命－?1",
+   "translation": "Ro加成值＋?4，生命－?1",
    "status": "approved"
   },
   {
@@ -36396,13 +36396,13 @@
   {
    "layer": "display",
    "source_sha256": "201bad45a372af2f10d10efeb452ca5af0caafea47ef321a5f78f9eca763710e",
-   "translation": "外出效果补正值",
+   "translation": "外出效果加成值",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "TravelSkillCorrection",
-   "translation": "外出效果补正值",
+   "translation": "外出效果加成值",
    "status": "approved"
   },
   {
@@ -73620,37 +73620,37 @@
   {
    "layer": "display",
    "source_sha256": "ce41e576e35cacb4189230e4f7ceb9e550f28a75f2822f6befa2f6557c4d1ff0",
-   "translation": "射击＋?5、Co修正值－?3",
+   "translation": "射击＋?5、Co加成值－?3",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_19",
-   "translation": "射击＋?5、Co修正值－?3",
+   "translation": "射击＋?5、Co加成值－?3",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "f5fe2560775d01ad337c9df48011b7e08a8a9bc9776ea7d33dec9cddae31f8b9",
-   "translation": "射击＋?5、Em补正值－?2",
+   "translation": "射击＋?5、Em加成值－?2",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_18",
-   "translation": "射击＋?5、Em补正值－?2",
+   "translation": "射击＋?5、Em加成值－?2",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "d5d7b5a161cb5b9cd5927f50e6c9614f2663841c857c88b2423f3e798f723b53",
-   "translation": "射击＋?5、Ro修正值－?4",
+   "translation": "射击＋?5、Ro加成值－?4",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_20",
-   "translation": "射击＋?5、Ro修正值－?4",
+   "translation": "射击＋?5、Ro加成值－?4",
    "status": "approved"
   },
   {
@@ -96648,37 +96648,37 @@
   {
    "layer": "display",
    "source_sha256": "d7ca60754807752d0a77811960cc31f672a790fca9c687988c3b04d7c806b841",
-   "translation": "生命＋?１、Co修正值－?3",
+   "translation": "生命＋?１、Co加成值－?3",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_2",
-   "translation": "生命＋?１、Co修正值－?3",
+   "translation": "生命＋?１、Co加成值－?3",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "785f40786196397c2d6a3a7860619bdf4caa6bc270dee5efe5e758829a72b047",
-   "translation": "生命＋?１，Em补正值－?2",
+   "translation": "生命＋?１，Em加成值－?2",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_1",
-   "translation": "生命＋?１，Em补正值－?2",
+   "translation": "生命＋?１，Em加成值－?2",
    "status": "approved"
   },
   {
    "layer": "display",
    "source_sha256": "928877aec785326c49c16b2e6c078c4389329f76402ab3172d7debf72c55a0a2",
-   "translation": "生命＋?１、Ro补正值－?4",
+   "translation": "生命＋?１、Ro加成值－?4",
    "status": "approved"
   },
   {
    "layer": "template",
    "label": "SpecialSkill_Description_3",
-   "translation": "生命＋?１、Ro补正值－?4",
+   "translation": "生命＋?１、Ro加成值－?4",
    "status": "approved"
   },
   {

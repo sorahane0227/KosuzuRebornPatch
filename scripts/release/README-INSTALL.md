@@ -18,7 +18,7 @@
 - `THIRD_PARTY_NOTICES.md`、`licenses/OFL-NotoSansCJKsc.txt`：第三方与字体声明
 - 补丁载荷另见 `patch-bundle-<版本>.zip`（包含版本适配器、原生补丁模块、翻译载荷、本地化字体与界面图标 bundle；不含 APK）
 
-> 历史说明：已发布的 v0.11.0 归档形成于许可证确定之前，不含 `LICENSE`；下一次发布起的归档包含 `LICENSE`。
+> 历史说明：已发布的 v0.11.0 归档形成于许可证确定之前，不含 `LICENSE`；自 v0.13.0 起的归档均包含 `LICENSE`。
 
 ## 使用步骤
 
