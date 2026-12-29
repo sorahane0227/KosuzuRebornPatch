@@ -95,7 +95,7 @@ cd C:\KosuzuPatch
 .\kosuzu-reborn-patch.exe patch ..\原版.apk --bundle ..\patch-bundle-0.16.0\bundle --output ..\patched.apk --feature high-fps
 ```
 
-`--feature high-fps` 是可选参数，用于启用高刷新率模式：菜单界面请求的 30 fps 提升为 60 fps，游戏内请求的 60 fps 提升为 120 fps，其余帧率请求原样传递；实际帧率仍受设备屏幕刷新率与系统调度限制。不启用时去掉该参数即可，默认保持原版帧率。该功能不修改时间缩放、音频驱动或节奏判定，不会改变动画与游戏速度。
+`--feature high-fps` 是可选参数，用于启用**高帧率严格模式**：游戏每次调用 `Application.set_targetFrameRate`（菜单 30、加载 30/60、游戏内 60、默认 -1 或任意其他值）都会统一锁定为 **120 fps**，从首次调用起全局生效，不会在选歌、歌曲信息 splash 或进入游戏后才延迟切换刷新率；实际帧率仍受设备屏幕刷新率、温控与系统调度限制。不启用时去掉该参数即可，默认保持原版帧率。该功能不修改时间缩放、音频驱动或节奏判定，不会改变动画与游戏速度。
 
 首次运行会自动生成密钥，输出为 `C:\KosuzuPatch\patched.apk`。
 
@@ -157,7 +157,7 @@ Windows 默认密钥位置：`%APPDATA%\KosuzuRebornPatch\keystore.json`。
   2. `MessageMapAccessor.GetMessageByLabel`：返回模板译文并还原运行时占位符（模板层）。
   3. `GameEventScriptCommandList.SetCommandList`：替换已解密剧情脚本中的文本，并合并被日文排版拆开的多行块。
   4. `AssetBundleProvider.IsEmbeddedBundle`：让五处本地化贴图 `layout/c_ui/img.xab`、`layout/hako/img.xab`、`layout/m_ep/img.xab`、`layout/m_event/img.xab`、`layout/m_cloud/img.xab` 直接从 APK 加载，不改游戏缓存与服务器数据。
-  5. `UnityEngine.Application.set_targetFrameRate`（可选，默认不安装）：仅当 `patch` 命令追加 `--feature high-fps` 时安装，把菜单 30 fps 请求映射为 60、游戏内 60 fps 请求映射为 120，其余请求原样传递；不改时间缩放、音频驱动或判定逻辑，实际帧率仍取决于设备显示刷新率与系统策略。
+  5. `UnityEngine.Application.set_targetFrameRate`（可选，默认不安装）：仅当 `patch` 命令追加 `--feature high-fps` 时安装，严格模式把任何帧率请求统一锁定为 120 fps（全局生效，避免进入游戏后延迟切换）；不改时间缩放、音频驱动或判定逻辑，实际帧率仍取决于设备显示刷新率、温控与系统策略。
 - **安全与日志**：译文校验占位符、TMP 标签、受保护专有名词与换行边界，并禁止拼音 `<style=pN>` 注音；本地日志由 `debug.kosuzu_patch.log` 控制（0 关闭，默认 3），不记录账号敏感信息。
 
 ---

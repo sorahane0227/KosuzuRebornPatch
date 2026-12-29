@@ -268,3 +268,12 @@
 - 许可/声明：`THIRD_PARTY_NOTICES.md` 改为极影毁片辉宋声明（OFL 1.1、Adobe 版权、Noto 商标、30,542 glyphs / 30,996 cmap、无需后备合并）；`README.md` 与 `scripts/release/README-INSTALL.md` 同步为 Noto Sans CJK SC 与极影毁片辉宋（均 OFL 1.1）。
 - GitHub Release v0.16.0：https://github.com/sorahane0227/KosuzuRebornPatch/releases/tag/v0.16.0 （tag `v0.16.0` → `46fc679`，非草稿/非预发布，5 资产不含 APK）；`_local/stage4/prod_v19/dist/`：linux 787,297 B `07e20897…`、macOS 1,344,362 B `e75bf56b…`、Windows 684,502 B `aab4069b…`、patch-bundle 70,382,491 B `c1cdce3a…`、SHA256SUMS 416 B `009ffb7e…`；CI run `52498559434` 四 job 成功；审计 `ok=true`（仓库 133 文件、4 归档 0 问题）。
 - 测试：Rust workspace 4；host 100 core + 113 music-part + 19 story-script；stage3 14；adapter-gen 7；translation-prod 40；story-prod 16；census 9；release 9。
+
+
+## Stage 4 v20：高帧率严格模式（2026-12-29，开发版）
+
+- 需求：解决进入游戏/歌曲信息 splash 消失后延迟较久才从 60 切换到 120 的问题，将可选 `--feature high-fps` 改为严格模式，App 全局锁定 120 fps。
+- 策略：`native/kosuzu_patch/core/frame_rate_policy.h` 仅保留 `kStrictTargetFrameRate = 120`；`map_target_frame_rate(requested, true)` 对任何请求值恒返回 120，关闭时透传原值。`patch_runtime.cpp` 中 `kosuzu_hook_set_target_frame_rate` 每次调用把映射值传给原 setter；首次 INFO 日志 `apply high-fps strict: targetFrameRate %d -> %d`（单次原子标志 `g_feature_logged_fps_strict`），loader 日志 `optional features: high_fps=enabled(strict 120)`；第 7 hook 仍仅在 27 B 标记 `assets/kosuzu_feature_high_fps`（内容不变 `kosuzu.feature.high_fps.v1\n`）存在时安装；默认 6 hook 不变，不改时间缩放/音频/判定/联网。
+- CLI/文档：`--feature` 帮助与人类可读功能名更新为“高帧率严格模式（high-fps，全局 120 fps）”；JSON `features` 仍为 `["high-fps"]`。README、`scripts/release/README-INSTALL.md`、`AGENTS.md`、`CLAUDE.md` 更新。
+- 测试：`tests/host/test_core.cpp::test_frame_rate_policy` 严格断言；`tests/stage3/test_stage3.py` 更新人类输出断言。host 100 core + 113 music-part + 19 story-script、Rust workspace 4、stage3 14、adapter-gen 7 通过。
+- 产物：模块 `_local/stage2/build_native/libkosuzu_patch.so` **261,056 B** `f0b91c100cf8d297dc90194ad00167064baea9f750e923af5d885c69ef54ab13`；bundle `_local/stage4/prod_v20/bundle` `0.17.0-dev.1`（12 文件，manifest `40b4f9df69aea67d04a3a2d6aad4250a0e5281216f5eb667b8e6d972e4451eaf`）；APK `_local/stage4/prod_v20/patched_stage4_v20_highfps.apk` **161,188,110 B** `12068435ea8dc4c215ed8c61ed98d30fbcd717f47f7ea0b3d60d79338dbf620a`（verify valid、12 文件、features `["high-fps"]`、v1–v3 true、apksigner 通过；KZTP/payload/UI/字体沿用 v19）。未运行模拟器或真机，等待用户安装验收。

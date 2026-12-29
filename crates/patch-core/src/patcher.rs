@@ -23,8 +23,8 @@ pub const PATCHED_APP_LABEL: &str = "东方弹幕神乐 Reborn";
 /// Optional non-default patch features selected at patch time.
 pub const FEATURE_HIGH_FPS: &str = "high-fps";
 pub const KNOWN_FEATURES: [&str; 1] = [FEATURE_HIGH_FPS];
-/// Marker asset read by the native module to enable high-fps mapping. When it
-/// is absent the frame-rate hook stays uninstalled and behavior is unchanged.
+/// Marker asset read by the native module to enable strict high-fps locking.
+/// When it is absent the frame-rate hook stays uninstalled and behavior is unchanged.
 pub const FEATURE_HIGH_FPS_MARKER_PATH: &str = "assets/kosuzu_feature_high_fps";
 const FEATURE_HIGH_FPS_MARKER_DATA: &[u8] = b"kosuzu.feature.high_fps.v1\n";
 

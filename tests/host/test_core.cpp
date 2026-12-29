@@ -178,14 +178,14 @@ static void test_frame_rate_policy() {
     CHECK(map_target_frame_rate(60, false) == 60);
     CHECK(map_target_frame_rate(120, false) == 120);
     CHECK(map_target_frame_rate(0, false) == 0);
-    // Enabled: simple approved mapping only for the game's two base states.
-    CHECK(map_target_frame_rate(30, true) == 60);
+    // Enabled (strict mode): every request is locked to 120 fps.
+    CHECK(map_target_frame_rate(30, true) == 120);
     CHECK(map_target_frame_rate(60, true) == 120);
     CHECK(map_target_frame_rate(120, true) == 120);
-    CHECK(map_target_frame_rate(90, true) == 90);
-    CHECK(map_target_frame_rate(100, true) == 100);
-    CHECK(map_target_frame_rate(0, true) == 0);
-    CHECK(map_target_frame_rate(-1, true) == -1);
+    CHECK(map_target_frame_rate(90, true) == 120);
+    CHECK(map_target_frame_rate(100, true) == 120);
+    CHECK(map_target_frame_rate(0, true) == 120);
+    CHECK(map_target_frame_rate(-1, true) == 120);
 }
 
 static void test_pack_good(const std::vector<uint8_t>& bytes) {

@@ -58,7 +58,7 @@ enum Commands {
         /// 签名密钥文件（缺省使用本机默认密钥；不存在时自动生成，请及时备份）。
         #[arg(long)]
         key: Option<PathBuf>,
-        /// 可选：启用非默认附加功能，可重复指定。目前支持：high-fps（可选高帧率：菜单 30→60，游戏 60→120）。
+        /// 可选：启用非默认附加功能，可重复指定。目前支持：high-fps（可选高帧率严格模式：全局锁定 120 fps）。
         #[arg(long = "feature", value_name = "FEATURE")]
         feature: Vec<String>,
         /// 允许覆盖已存在的输出文件（覆盖安装前请确认已备份密钥）。
@@ -570,7 +570,7 @@ fn feature_display_names(value: &Value) -> String {
     for item in items {
         if let Some(name) = item.as_str() {
             names.push(match name {
-                "high-fps" => "高帧率模式（high-fps）",
+                "high-fps" => "高帧率严格模式（high-fps，全局 120 fps）",
                 other => other,
             });
         }

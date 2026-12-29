@@ -110,8 +110,7 @@ int g_font_tsukuminpr6nb_override = 0;  // atomic: localized tsukuminpr6nb.xab p
 int g_font_logged_matissevpro = 0;    // atomic
 int g_font_logged_tsukuminpr6nb = 0;  // atomic
 int g_feature_high_fps = 0;     // atomic: optional high-fps marker present in APK
-int g_feature_logged_fps_30 = 0;  // atomic
-int g_feature_logged_fps_60 = 0;  // atomic
+int g_feature_logged_fps_strict = 0;  // atomic
 
 // Bounded thread-safe dedup log set (only used for diagnostics).
 struct DedupSet {
@@ -363,26 +362,21 @@ extern "C" bool kosuzu_hook_set_command_list(void* self, void* file) {
 }
 
 // UnityEngine.Application.set_targetFrameRate(int): optional non-default high
-// frame rate feature. Only installed when the marker asset exists; maps the
-// game's 30 fps menu requests to 60 and 60 fps gameplay requests to 120. The
-// mapped value is forwarded to the real setter so get_targetFrameRate and all
-// time-based logic observe the same value.
+// frame rate feature. Only installed when the marker asset exists; strict mode
+// forces every request (menu 30, loading 30/60, gameplay 60, -1 default, or any
+// other value) to 120 so the app stays globally locked to 120 and never waits
+// for a late scene-specific call to switch refresh rates. The forced value is
+// forwarded to the real setter so get_targetFrameRate and all time-based logic
+// observe the same value.
 extern "C" void kosuzu_hook_set_target_frame_rate(int requested) {
     int mapped = requested;
     if (__atomic_load_n(&g_feature_high_fps, __ATOMIC_ACQUIRE) != 0) {
         mapped = kosuzu::map_target_frame_rate(requested, true);
-        if (mapped != requested && kosuzu::platform::log_enabled(ANDROID_LOG_INFO)) {
-            int* logged = nullptr;
-            if (requested == kosuzu::kDefaultMenuTargetFrameRate) {
-                logged = &g_feature_logged_fps_30;
-            } else if (requested == kosuzu::kDefaultGameTargetFrameRate) {
-                logged = &g_feature_logged_fps_60;
-            }
-            if (logged && __atomic_exchange_n(logged, 1, __ATOMIC_ACQ_REL) == 0) {
-                kosuzu::platform::log_printf(ANDROID_LOG_INFO,
-                                             "apply high-fps: targetFrameRate %d -> %d", requested,
-                                             mapped);
-            }
+        if (kosuzu::platform::log_enabled(ANDROID_LOG_INFO) &&
+            __atomic_exchange_n(&g_feature_logged_fps_strict, 1, __ATOMIC_ACQ_REL) == 0) {
+            kosuzu::platform::log_printf(ANDROID_LOG_INFO,
+                                         "apply high-fps strict: targetFrameRate %d -> %d",
+                                         requested, mapped);
         }
     }
     kp_tramp_set_target_frame_rate(mapped);
@@ -564,10 +558,9 @@ void* loader_main(void*) {
 
     const bool high_fps_feature = platform::asset_exists(g_vm, kHighFpsFeatureAssetName);
     __atomic_store_n(&g_feature_high_fps, high_fps_feature ? 1 : 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&g_feature_logged_fps_30, 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&g_feature_logged_fps_60, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_feature_logged_fps_strict, 0, __ATOMIC_RELEASE);
     platform::log_printf(ANDROID_LOG_INFO, "optional features: high_fps=%s",
-                         high_fps_feature ? "enabled" : "disabled");
+                         high_fps_feature ? "enabled(strict 120)" : "disabled");
 
     static_assert(kHookCount <= kMaxHooks, "adapter has too many hooks");
     int enabled_count = 0;
@@ -738,8 +731,7 @@ extern "C" __attribute__((visibility("default"))) void kosuzu_patch_shutdown(voi
     __atomic_store_n(&g_font_logged_matissevpro, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_font_logged_tsukuminpr6nb, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_feature_high_fps, 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&g_feature_logged_fps_30, 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&g_feature_logged_fps_60, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&g_feature_logged_fps_strict, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&g_init_started, 0, __ATOMIC_RELEASE);
 }
 

@@ -366,7 +366,7 @@ class Stage3CliTests(unittest.TestCase):
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
-        self.assertIn("可选功能：高帧率模式（high-fps）", proc.stdout)
+        self.assertIn("可选功能：高帧率严格模式（high-fps，全局 120 fps）", proc.stdout)
 
     # -- patch / verify roundtrip ---------------------------------------
 
